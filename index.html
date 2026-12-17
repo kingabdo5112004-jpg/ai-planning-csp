@@ -2746,7 +2746,7 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
         }
         continue;
       }
-      EV.push({ t: 'goal', fact: top, st: state, stack: stack.slice() });
+      EV.push({ t: 'goal', fact: top, has: state.has(top), st: state, stack: stack.slice() });
       if (state.has(top)) {
         stack.pop();
         EV.push({ t: 'sat', fact: top, st: state, stack: stack.slice() });
@@ -2758,7 +2758,7 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       stack.push(label(a));
       const ps = pre(a);
       for (let i = ps.length - 1; i >= 0; i--) stack.push(ps[i]);
-      EV.push({ t: 'op', fact: top, act: a, alts: list.map(label), st: state, stack: stack.slice() });
+      EV.push({ t: 'op', fact: top, act: a, alts: list.map(label), unsat: pre(a).filter(function (p) { return !state.has(p); }), st: state, stack: stack.slice() });
     }
   }
   drain();
@@ -2785,7 +2785,9 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     let title = '', note = '', extra = '';
     if (e.t === 'goal') {
       title = 'بنفحص راس الـ stack · ' + e.fact;
-      note = 'سلايد 12: لو الشرط مش في الـ currentstate، اختار operator instance بيضيفه، وحدّف هو وشروطه على الـ stack، وحل الشروط الأول.';
+      note = e.has
+        ? 'الشرط ده <b>موجود</b> في الـ currentstate ⇒ مفيش حاجة نعملها عليه، بيتشال من الـ stack (pop) في الخطوة اللي بعدها.'
+        : 'الشرط ده <b>مش موجود</b> في الـ currentstate ⇒ سلايد 12: اختار operator instance بيضيفه، وحدّف هو وشروطه على الـ stack، وحل الشروط الأول.';
     } else if (e.t === 'sat') {
       title = 'الشرط متحقق · ' + e.fact;
       note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack (pop).';
@@ -2796,7 +2798,9 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
         'الاختيار <b>حرّ</b> في سلايد 12: أي واحد فيهم بيحقق الشرط، واللي بيتغير شكل الخطة (ممكن تطلع أطول) مش صحتها. ' +
         'هنا بنجرّب <b>' + label(e.act) + '</b> الأول' + (others.length ? ' (والبدائل: <span class="mono" dir="ltr">' + others.join(', ') + '</span>)' : '') +
         '. ترتيب التجربة: شروط ممكنة الأول، ولو الشرط At(L) والصندوق مش في L بنجرّب MoveBox الأول عشان الصندوق يوصل مع القرد، وبعدها اللي شروطه أقرب للتحقيق.<br>' +
-        'دلوقتي الـ operator <b>وشروطه</b> اتحطوا على الـ stack فوق الشرط — والشروط بتتحل الأول.';
+        (e.unsat && e.unsat.length
+          ? 'شروطه اللي لسه محتاجة حل: <span class="mono" dir="ltr">' + e.unsat.join(', ') + '</span> ⇒ الـ operator اتحط على الـ stack وشروطه فوقه، وبتتحل الأول.'
+          : 'شروطه <b>كلها متحققة</b> في الـ currentstate ⇒ الـ operator بيتطبق على طول من غير ما ينزل شروط جديدة.');
     } else if (e.t === 'wait') {
       title = 'الـ operator على الـ stack وشروطه مش متحققة · ' + label(e.act);
       note = 'شروط بقت غلط بعد ما كانت صح: <span class="mono" dir="ltr">' + e.missing.join(', ') + '</span> ⇒ بترجع على الـ stack تتحل تاني.';
