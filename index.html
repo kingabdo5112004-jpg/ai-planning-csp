@@ -336,7 +336,8 @@ bdi{unicode-bidi:isolate}
 .rail .card .ntxt{order:2;direction:ltr;unicode-bidi:isolate;text-align:left}
 .rail .card.ar .ntxt{direction:rtl;text-align:right}
 .stepnum{display:inline-flex;flex-direction:row;direction:ltr;gap:6px;align-items:baseline}
-#btBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#btBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:330px;margin:0 auto}
+#btBoard .qcell{aspect-ratio:1}
 #btBoard .qcell{cursor:default}
 .mrvview{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
 .mrvview button{min-height:42px;font-size:.78rem}
@@ -347,6 +348,68 @@ details.guided[open] summary{margin-bottom:8px}
 #sbState{font-family:"JetBrains Mono",monospace;color:var(--cyan);direction:ltr;text-align:left}
 #sbMove,#sbMoveBox,#sbOther{direction:ltr;justify-content:flex-start}
 #sbMove button,#sbMoveBox button,#sbOther button{direction:ltr}
+
+/* ================= tabs / subtabs / players ================= */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#080d13;
+  border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;
+  position:sticky;top:var(--th,56px);z-index:38}
+.tabs::-webkit-scrollbar{height:0}
+.tab{flex:0 0 auto;padding:8px 13px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--dim);font-family:inherit;font-size:.83rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--cyan);border-color:var(--cyan);color:#04231d}
+.tab .short,.subtab .short{display:none}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 0;-webkit-overflow-scrolling:touch}
+.subtabs::-webkit-scrollbar{height:0}
+.subtab{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.02);color:var(--dim);font-family:inherit;font-size:.77rem;font-weight:700;
+  white-space:nowrap;cursor:pointer}
+.subtab.on{border-color:var(--cyan);color:var(--cyan);background:rgba(46,230,197,.1)}
+@media(max-width:560px){.tab .long,.subtab .long{display:none}.tab .short,.subtab .short{display:inline}}
+/* sandbox + side panel */
+.duo{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+.duo>*{min-width:0}
+.duo .play{min-width:0;overflow:hidden}
+@media(min-width:880px){.duo{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sidecard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.sidecard h4{margin:0 0 7px;font-size:.68rem;letter-spacing:.13em;color:var(--dim2);font-weight:800;direction:ltr;text-align:left}
+.sidecard .val{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:.79rem;color:var(--cyan);line-height:1.65}
+.sidecard .note{font-size:.74rem;color:var(--dim2);margin-top:6px;line-height:1.5}
+.sidecard ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.sidecard li{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:.73rem;color:var(--txt);line-height:1.5;word-break:break-word}
+.sidecard li b{color:var(--cyan)}
+.sidecard .aima{font-family:"JetBrains Mono",monospace;font-size:.7rem;color:var(--dim2);margin-top:8px;
+  direction:ltr;text-align:left;line-height:1.5}
+/* rules list */
+.rules{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.rule{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.rname{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:.83rem;color:var(--cyan);font-weight:700}
+.rname .aima{color:var(--dim2);font-size:.7rem;font-weight:400}
+.rline{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:.74rem;color:var(--txt);margin-top:4px;line-height:1.5;word-break:break-word}
+.rline span{display:inline-block;min-width:38px;color:var(--dim2)}
+/* numbered player */
+.player{background:linear-gradient(180deg,rgba(20,29,41,.72),rgba(12,18,26,.72));border:1px solid var(--line);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.phead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:10px;direction:ltr}
+.phead b{font-family:"JetBrains Mono",monospace;color:var(--cyan);font-size:.9rem}
+.phead span{font-size:.66rem;letter-spacing:.1em;color:var(--dim2);text-transform:uppercase;font-weight:800}
+.phead em{font-style:normal;color:var(--txt);font-weight:800;font-size:.84rem;direction:rtl}
+.pctl{flex-wrap:wrap}
+.speed{background:var(--panel2);border:1px solid var(--line2);color:var(--txt);border-radius:11px;
+  padding:8px 8px;font-family:inherit;font-size:.76rem;font-weight:700;direction:ltr;min-height:42px}
+.trows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.trow{border:1px solid var(--line);border-radius:11px;padding:7px 9px;background:rgba(255,255,255,.02)}
+.trow.on{border-color:var(--cyan);background:rgba(46,230,197,.09)}
+.trow .tno{font-size:.68rem;color:var(--dim2);direction:ltr;text-align:left;letter-spacing:.06em}
+.trow .tact{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--cyan);text-align:left;
+  unicode-bidi:isolate;margin-top:2px}
+.trow .tpre,.trow .tpost{font-family:"JetBrains Mono",monospace;font-size:.71rem;color:var(--dim);
+  text-align:left;unicode-bidi:isolate;line-height:1.45;margin-top:3px;word-break:break-word}
+.trow.on .tpre,.trow.on .tpost{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -358,108 +421,29 @@ details.guided[open] summary{margin-bottom:8px}
   <span class="spacer"></span>
   <a class="ghostlink" href="reference.html">النسخة المرجعية</a>
 </header>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="monkey"><span class="long">Monkey &amp; Banana</span><span class="short">Monkey</span></button>
+  <button class="tab" data-tab="map"><span class="long">Map Coloring</span><span class="short">Map</span></button>
+  <button class="tab" data-tab="hanoi"><span class="long">Tower of Hanoi</span><span class="short">Hanoi</span></button>
+  <button class="tab" data-tab="basics"><span class="long">Basics</span><span class="short">Basics</span></button>
+</nav>
+<nav class="subtabs" id="subtabs"></nav>
 <div class="shell">
+  <nav class="rail" id="rail" style="display:none">
+    <button class="card" data-target="planning"><span class="nidx">01</span><span class="ntxt">Planning Problem</span></button>
+    <button class="card" data-target="strips"><span class="nidx">02</span><span class="ntxt">STRIPS</span></button>
+    <button class="card" data-target="csp"><span class="nidx">03</span><span class="ntxt">CSP: (X, D, C)</span></button>
+    <button class="card" data-target="graph"><span class="nidx">04</span><span class="ntxt">Constraint Graph</span></button>
+    <button class="card" data-target="queens"><span class="nidx">05</span><span class="ntxt">n-Queens</span></button>
+    <button class="card ar" data-target="traps"><span class="nidx">06</span><span class="ntxt">الفخاخ</span></button>
+    <button class="card ar" data-target="practice"><span class="nidx">07</span><span class="ntxt">تمرين CSP</span></button>
+  </nav>
   <main class="stage" id="stage">
-    <div class="stepbar">
-      <button class="sbnav" id="sbPrev">‹</button>
-      <div class="sbm">
-        <div class="sbtop"><span class="st" id="sbTitle" dir="auto">Planning Problem</span><span class="sn num" id="sbNum" dir="ltr">01 / 13</span></div>
-        <div class="prog"><i id="sbProg"></i></div>
-      </div>
-      <button class="sbnav primary" id="sbNext">›</button>
-    </div>
-    <section class="panel" id="p-planning" data-key="planning">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">01</bdi></span>
-      <h2>Planning Problem</h2>
-      <p class="sub">الـ planning problem مش "إيه الحالة النهائية" وبس، لكن <b>إزاي</b> توصلها خطوة بخطوة بأكشنز صحيحة (valid actions). دوس على أي مرحلة وشوف الـ state وقتها.</p>
-
-      <div class="triple">
-        <div class="mini"><h3>1 · Initial state</h3><p>العالم قبل أي أكشن، مكتوب <code>predicates</code>:<br><code>At(A) Level(low)<br>BoxAt(C) BananasAt(B)</code></p></div>
-        <div class="mini"><h3>2 · Actions</h3><p>كل أكشن ليه <code>preconditions</code> (لازم تكون صح قبله) و <code>effects</code> (اللي بيتغيّر بعده).</p></div>
-        <div class="mini"><h3>3 · Goal state</h3><p>الشرط اللي لازم يبقى صح عشان المسألة تتحل:<br><code>Have(Bananas)</code></p></div>
-      </div>
-
-      <h3>خطة الـ Monkey زي ما في السكشن (دوس على أي خطوة)</h3>
-      <div class="pipe" id="pipe"></div>
-      <div class="statebox">
-        <div class="slabel" id="pipeLabel">الـ state دلوقتي</div>
-        <div class="predstrip" id="pipePreds" style="margin-top:0"></div>
-      </div>
-      <div class="btnrow">
-        <button class="primary" id="pipeRun">▶ امشي على الخطة</button>
-        <button id="pipeNext">خطوة ›</button>
-        <button class="ghost" id="pipeBack">‹ رجوع</button>
-        <button class="ghost" id="pipeReset">إعادة</button>
-      </div>
-      <p class="cap"><b>الترتيب جزء من الإجابة:</b> نفس الأكشنز بترتيب غلط = مش plan. والـ plan = ترتيب أكشنز بيحوّل الـ initial state لحالة بتحقق الـ goal.</p>
-      <div class="quiz" data-step="1"></div>
-    </section>
-    <section class="panel" id="p-strips" data-key="strips">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">02</bdi></span>
-      <h2>STRIPS — تمارين</h2>
-      <div class="statebox" id="stripsAlgoBox">
-        <div class="slabel">الخوارزمية نفسها — Lecture 6 · سلايد 12 (ونفس النص في الكتاب ص.198)</div>
-        <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.72rem;line-height:1.55;margin:8px 0 0;color:#dbe9f5">STRIPS(initstate, goals, ops)
-  Let currentstate be initstate;
-  For each goal in goals do
-     If goal cannot be proven in current state
-        Pick an operator instance, op, s.t. goal ∈ adds(op);
-        /* Solve preconditions */
-        STRIPS(currentstate, preconds(op), ops);
-        /* Apply operator */
-        currentstate := currentstate + adds(op) − dels(ops);
-  /* Patch any clobbered goals */
-  Let rgoals be anyrandum goals which are not provable in currentstate;
-  STRIPS(currentstate, rgoals, ops).</pre>
-        <p class="cap" style="margin-top:8px">مكتوبة بالحرف زي السلايد. كلمة <code>anyrandum</code> غلطة إملائية في الأصل (المقصود any random) — سايبينها زي ما هي عشان تعرفها لو شفتها في الامتحان.</p>
-      </div>
-
-      <div class="statebox">
-        <div class="slabel">نفس الخوارزمية شغّالة على مسألة القرد — خطوة خطوة</div>
-        <div class="gameline" id="stripsStepMeta"></div>
-        <div id="stripsStepBody"></div>
-        <div class="btnrow">
-          <button class="ghost" id="stripsPrev">‹ خطوة</button>
-          <button class="primary" id="stripsNext">خطوة ›</button>
-          <button class="ghost" id="stripsPlay">شغّل</button>
-        </div>
-      </div>
-
-      <div class="dec" style="border-color:#8d3444"><div class="dt">غلطة في الكتاب (مش في السلايد)</div><div class="dm">الكتاب ص.199 فيه صف <b>ClimbUp</b> زيادة بشرط <code>BananasAt(Location)</code>. ده <b>typo</b> في الكتاب: سلايدات Lecture 6 (13 و14) بتطبع ClimbUp مرة واحدة بشروط <code>At(L), BoxAt(L), Level(low)</code>، والـ operator اللي بياخد الموز هو <b>TakeBananas</b>.</div></div>
-      <p class="sub">الأكشنز هنا هي تمارين AIMA للـ <bdi dir="ltr">monkey and bananas:</bdi> <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
-
-      <div class="levelbar" id="stripsLv"></div>
-      <div id="stripsQuiz"></div>
-      <div class="fb" id="stripsFb"></div>
-      <div class="btnrow">
-        <button class="ghost" id="stripsSolve">شوف الحل</button>
-        <button class="ghost" id="stripsReset">إعادة المستوى</button>
-      </div>
-
-      <details style="margin-top:14px">
-        <summary>استكشف الـ operator بنفسك (preconditions · add · delete)</summary>
-        <div class="opbar" id="opbar" style="margin-top:10px"></div>
-        <div class="params" id="opparams"></div>
-        <div class="sgrid">
-          <div class="scard"><h3>Preconditions</h3><ul id="preList"></ul></div>
-          <div class="scard"><h3>Add list</h3><ul id="addList"></ul></div>
-          <div class="scard"><h3>Delete list</h3><ul id="delList"></ul></div>
-        </div>
-        <div class="btnrow"><button class="primary" id="applyOp">طبّق الـ operator</button><button class="ghost" id="resetOp">إعادة الـ state</button></div>
-        <div class="beforeafter">
-          <div><h4>قبل</h4><div class="predstrip" id="stateBefore" style="margin-top:0"></div></div>
-          <div><h4>بعد (لو طبّقته)</h4><div class="predstrip" id="stateAfter" style="margin-top:0"></div></div>
-        </div>
-        <div class="oplog" id="opLog"></div>
-      </details>
-
-      <p class="cap"><b>postcondition = add + delete.</b> الـ <code>not</code> في الـ postcondition علامة المسح. في سلايد السكشن <code>ClimbUp</code> مكتوب مرتين والتاني بـ <code>BananasAt</code> — ده خطأ مطبعي، الصح <code>BoxAt</code>.</p>
-      <div class="quiz" data-step="2"></div>
-    </section>
     <section class="panel" id="p-monkey" data-key="monkey">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">03</bdi></span>
-      <h2>Monkey &amp; Bananas <span style="font-size:.7rem;color:var(--dim2);font-weight:400">3D</span></h2>
+      <h2>Monkey &amp; Banana <span style="font-size:.7rem;color:var(--dim2);font-weight:400">Sandbox</span></h2>
       <p class="sub">انت اللي بتحل. اختار الأكشن الصح بالترتيب — أي أكشن مش applicable بيترفض ويقولك السبب.</p>
+      <div class="duo">
+        <div class="play">
 
       <div class="gameline" id="monkeyMeta"></div>
 
@@ -486,8 +470,118 @@ details.guided[open] summary{margin-bottom:8px}
 
       <div class="fb" id="monkeyFb"></div>
       <div class="predstrip" id="monkeyPreds" style="display:none"></div>
+        <p class="cap" id="monkeyCap"></p>
+        </div>
+        <aside class="side">
+          <div class="sidecard">
+            <h4>INITIAL STATE</h4>
+            <div class="val">At(A) &#183; Level(low)<br>BoxAt(C) &#183; BananasAt(B)</div>
+          </div>
+          <div class="sidecard">
+            <h4>GOAL STATE</h4>
+            <div class="val">Have(Bananas)</div>
+          </div>
+          <div class="sidecard">
+            <h4>REPRESENTATION</h4>
+            <ul>
+              <li><b>Move(X,Y)</b> pre: At(X), Level(low)</li>
+              <li><b>MoveBox(X,Y)</b> pre: At(X), BoxAt(X), Level(low)</li>
+              <li><b>ClimbUp(X)</b> pre: At(X), BoxAt(X), Level(low)</li>
+              <li><b>ClimbDown(X)</b> pre: At(X), BoxAt(X), Level(high)</li>
+              <li><b>TakeBananas(X)</b> pre: At(X), BananasAt(X), Level(high)</li>
+            </ul>
+            <div class="aima">AIMA: Go = Move &#183; Push = MoveBox &#183; Grasp = TakeBananas</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="panel" id="p-monkey-rules" data-key="monkey-rules">
+      <h2>Monkey &amp; Banana — Rules &amp; representation</h2>
+      <p class="sub">الـ predicates الأول، وبعدين كل operator بشروطه وإضافاته ومسحاته. الأسماء هي أسماء السكشن، وجنبها اسم AIMA مرة واحدة.</p>
 
-      <details class="guided" style="margin-top:10px">
+      <div class="statebox">
+        <div class="slabel">الـ operators — أسماء السكشن (وجنبها AIMA)</div>
+        <div class="rules">
+          <div class="rule"><div class="rname">Move(X,Y) <span class="aima">= Go(X,Y) in AIMA</span></div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), Level(low)</div>
+            <div class="rline" dir="ltr"><span>add</span> At(Y)</div>
+            <div class="rline" dir="ltr"><span>del</span> At(X)</div></div>
+          <div class="rule"><div class="rname">MoveBox(X,Y) <span class="aima">= Push(X,Y) in AIMA</span></div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), BoxAt(X), Level(low)</div>
+            <div class="rline" dir="ltr"><span>add</span> At(Y), BoxAt(Y)</div>
+            <div class="rline" dir="ltr"><span>del</span> At(X), BoxAt(X)</div></div>
+          <div class="rule"><div class="rname">ClimbUp(X)</div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), BoxAt(X), Level(low)</div>
+            <div class="rline" dir="ltr"><span>add</span> Level(high)</div>
+            <div class="rline" dir="ltr"><span>del</span> Level(low)</div></div>
+          <div class="rule"><div class="rname">ClimbDown(X)</div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), BoxAt(X), Level(high)</div>
+            <div class="rline" dir="ltr"><span>add</span> Level(low)</div>
+            <div class="rline" dir="ltr"><span>del</span> Level(high)</div></div>
+          <div class="rule"><div class="rname">TakeBananas(X) <span class="aima">= Grasp(X) in AIMA</span></div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), BananasAt(X), Level(high)</div>
+            <div class="rline" dir="ltr"><span>add</span> Have(Bananas)</div>
+            <div class="rline" dir="ltr"><span>del</span> BananasAt(X)</div></div>
+          <div class="rule"><div class="rname">PutBack(X) <span class="aima">= Ungrasp(X) in AIMA</span></div>
+            <div class="rline" dir="ltr"><span>pre</span> At(X), Have(Bananas), Level(high)</div>
+            <div class="rline" dir="ltr"><span>add</span> BananasAt(X)</div>
+            <div class="rline" dir="ltr"><span>del</span> Have(Bananas)</div></div>
+        </div>
+      </div>
+
+      <div class="dec" style="border-color:#8d3444"><div class="dt">غلطة في الكتاب (مش في السلايد)</div><div class="dm">الكتاب ص.199 فيه صف <b>ClimbUp</b> زيادة بشرط <code>BananasAt(Location)</code>. ده <b>typo</b> في الكتاب: سلايدات Lecture 6 (13 و14) بتطبع ClimbUp مرة واحدة بشروط <code>At(L), BoxAt(L), Level(low)</code>، والـ operator اللي بياخد الموز هو <b>TakeBananas</b>.</div></div>
+
+      <details open style="margin-top:14px">
+        <summary>استكشف الـ operator بنفسك (preconditions · add · delete)</summary>
+        <div class="opbar" id="opbar" style="margin-top:10px"></div>
+        <div class="params" id="opparams"></div>
+        <div class="sgrid">
+          <div class="scard"><h3>Preconditions</h3><ul id="preList"></ul></div>
+          <div class="scard"><h3>Add list</h3><ul id="addList"></ul></div>
+          <div class="scard"><h3>Delete list</h3><ul id="delList"></ul></div>
+        </div>
+        <div class="btnrow"><button class="primary" id="applyOp">طبّق الـ operator</button><button class="ghost" id="resetOp">إعادة الـ state</button></div>
+        <div class="beforeafter">
+          <div><h4>قبل</h4><div class="predstrip" id="stateBefore" style="margin-top:0"></div></div>
+          <div><h4>بعد (لو طبّقته)</h4><div class="predstrip" id="stateAfter" style="margin-top:0"></div></div>
+        </div>
+        <div class="oplog" id="opLog"></div>
+      </details>
+
+
+      <p class="sub">الأكشنز هنا هي تمارين AIMA للـ <bdi dir="ltr">monkey and bananas:</bdi> <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
+
+      <div class="levelbar" id="stripsLv"></div>
+      <div id="stripsQuiz"></div>
+      <div class="fb" id="stripsFb"></div>
+      <div class="btnrow">
+        <button class="ghost" id="stripsSolve">شوف الحل</button>
+        <button class="ghost" id="stripsReset">إعادة المستوى</button>
+      </div>
+
+
+      <div class="quiz" data-step="3"></div>    </section>
+    <section class="panel" id="p-monkey-sol" data-key="monkey-sol">
+      <h2>Monkey &amp; Banana — Solution explained</h2>
+      <p class="sub">الحل كله هنا: الخوارزمية ماشية على المسألة، وبعدها الخطة الـ4 حركات. كل panel فيه Step / Run / Reset وسرعة.</p>
+      <div class="player">
+        <div class="phead"><b>01</b><span>/ Solution explained</span><em>STRIPS على مسألة القرد</em></div>
+      <div class="statebox">
+        <div class="slabel">نفس الخوارزمية شغّالة على مسألة القرد — خطوة خطوة</div>
+        <div class="gameline" id="stripsStepMeta"></div>
+        <div id="stripsStepBody"></div>
+        <div class="btnrow pctl">
+          <button class="ghost" id="stripsPrev">‹ خطوة</button>
+          <button class="primary" id="stripsNext">خطوة ›</button>
+          <button class="ghost" id="stripsPlay">شغّل</button>
+          <button class="ghost" id="stripsAlgoReset">إعادة</button>
+          <select class="speed" id="stripsSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+        </div>
+      </div>
+      </div>
+      <div class="player">
+        <div class="phead"><b>02</b><span>/ Solution explained</span><em>الخطة الموجّهة — 4 خطوات</em></div>
+      <details class="guided" open>
         <summary>الخطة الموجّهة — 4 خطوات زي السلايد</summary>
         <div class="levelbar" id="monkeyLv" style="margin-top:8px"></div>
         <div class="btnrow" id="monkeyActs" style="display:grid;gap:8px"></div>
@@ -496,29 +590,157 @@ details.guided[open] summary{margin-bottom:8px}
           <button class="ghost" id="monkeyReset">إعادة</button>
         </div>
       </details>
-      <p class="cap" id="monkeyCap"><b>4 أكشنز:</b> <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code>.</p>
-      <div class="quiz" data-step="3"></div>
+        <div class="btnrow pctl">
+          <button class="ghost" id="mgsStep">خطوة &#8250;</button>
+          <button class="primary" id="mgsRun">شغّل</button>
+          <button class="ghost" id="mgsReset">إعادة</button>
+          <select class="speed" id="mgsSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="p-map" data-key="map">
+      <h2>Map Coloring <span style="font-size:.7rem;color:var(--dim2);font-weight:400">Sandbox</span></h2>
+      <p class="sub">اختار لون من تحت، وبعدها دوس على المنطقة. أي لون بيكسر قيد بيتقفل ويقولك السبب.</p>
+      <div class="duo">
+        <div class="play">
+
+      <div class="levelbar" id="mapLv"></div>
+      <div class="gameline" id="mapMeta"></div>
+
+      <div class="mapwrap"><svg viewBox="0 0 400 330" id="ausMap"></svg></div>
+      <div class="legend" id="mapLegend"></div>
+      <div class="violations" id="mapViolations"></div>
+      <div class="fb" id="mapFb"></div>
+      <div class="btnrow">
+        <button class="ghost" id="mapSolve">شوف الحل</button>
+        <button class="ghost" id="mapReset">إعادة المستوى</button>
+      </div>
+      <p class="cap" id="mapCap"></p>
+      <div class="quiz" data-step="7"></div>
+        </div>
+        <aside class="side">
+          <div class="sidecard">
+            <h4>INITIAL STATE</h4>
+            <div class="val">WA &#183; NT &#183; Q &#183; NSW &#183; V &#183; SA &#183; T = { R, G, B }</div>
+            <div class="note">مفيش لون متحدد — كل الـ domains كاملة</div>
+          </div>
+          <div class="sidecard">
+            <h4>GOAL STATE</h4>
+            <div class="val">adjacent(A,B) &rArr; color(A) &ne; color(B)</div>
+            <div class="note">كل منطقة اتلونت ومفيش جارين بنفس اللون</div>
+          </div>
+          <div class="sidecard">
+            <h4>REPRESENTATION</h4>
+            <ul>
+              <li><b>X</b> = { WA, NT, Q, NSW, V, SA, T }</li>
+              <li><b>D</b> = { R, G, B }</li>
+              <li><b>C</b> = WA&ne;NT &#183; WA&ne;SA &#183; NT&ne;Q &#183; NT&ne;SA &#183; Q&ne;NSW &#183; Q&ne;SA &#183; NSW&ne;V &#183; NSW&ne;SA &#183; V&ne;SA</li>
+              <li><b>T</b> = &#8709; neighbours</li>
+            </ul>
+            <div class="aima">CSP = (X, D, C)</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="panel" id="p-map-rules" data-key="map-rules">
+      <h2>Map Coloring — Rules &amp; representation</h2>
+      <p class="sub">خريطة أستراليا كـ CSP: المتغيرات، الـ domains، والقيود. مفيش أرقام — كل جارين لازم ياخدوا لونين مختلفين.</p>
+      <div class="statebox">
+        <div class="slabel">CSP = (X, D, C)</div>
+        <div class="rules">
+          <div class="rule"><div class="rname">X = { WA, NT, Q, NSW, V, SA, T }</div>
+            <div class="rline" dir="ltr"><span>7</span> regions &#8594; 7 variables</div></div>
+          <div class="rule"><div class="rname">D = { R, G, B }</div>
+            <div class="rline" dir="ltr"><span>dom</span> same domain for every region</div></div>
+          <div class="rule"><div class="rname">C = { (A,B) | A adjacent B }</div>
+            <div class="rline" dir="ltr"><span>&ne;</span> WA&ne;NT &#183; WA&ne;SA &#183; NT&ne;Q &#183; NT&ne;SA &#183; Q&ne;NSW &#183; Q&ne;SA &#183; NSW&ne;V &#183; NSW&ne;SA &#183; V&ne;SA</div>
+            <div class="rline" dir="ltr"><span>T</span> island: no neighbours, no constraints</div></div>
+        </div>
+        <p class="cap" style="margin-top:9px">SA عندها 5 جيران (أعلى degree)، وT ملهاش ولا جار — نفس اللي في سلايد 125 و 126.</p>
+      </div>
+    </section>
+    <section class="panel" id="p-map-sol" data-key="map-sol">
+      <h2>Map Coloring — Solution explained</h2>
+      <p class="sub">إزاي بنوصل للحل: search مع forward checking، وبعده الـ heuristics، وفي الآخر AC-3.</p>
+      <div class="player">
+        <div class="phead"><b>01</b><span>/ Solution explained</span><em>Backtracking + Forward Checking</em></div>
+      <p class="sub">4-Queens بالـ search نفسه: كل خطوة بتشوف الـ domains بعد الـ forward checking، ولما توصل لطريق مسدود بيرجع (backtrack). امشي خطوة خطوة.</p>
+      <div class="gameline" id="btMeta"></div>
+      <div class="qwrap">
+        <div><div class="qgrid" id="btBoard"></div></div>
+        <div><div class="domains" id="btDomains"></div></div>
+      </div>
+      <div class="searchlog" id="btLog"></div>
+      <div class="btnrow">
+        <button class="ghost" id="btPrev">‹ خطوة</button>
+        <button class="primary" id="btNext">خطوة ›</button>
+        <button class="ghost" id="btPlay">شغّل</button>
+        <button class="ghost" id="btReset">إعادة</button>
+        <select class="speed" id="btSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+      </div>
+      <p class="cap">الـ forward checking بيشيل من domains الجيران أي قيمة بقت مكسورة. لو domain فضى ⇒ فشل فوراً، مش بعد ما نكمّل.</p>
+      <div class="quiz" data-step="10"></div>
+      </div>
+      <div class="player">
+        <div class="phead"><b>02</b><span>/ Solution explained</span><em>MRV + Degree</em></div>
+      <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.</p>
+      <div class="mrvview" id="mrvViews" style="grid-template-columns:1fr 1fr">
+        <button class="lvl" data-v="slide125">MRV · سلايد 125 (WA → NT → SA)</button>
+        <button class="lvl" data-v="mcv126">MCV · سلايد 126 (SA → NT → Q)</button>
+        <button class="lvl on" data-v="mrv" style="grid-column:1 / -1">تراس محسوب (إضافة مننا)</button>
+      </div>
+      <div class="gameline" id="mrvMeta"></div>
+      <div id="mrvBody"></div>
+      <div class="btnrow">
+        <button class="ghost" id="mrvPrev">‹ خطوة</button>
+        <button class="primary" id="mrvNext">خطوة ›</button>
+        <button class="ghost" id="mrvAll">شوف الحل</button>
+      </div>
+      <p class="cap"><b>MRV</b> = أصغر domain الأول (fail-first). لو اتعادلوا ⇒ <b>degree</b> = اللي عنده أكبر عدد جيران لسه فاضيين (بيقلل الـ branching بعدين).</p>
+      <div class="quiz" data-step="8"></div>
+      </div>
+      <div class="player">
+        <div class="phead"><b>03</b><span>/ Solution explained</span><em>LCV — اختيار القيمة</em></div>
+      <p class="sub">MRV بيقولك تختار أنهي متغير. LCV بيقولك تختار أنهي قيمة: القيمة اللي بتشيل أقل عدد قيم من جيرانك. اختار منطقة من فوق، والجدول بيتحسب على طول.</p>
+      <div class="levelbar" id="lcvRegions"></div>
+      <div id="lcvBody"></div>
+      <p class="cap">LCV = least constraining value. لو كلهم زي بعض (تعادل) بنمشي بترتيب الـ domain — الـ heuristics مش سحر، أحياناً بتتعادل.</p>
+      <div class="quiz" data-step="9"></div>
+      </div>
+      <div class="player">
+        <div class="phead"><b>04</b><span>/ Solution explained</span><em>AC-3</em></div>
+      <div class="dec" style="border-color:#7a6a2f"><div class="dt">إضافة مننا — مش من المادة</div><div class="dm">مادة الدكتور بتذكر <b>AC-3</b> بالاسم بس (سلايد 87، والكتاب ص.139) من غير أي procedure أو مثال محلول. المثال والـ trace اللي تحت <b>من إعدادنا</b> لتوضيح الفكرة — مش مطلوب حفظه.</div></div>
+      <p class="sub">مثال شغّال على 3 مناطق: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G}</code>، <code>SA ∈ {G}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.</p>
+      <div class="statebox">
+        <div class="slabel">الـ Queue</div>
+        <div class="predstrip" id="ac3Queue"></div>
+        <div class="slabel" style="margin-top:10px">الـ Domains</div>
+        <div class="predstrip" id="ac3Doms"></div>
+      </div>
+      <div id="ac3Body"></div>
+      <div class="btnrow">
+        <button class="ghost" id="ac3Prev">‹ خطوة</button>
+        <button class="primary" id="ac3Next">خطوة ›</button>
+        <button class="ghost" id="ac3Play">شغّل</button>
+        <button class="ghost" id="ac3Reset">إعادة</button>
+        <select class="speed" id="ac3Speed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+      </div>
+      <p class="cap">AC-3 = arc consistency مضمونة لكل القيود. لو domain فضى في النص ⇒ مفيش حل من البداية، مش محتاج تبحث.</p>
+      <div class="quiz" data-step="11"></div>
+      </div>
     </section>
     <section class="panel" id="p-hanoi" data-key="hanoi">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">04</bdi></span>
-      <h2>Towers of Hanoi</h2>
+      <h2>Towers of Hanoi <span style="font-size:.7rem;color:var(--dim2);font-weight:400">Sandbox</span></h2>
       <p class="sub">دوس على عمود تاخد القرص اللي فوقه، ودوس على عمود تاني تحطه. قرص كبير فوق أصغر = مرفوض.</p>
-
-      <div class="statebox">
-        <div class="slabel">نفس الحالة، مكتوبة بطريقتين — وكل شكل مصدره فين</div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Lecture 6 والتطبيق:</bdi> <code>At(A), On(disk1, rod1), Clear(rod3)</code></div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · سلايد 15 blocks-world:</bdi> <code>(on-table A) (on C A) (on-table B) (clear B) (clear C)</code></div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · هاندأوت S12 (Hanoi):</bdi> <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Presentation (Hanoi):</bdi> <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
-        <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. الدكتور بيكتب <b>infix</b> في السلايدات والامتحان؛ الـ <b>prefix</b> بيظهر بس في مثال الـ blocks-world (سلايد 15) وفي هاندأوت S12.</p>
-      </div>
-
+      <div class="duo">
+        <div class="play">
       <div class="levelbar" id="hanoiLv"></div>
       <div class="gameline" id="hanoiMeta"></div>
 
       <div class="hanoi" id="hanoi"></div>
       <div class="predstrip" id="hanoiPreds"></div>
       <div class="predstrip" id="hanoiInfix"></div>
+
 
       <div class="statebox">
         <div class="slabel">تراس السلايد (Presentation · سلايد 09) — 7 حركات بالترتيب</div>
@@ -530,12 +752,47 @@ details.guided[open] summary{margin-bottom:8px}
         </div>
         <p class="cap" id="hanoiGuideCap">كل ضغطة = حركة واحدة بس، والقرص بيتشال لفوق الأول وبعدين بيتحرك وينزل — مفيش قفز ولا طيران.</p>
       </div>
-      <div class="statebox" id="hanoiTraceBox">
-        <div class="slabel">الخطة بالصيغة اللي الامتحان بيطلبها — Action + Preconditions + Postconditions</div>
-        <pre dir="ltr" class="mono" id="hanoiTrace" style="white-space:pre-wrap;font-size:.72rem;line-height:1.6;margin:8px 0 0;color:#dbe9f5"></pre>
-        <p class="cap" style="margin-top:8px">سؤال Revision Sheet #6 (الكتاب ص.204، Assignment 16) بيقول بالحرف: "(Hint: each step in your plan, must include preconditions, postconditions and action)". الجواب <b>7 خطوات</b> = <code>2³ − 1</code>. الـ schema من سلايد 26: <code>Move(disk_i, rod_from, rod_to)</code> · Pre: <code>On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</code> · Post: <code>On(disk_i, rod_to), Clear(rod_from)</code>.</p>
-      </div>
 
+      <div class="fb" id="hanoiFb"></div>
+      <div class="btnrow">
+        <button class="ghost" id="hanoiSolve">شوف الحل</button>
+        <button class="ghost" id="hanoiReset">إعادة المستوى</button>
+      </div>
+      <p class="cap" id="hanoiCap"><b>عدد الحركات = 2ⁿ − 1.</b></p>
+      <div class="quiz" data-step="4"></div>
+        </div>
+        <aside class="side">
+          <div class="sidecard">
+            <h4>INITIAL STATE</h4>
+            <div class="val">On(3,A) &#183; On(2,3) &#183; On(1,2)<br>Clear(1) &#183; Empty(B) &#183; Empty(C)</div>
+          </div>
+          <div class="sidecard">
+            <h4>GOAL STATE</h4>
+            <div class="val">On(3,C) &#183; On(2,3) &#183; On(1,2) &#183; Clear(1)</div>
+          </div>
+          <div class="sidecard">
+            <h4>REPRESENTATION</h4>
+            <ul>
+              <li><b>Move(disk_i, rod_from, rod_to)</b></li>
+              <li>pre: On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</li>
+              <li>post: On(disk_i, rod_to), Clear(rod_from)</li>
+            </ul>
+            <div class="aima">3 disks &#183; 2&#179; &#8722; 1 = 7 moves</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="panel" id="p-hanoi-rules" data-key="hanoi-rules">
+      <h2>Towers of Hanoi — Rules &amp; representation</h2>
+      <p class="sub">نفس الحالة مكتوبة بطريقتين (وكل شكل مصدره فين)، وبعده الـ schema وقاعدة الحل بالإيد.</p>
+      <div class="statebox">
+        <div class="slabel">نفس الحالة، مكتوبة بطريقتين — وكل شكل مصدره فين</div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Lecture 6 والتطبيق:</bdi> <code>At(A), On(disk1, rod1), Clear(rod3)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · سلايد 15 blocks-world:</bdi> <code>(on-table A) (on C A) (on-table B) (clear B) (clear C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · هاندأوت S12 (Hanoi):</bdi> <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Presentation (Hanoi):</bdi> <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
+        <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. الدكتور بيكتب <b>infix</b> في السلايدات والامتحان؛ الـ <b>prefix</b> بيظهر بس في مثال الـ blocks-world (سلايد 15) وفي هاندأوت S12.</p>
+      </div>
       <div class="statebox">
         <div class="slabel">قاعدة الحل بالإيد — سلايد 22 (والكتاب ص.202، "Simple Solution")</div>
         <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.74rem;line-height:1.6;margin:8px 0 0;color:#dbe9f5">1. Alternate moves between the smallest piece and a non-smallest piece.
@@ -545,17 +802,72 @@ details.guided[open] summary{margin-bottom:8px}
 4. When the turn is to move the non-smallest piece, there is only one legal move.</pre>
         <p class="cap" style="margin-top:8px">جرّبها على الـ7 حركات اللي فوق: القرص 1 بيمشي C → B → A → C (نفس الاتجاه)، والقرص التاني اللي بيتحرك ملوش غير حركة واحدة قانونية كل مرة.</p>
       </div>
-
-      <div class="fb" id="hanoiFb"></div>
-      <div class="btnrow">
-        <button class="ghost" id="hanoiSolve">شوف الحل</button>
-        <button class="ghost" id="hanoiReset">إعادة المستوى</button>
+    </section>
+    <section class="panel" id="p-hanoi-sol" data-key="hanoi-sol">
+      <h2>Towers of Hanoi — Solution explained</h2>
+      <p class="sub">الحل بالصيغة اللي الامتحان بيطلبها. امشي حركة حركة.</p>
+      <div class="player">
+        <div class="phead"><b>01</b><span>/ Solution explained</span><em>الخطة الـ7 حركات — Action / Pre / Post</em></div>
+      <div class="statebox" id="hanoiTraceBox">
+        <div class="slabel">الخطة بالصيغة اللي الامتحان بيطلبها — Action + Preconditions + Postconditions</div>
+        <div class="trows" id="hanoiTrace"></div>
+        <div class="btnrow pctl">
+          <button class="ghost" id="hanoiTPrev">&#8249; خطوة</button>
+          <button class="primary" id="hanoiTNext">خطوة &#8250;</button>
+          <button class="ghost" id="hanoiTRun">شغّل</button>
+          <button class="ghost" id="hanoiTReset">إعادة</button>
+          <select class="speed" id="hanoiTSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+        </div>
+        <p class="cap" style="margin-top:8px">سؤال Revision Sheet #6 (الكتاب ص.204، Assignment 16) بيقول بالحرف: "(Hint: each step in your plan, must include preconditions, postconditions and action)". الجواب <b>7 خطوات</b> = <code>2³ − 1</code>. الـ schema من سلايد 26: <code>Move(disk_i, rod_from, rod_to)</code> · Pre: <code>On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</code> · Post: <code>On(disk_i, rod_to), Clear(rod_from)</code>.</p>
       </div>
-      <p class="cap" id="hanoiCap"><b>عدد الحركات = 2ⁿ − 1.</b></p>
-      <div class="quiz" data-step="4"></div>
+      </div>
+    </section>
+    <section class="panel" id="p-strips" data-key="strips">
+      <h2>STRIPS — الخوارزمية</h2>
+<div class="statebox" id="stripsAlgoBox">
+        <div class="slabel">الخوارزمية نفسها — Lecture 6 · سلايد 12 (ونفس النص في الكتاب ص.198)</div>
+        <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.72rem;line-height:1.55;margin:8px 0 0;color:#dbe9f5">STRIPS(initstate, goals, ops)
+  Let currentstate be initstate;
+  For each goal in goals do
+     If goal cannot be proven in current state
+        Pick an operator instance, op, s.t. goal ∈ adds(op);
+        /* Solve preconditions */
+        STRIPS(currentstate, preconds(op), ops);
+        /* Apply operator */
+        currentstate := currentstate + adds(op) − dels(ops);
+  /* Patch any clobbered goals */
+  Let rgoals be anyrandum goals which are not provable in currentstate;
+  STRIPS(currentstate, rgoals, ops).</pre>
+        <p class="cap" style="margin-top:8px">مكتوبة بالحرف زي السلايد. كلمة <code>anyrandum</code> غلطة إملائية في الأصل (المقصود any random) — سايبينها زي ما هي عشان تعرفها لو شفتها في الامتحان.</p>
+      </div>
+      <p class="cap"><b>postcondition = add + delete.</b> الـ <code>not</code> في الـ postcondition علامة المسح. في سلايد السكشن <code>ClimbUp</code> مكتوب مرتين والتاني بـ <code>BananasAt</code> — ده خطأ مطبعي، الصح <code>BoxAt</code>.</p>
+      <div class="quiz" data-step="2"></div>    </section>
+    <section class="panel" id="p-planning" data-key="planning">
+      <h2>Planning Problem</h2>
+      <p class="sub">الـ planning problem مش "إيه الحالة النهائية" وبس، لكن <b>إزاي</b> توصلها خطوة بخطوة بأكشنز صحيحة (valid actions). دوس على أي مرحلة وشوف الـ state وقتها.</p>
+
+      <div class="triple">
+        <div class="mini"><h3>1 · Initial state</h3><p>العالم قبل أي أكشن، مكتوب <code>predicates</code>:<br><code>At(A) Level(low)<br>BoxAt(C) BananasAt(B)</code></p></div>
+        <div class="mini"><h3>2 · Actions</h3><p>كل أكشن ليه <code>preconditions</code> (لازم تكون صح قبله) و <code>effects</code> (اللي بيتغيّر بعده).</p></div>
+        <div class="mini"><h3>3 · Goal state</h3><p>الشرط اللي لازم يبقى صح عشان المسألة تتحل:<br><code>Have(Bananas)</code></p></div>
+      </div>
+
+      <h3>خطة الـ Monkey زي ما في السكشن (دوس على أي خطوة)</h3>
+      <div class="pipe" id="pipe"></div>
+      <div class="statebox">
+        <div class="slabel" id="pipeLabel">الـ state دلوقتي</div>
+        <div class="predstrip" id="pipePreds" style="margin-top:0"></div>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="pipeRun">▶ امشي على الخطة</button>
+        <button id="pipeNext">خطوة ›</button>
+        <button class="ghost" id="pipeBack">‹ رجوع</button>
+        <button class="ghost" id="pipeReset">إعادة</button>
+      </div>
+      <p class="cap"><b>الترتيب جزء من الإجابة:</b> نفس الأكشنز بترتيب غلط = مش plan. والـ plan = ترتيب أكشنز بيحوّل الـ initial state لحالة بتحقق الـ goal.</p>
+      <div class="quiz" data-step="1"></div>
     </section>
     <section class="panel" id="p-csp" data-key="csp">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">05</bdi></span>
       <h2>CSP = (X, D, C)</h2>
       <p class="sub">أي مسألة constraint satisfaction هي تلاتة حاجات بس. الحل مش "أحسن" حل — أي evaluation بتحقق كل القيود يبقى حل.</p>
       <div class="triple">
@@ -572,7 +884,6 @@ details.guided[open] summary{margin-bottom:8px}
       <div class="quiz" data-step="5"></div>
     </section>
     <section class="panel" id="p-graph" data-key="graph">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">06</bdi></span>
       <h2>Constraint Graph</h2>
       <p class="sub">كل منطقة = عقدة، وكل قيد = خط. دوس على أي منطقة تشوف جيرانها ودرجتها (degree).</p>
       <div class="cgwrap">
@@ -582,94 +893,7 @@ details.guided[open] summary{margin-bottom:8px}
       <p class="cap">الرسم ده هو اللي بيخلّي الـ heuristics مفهومة: <b>degree</b> = عدد الجيران، و<b>MRV</b> = أصغر domain. أي منطقة معزولة (زي <code>T</code>) ملهاش خطوط ⇒ قيودها فاضية.</p>
       <div class="quiz" data-step="6"></div>
     </section>
-    <section class="panel" id="p-map" data-key="map">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">07</bdi></span>
-      <h2>Map Coloring</h2>
-      <p class="sub">اختار لون من تحت، وبعدها دوس على المنطقة. أي لون بيكسر قيد بيتقفل ويقولك السبب.</p>
-
-      <div class="levelbar" id="mapLv"></div>
-      <div class="gameline" id="mapMeta"></div>
-
-      <div class="mapwrap"><svg viewBox="0 0 400 330" id="ausMap"></svg></div>
-      <div class="legend" id="mapLegend"></div>
-      <div class="violations" id="mapViolations"></div>
-      <div class="fb" id="mapFb"></div>
-      <div class="btnrow">
-        <button class="ghost" id="mapSolve">شوف الحل</button>
-        <button class="ghost" id="mapReset">إعادة المستوى</button>
-      </div>
-      <p class="cap" id="mapCap"></p>
-      <div class="quiz" data-step="7"></div>
-    </section>
-    <section class="panel" id="p-mrv" data-key="mrv">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">08</bdi></span>
-      <h2>MRV + Degree — القرار في كل خطوة</h2>
-      <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.</p>
-      <div class="mrvview" id="mrvViews" style="grid-template-columns:1fr 1fr">
-        <button class="lvl" data-v="slide125">MRV · سلايد 125 (WA → NT → SA)</button>
-        <button class="lvl" data-v="mcv126">MCV · سلايد 126 (SA → NT → Q)</button>
-        <button class="lvl on" data-v="mrv" style="grid-column:1 / -1">تراس محسوب (إضافة مننا)</button>
-      </div>
-      <div class="gameline" id="mrvMeta"></div>
-      <div id="mrvBody"></div>
-      <div class="btnrow">
-        <button class="ghost" id="mrvPrev">‹ خطوة</button>
-        <button class="primary" id="mrvNext">خطوة ›</button>
-        <button class="ghost" id="mrvAll">شوف الحل</button>
-      </div>
-      <p class="cap"><b>MRV</b> = أصغر domain الأول (fail-first). لو اتعادلوا ⇒ <b>degree</b> = اللي عنده أكبر عدد جيران لسه فاضيين (بيقلل الـ branching بعدين).</p>
-      <div class="quiz" data-step="8"></div>
-    </section>
-    <section class="panel" id="p-lcv" data-key="lcv">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">09</bdi></span>
-      <h2>LCV — اختيار القيمة</h2>
-      <p class="sub">MRV بيقولك تختار أنهي متغير. LCV بيقولك تختار أنهي قيمة: القيمة اللي بتشيل أقل عدد قيم من جيرانك. اختار منطقة من فوق، والجدول بيتحسب على طول.</p>
-      <div class="levelbar" id="lcvRegions"></div>
-      <div id="lcvBody"></div>
-      <p class="cap">LCV = least constraining value. لو كلهم زي بعض (تعادل) بنمشي بترتيب الـ domain — الـ heuristics مش سحر، أحياناً بتتعادل.</p>
-      <div class="quiz" data-step="9"></div>
-    </section>
-    <section class="panel" id="p-bt" data-key="bt">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">10</bdi></span>
-      <h2>Backtracking + Forward Checking</h2>
-      <p class="sub">4-Queens بالـ search نفسه: كل خطوة بتشوف الـ domains بعد الـ forward checking، ولما توصل لطريق مسدود بيرجع (backtrack). امشي خطوة خطوة.</p>
-      <div class="gameline" id="btMeta"></div>
-      <div class="qwrap">
-        <div><div class="qgrid" id="btBoard"></div></div>
-        <div><div class="domains" id="btDomains"></div></div>
-      </div>
-      <div class="searchlog" id="btLog"></div>
-      <div class="btnrow">
-        <button class="ghost" id="btPrev">‹ خطوة</button>
-        <button class="primary" id="btNext">خطوة ›</button>
-        <button class="ghost" id="btPlay">شغّل</button>
-        <button class="ghost" id="btReset">إعادة</button>
-      </div>
-      <p class="cap">الـ forward checking بيشيل من domains الجيران أي قيمة بقت مكسورة. لو domain فضى ⇒ فشل فوراً، مش بعد ما نكمّل.</p>
-      <div class="quiz" data-step="10"></div>
-    </section>
-    <section class="panel" id="p-ac3" data-key="ac3">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">11</bdi></span>
-      <h2>AC-3 — خطوة بخطوة</h2>
-      <div class="dec" style="border-color:#7a6a2f"><div class="dt">إضافة مننا — مش من المادة</div><div class="dm">مادة الدكتور بتذكر <b>AC-3</b> بالاسم بس (سلايد 87، والكتاب ص.139) من غير أي procedure أو مثال محلول. المثال والـ trace اللي تحت <b>من إعدادنا</b> لتوضيح الفكرة — مش مطلوب حفظه.</div></div>
-      <p class="sub">مثال شغّال على 3 مناطق: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G}</code>، <code>SA ∈ {G}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.</p>
-      <div class="statebox">
-        <div class="slabel">الـ Queue</div>
-        <div class="predstrip" id="ac3Queue"></div>
-        <div class="slabel" style="margin-top:10px">الـ Domains</div>
-        <div class="predstrip" id="ac3Doms"></div>
-      </div>
-      <div id="ac3Body"></div>
-      <div class="btnrow">
-        <button class="ghost" id="ac3Prev">‹ خطوة</button>
-        <button class="primary" id="ac3Next">خطوة ›</button>
-        <button class="ghost" id="ac3Reset">إعادة</button>
-      </div>
-      <p class="cap">AC-3 = arc consistency مضمونة لكل القيود. لو domain فضى في النص ⇒ مفيش حل من البداية، مش محتاج تبحث.</p>
-      <div class="quiz" data-step="11"></div>
-    </section>
     <section class="panel" id="p-queens" data-key="queens">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">12</bdi></span>
       <h2>n-Queens — انت اللي بتحط</h2>
       <p class="sub">ملكة واحدة في كل عمود، ومفيش اتنين في نفس الصف أو على نفس القطر. دوس على مربع فاضي تحط فيه ملكة — الغلط بيترفض.</p>
 
@@ -689,7 +913,6 @@ details.guided[open] summary{margin-bottom:8px}
       <div class="quiz" data-step="12"></div>
     </section>
     <section class="panel" id="p-traps" data-key="traps">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">13</bdi></span>
       <h2>الفخاخ + 3 أخطاء في المادة</h2>
       <p class="sub">اقراها قبل الامتحان. كلها من نفس الملفات اللي الموقع مبني عليها.</p>
 
@@ -742,9 +965,7 @@ details.guided[open] summary{margin-bottom:8px}
       </details>
       <div class="quiz" data-step="13"></div>
     </section>
-  </main>
     <section class="panel" id="p-practice" data-key="practice">
-      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">14</bdi></span>
       <h2>تمرين CSP من الكتاب</h2>
       <p class="sub">Assignment #10 (الكتاب ص.159-160) — نوع السؤال اللي بييجي في الامتحان: المتغيرات والـ domains والـ constraint والحل.</p>
 
@@ -761,22 +982,7 @@ find the Variables: F T U W R O X1 X2 X3</pre>
       <p class="cap">القاعدة: كل عمود بيتحسب لوحده مع الـ carry، والـ <code>Alldiff</code> بيمنع إن حرفين ياخدوا نفس الرقم.</p>
       <div class="quiz" data-step="14"></div>
     </section>
-  <nav class="rail" id="rail">
-    <button class="card ar" data-target="planning"><span class="nidx">01</span><span class="ntxt">Planning Problem</span></button>
-    <button class="card" data-target="strips"><span class="nidx">02</span><span class="ntxt">STRIPS</span></button>
-    <button class="card" data-target="monkey"><span class="nidx">03</span><span class="ntxt">Monkey &amp; Bananas</span></button>
-    <button class="card" data-target="hanoi"><span class="nidx">04</span><span class="ntxt">Towers of Hanoi</span></button>
-    <button class="card" data-target="csp"><span class="nidx">05</span><span class="ntxt">CSP: (X, D, C)</span></button>
-    <button class="card ar" data-target="graph"><span class="nidx">06</span><span class="ntxt">Constraint Graph</span></button>
-    <button class="card" data-target="map"><span class="nidx">07</span><span class="ntxt">Map Coloring</span></button>
-    <button class="card" data-target="mrv"><span class="nidx">08</span><span class="ntxt">MRV + Degree</span></button>
-    <button class="card" data-target="lcv"><span class="nidx">09</span><span class="ntxt">LCV</span></button>
-    <button class="card" data-target="bt"><span class="nidx">10</span><span class="ntxt">Backtracking + Forward Checking</span></button>
-    <button class="card" data-target="ac3"><span class="nidx">11</span><span class="ntxt">AC-3</span></button>
-    <button class="card" data-target="queens"><span class="nidx">12</span><span class="ntxt">n-Queens</span></button>
-    <button class="card" data-target="practice"><span class="nidx">14</span><span class="ntxt">تمرين CSP</span></button>
-    <button class="card ar" data-target="traps"><span class="nidx">13</span><span class="ntxt">الفخاخ</span></button>
-  </nav>
+  </main>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -855,14 +1061,41 @@ function missingOf(set, schema, args) {
 
 /* ---------- nav ---------- */
 const panels = $$('.panel'), cards = $$('.card');
-let currentPanel = 'planning';
+function pSpeed(sel, d) { const el = document.querySelector(sel); return el ? (parseFloat(el.value) || d) : d; }
+const SUBS = {
+  monkey: [['monkey', 'Sandbox', 'Sandbox'], ['monkey-rules', 'Rules & representation', 'Rules'], ['monkey-sol', 'Solution explained', 'Solution']],
+  map: [['map', 'Sandbox', 'Sandbox'], ['map-rules', 'Rules & representation', 'Rules'], ['map-sol', 'Solution explained', 'Solution']],
+  hanoi: [['hanoi', 'Sandbox', 'Sandbox'], ['hanoi-rules', 'Rules & representation', 'Rules'], ['hanoi-sol', 'Solution explained', 'Solution']]
+};
+const TAB_OF = {};
+Object.keys(SUBS).forEach(t => SUBS[t].forEach(x => { TAB_OF[x[0]] = t; }));
+['planning', 'strips', 'csp', 'graph', 'queens', 'traps', 'practice'].forEach(k => { TAB_OF[k] = 'basics'; });
+const TAB_FIRST = { monkey: 'monkey', map: 'map', hanoi: 'hanoi', basics: 'planning' };
+let currentPanel = 'monkey';
+function renderSubs(tab, key) {
+  const host = $('#subtabs');
+  if (!host) return;
+  if (tab === 'basics') { host.innerHTML = ''; host.style.display = 'none'; return; }
+  host.style.display = 'flex';
+  host.innerHTML = SUBS[tab].map(x =>
+    '<button class="subtab ' + (x[0] === key ? 'on' : '') + '" data-sub="' + x[0] + '"><span class="long">' + x[1] +
+    '</span><span class="short">' + x[2] + '</span></button>').join('');
+  $$('#subtabs .subtab').forEach(b => b.addEventListener('click', () => showPanel(b.dataset.sub)));
+}
 function showPanel(key, scroll = true) {
+  if (!TAB_OF[key]) key = 'monkey';
   currentPanel = key;
   panels.forEach(p => p.classList.toggle('on', p.dataset.key === key));
+  const tab = TAB_OF[key];
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  renderSubs(tab, key);
+  const rail = $('#rail');
+  if (rail) rail.style.display = (tab === 'basics') ? 'flex' : 'none';
   cards.forEach(c => c.classList.toggle('on', c.dataset.target === key));
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   document.dispatchEvent(new CustomEvent('panel:show', { detail: key }));
 }
+$$('.tab').forEach(b => b.addEventListener('click', () => showPanel(TAB_FIRST[b.dataset.tab])));
 cards.forEach(c => c.addEventListener('click', () => showPanel(c.dataset.target)));
 
 /* ---------- level bar helper ---------- */
@@ -1666,6 +1899,15 @@ const MonkeyGame = (() => {
   function reset() { setLevel(LEVELS[lvlIdx].id); }
   levelBar('monkeyLv', 'monkey', LEVELS, LEVELS[0].id, setLevel);
   $('#monkeySolve').addEventListener('click', solve);
+  window.__monkeyGuidedStep = function () {
+    const L = LEVELS[lvlIdx]; if (!L) return;
+    const btns = $$('#monkeyActs button');
+    for (let k = 0; k < L.acts.length; k++) {
+      const act = L.acts[k];
+      if (!btns[k]) continue;
+      if (!missingOf(state, act[0], act.slice(1)).length) { btns[k].click(); return; }
+    }
+  };
   $('#monkeyDemo').addEventListener('click', demoNoBox);
   $('#monkeyReset').addEventListener('click', reset);
   document.addEventListener('panel:show', e => {
@@ -1878,7 +2120,7 @@ const HanoiGame = (() => {
     levelBar('hanoiLv', 'hanoi', LEVELS, id, setLevel);
     reset();
   }
-  levelBar('hanoiLv', 'hanoi', LEVELS, 2, setLevel);
+  levelBar('hanoiLv', 'hanoi', LEVELS, 3, setLevel);
   $('#hanoiSolve').addEventListener('click', solve);
   $('#hanoiReset').addEventListener('click', () => { if (!busy) reset(); });
   $('#hanoiStep').addEventListener('click', () => { if (busy) return; if (N !== 3) setLevel(3); if (gIdx >= 7) { reset(); return; } busy = true; animateMove(GUIDE[gIdx][0], GUIDE[gIdx][1]).then(() => { gIdx++; renderGuide(); busy = false; }); });
@@ -1886,7 +2128,7 @@ const HanoiGame = (() => {
   $('#hanoiBack').addEventListener('click', () => { if (busy) return; reset(); renderGuide(); });
   window.addEventListener('resize', () => layout());
   document.addEventListener('panel:show', e => { if (e.detail === 'hanoi') setTimeout(layout, 60); });
-  setLevel(2);
+  setLevel(3);
   return { reset };
 })();
 
@@ -2101,28 +2343,6 @@ const QueensGame = (() => {
 })();
 
 
-/* ================= step walkthrough layer ================= */
-const STEPS = $$('.card').map(c => ({ key: c.dataset.target, num: c.querySelector('.nidx').textContent, title: c.querySelector('.ntxt').textContent }));
-const stepIndex = k => STEPS.findIndex(s => s.key === k);
-function syncStep(key) {
-  const i = stepIndex(key); if (i < 0) return;
-  $('#sbNum').textContent = STEPS[i].num + ' / ' + String(STEPS.length);
-  $('#sbTitle').textContent = STEPS[i].title;
-  $('#sbProg').style.width = Math.round((i + 1) / STEPS.length * 100) + '%';
-  $('#sbPrev').disabled = i === 0;
-  $('#sbNext').disabled = i === STEPS.length - 1;
-  const active = $$('.card').find(c => c.dataset.target === key);
-  if (active && active.scrollIntoView) { try { active.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
-  history.replaceState(null, '', '#' + key);
-}
-function stepGo(d) {
-  const i = stepIndex(currentPanel) + d;
-  if (i < 0 || i >= STEPS.length) return;
-  showPanel(STEPS[i].key);
-}
-$('#sbPrev').addEventListener('click', () => stepGo(-1));
-$('#sbNext').addEventListener('click', () => stepGo(1));
-document.addEventListener('panel:show', e => syncStep(e.detail));
 
 /* ================= quiz engine ================= */
 const QUIZ = {
@@ -2421,7 +2641,7 @@ function renderBt() {
       btTimer = setInterval(() => {
         if (btI >= BT_EV.length - 1) { clearInterval(btTimer); btTimer = null; return; }
         btI++; renderBt();
-      }, 650);
+      }, 650 / pSpeed('#btSpeed', 1));
     }
   });
 });
@@ -2472,16 +2692,56 @@ function renderAc3() {
   if (ac3I === AC3_EV.length - 1 && !e.empty) h += '<div class="dec"><div class="dm">خلصت الـ queue: الـ CSP بقت arc-consistent.</div></div>';
   body.innerHTML = h;
 }
-['ac3Prev', 'ac3Next', 'ac3Reset'].forEach(id => {
+let ac3Tm = null;
+['ac3Prev', 'ac3Next', 'ac3Reset', 'ac3Play'].forEach(id => {
   const b = $('#' + id); if (!b) return;
-  b.addEventListener('click', () => { ac3I += (id === 'ac3Next' ? 1 : id === 'ac3Prev' ? -1 : -ac3I); renderAc3(); });
+  b.addEventListener('click', () => {
+    if (ac3Tm) { clearInterval(ac3Tm); ac3Tm = null; }
+    if (id === 'ac3Play') {
+      ac3I = 0; renderAc3();
+      ac3Tm = setInterval(() => {
+        if (ac3I >= AC3_EV.length - 1) { clearInterval(ac3Tm); ac3Tm = null; return; }
+        ac3I++; renderAc3();
+      }, 1300 / pSpeed('#ac3Speed', 1));
+      return;
+    }
+    ac3I += (id === 'ac3Next' ? 1 : id === 'ac3Prev' ? -1 : -ac3I);
+    renderAc3();
+  });
 });
 renderAc3();
 
+/* ================= monkey guided plan player ================= */
+(function () {
+  const step = document.getElementById('mgsStep');
+  if (!step) return;
+  let tm = null;
+  const stop = () => { if (tm) { clearInterval(tm); tm = null; } };
+  const one = () => {
+    const box = document.getElementById('sbState');
+    const before = box ? box.textContent : '';
+    if (window.__monkeyGuidedStep) window.__monkeyGuidedStep();
+    return (box ? box.textContent : '') !== before;
+  };
+  step.addEventListener('click', () => { stop(); one(); });
+  document.getElementById('mgsRun').addEventListener('click', () => {
+    stop(); one();
+    tm = setInterval(() => { if (!one()) stop(); }, 900 / pSpeed('#mgsSpeed', 1));
+  });
+  document.getElementById('mgsReset').addEventListener('click', () => {
+    stop();
+    const r = document.getElementById('monkeyReset');
+    if (r) r.click();
+  });
+})();
+
 /* ================= boot ================= */
+(function () {
+  const bar = document.querySelector('.topbar');
+  if (bar) document.documentElement.style.setProperty('--th', Math.round(bar.getBoundingClientRect().height) + 'px');
+})();
 const startKey = (location.hash || '').replace('#', '');
-showPanel(STEPS.some(s => s.key === startKey) ? startKey : 'planning', false);
-syncStep(currentPanel);
+showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
 
 
 /* ================= STRIPS algorithm step-through ================= */
@@ -2542,15 +2802,21 @@ syncStep(currentPanel);
       '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + e.state + '</span></div>' + rows +
       '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + e.note + '</div></div>';
   }
-  ['stripsPrev', 'stripsNext', 'stripsPlay'].forEach(function (id) {
+  let playTm = null;
+  ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
     const b = document.getElementById(id);
     if (!b) return;
     b.addEventListener('click', function () {
+      if (playTm) { clearInterval(playTm); playTm = null; }
       if (id === 'stripsPrev') { i--; render(); }
       else if (id === 'stripsNext') { i++; render(); }
+      else if (id === 'stripsAlgoReset') { i = 0; render(); }
       else {
         i = 0; render();
-        const tm = setInterval(function () { i++; render(); if (i >= ST.length - 1) clearInterval(tm); }, 1100);
+        playTm = setInterval(function () {
+          i++; render();
+          if (i >= ST.length - 1) { clearInterval(playTm); playTm = null; }
+        }, 1100 / pSpeed('#stripsSpeed', 1));
       }
     });
   });
@@ -2563,18 +2829,41 @@ syncStep(currentPanel);
   if (!host) return;
   const SEQ = [['A', 'C'], ['A', 'B'], ['C', 'B'], ['A', 'C'], ['B', 'A'], ['B', 'C'], ['A', 'C']];
   const pegs = { A: [3, 2, 1], B: [], C: [] };  // bottom → top
-  const lines = [];
+  const rowsHtml = [];
   SEQ.forEach(function (mv, k) {
     const from = mv[0], to = mv[1];
     const disk = pegs[from][pegs[from].length - 1];
     const topTo = pegs[to].length ? pegs[to][pegs[to].length - 1] : null;
-    lines.push((k + 1) + '. Move(ring' + disk + ', ' + from + ', ' + to + ')');
-    lines.push('   Pre:  On(ring' + disk + ', ' + from + '), Clear(ring' + disk + '), ' + (topTo === null ? 'Clear(' + to + ')' : 'Clear(ring' + topTo + ')'));
-    lines.push('   Post: On(ring' + disk + ', ' + to + '), Clear(' + from + ')');
+    rowsHtml.push('<div class="trow" data-i="' + k + '">' +
+      '<div class="tno">' + (k + 1) + ' / 7</div>' +
+      '<div class="tact">Move(ring' + disk + ', ' + from + ', ' + to + ')</div>' +
+      '<div class="tpre">Pre: On(ring' + disk + ', ' + from + '), Clear(ring' + disk + '), ' +
+        (topTo === null ? 'Clear(' + to + ')' : 'Clear(ring' + topTo + ')') + '</div>' +
+      '<div class="tpost">Post: On(ring' + disk + ', ' + to + '), Clear(' + from + ')</div></div>');
     pegs[from].pop(); pegs[to].push(disk);
-    lines.push('');
   });
-  host.textContent = lines.join('\n');
+  host.innerHTML = rowsHtml.join('');
+  var TROWS = host.querySelectorAll('.trow'), tI = 0, tTm = null;
+  function paintT() { TROWS.forEach(function (r, i) { r.classList.toggle('on', i === tI); }); }
+  function stopT() { if (tTm) { clearInterval(tTm); tTm = null; } }
+  function goT(d) { tI = Math.max(0, Math.min(TROWS.length - 1, tI + d)); paintT(); }
+  paintT();
+  ['hanoiTPrev', 'hanoiTNext', 'hanoiTRun', 'hanoiTReset'].forEach(function (id) {
+    var b = document.getElementById(id); if (!b) return;
+    b.addEventListener('click', function () {
+      stopT();
+      if (id === 'hanoiTPrev') goT(-1);
+      else if (id === 'hanoiTNext') goT(1);
+      else if (id === 'hanoiTReset') { tI = 0; paintT(); }
+      else {
+        tI = 0; paintT();
+        tTm = setInterval(function () {
+          if (tI >= TROWS.length - 1) { stopT(); return; }
+          goT(1);
+        }, 1100 / pSpeed('#hanoiTSpeed', 1));
+      }
+    });
+  });
 })();
 
 
