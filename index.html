@@ -2936,9 +2936,11 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     const varOrder = ['F', 'T', 'U', 'W', 'R', 'O', 'X1', 'X2', 'X3'];
     const x1 = (s0.a.O + s0.a.O) >= 10 ? 1 : 0, x2 = (s0.a.W + s0.a.W + x1) >= 10 ? 1 : 0, x3 = (s0.a.T + s0.a.T + x2) >= 10 ? 1 : 0;
     const carryVals = { X1: x1, X2: x2, X3: x3 };
-    h += '<div class="dm" style="margin-top:8px">المتغيرات زي ما التكليف كاتبها: <span dir="ltr" style="unicode-bidi:isolate"><code>F T U W R O X1 X2 X3</code></span> = <span dir="ltr" style="unicode-bidi:isolate">' +
-      varOrder.map(function (L) { return L + '=' + (carryVals[L] !== undefined ? carryVals[L] : s0.a[L]); }).join(' ') + '</span></div>';
-    h += '<div class="dm" style="margin-top:6px">الحل الأول: <span dir="ltr" style="unicode-bidi:isolate">' + ltr.map(function (L) { return '<code>' + L + '=' + s0.a[L] + '</code>'; }).join(' · ') + '</span>' +
+    h += '<div class="dm" style="margin-top:8px">المتغيرات زي ما التكليف كاتبها (X1 X2 X3 هي الـ carries):</div>' +
+      '<pre dir="ltr" class="mono" style="text-align:left;font-size:.8rem;margin:6px 0 0;color:#cfe0ee;background:none;border:0;padding:0">' +
+        varOrder.map(function (L) { return L.padEnd(3); }).join('') + '\n' +
+        varOrder.map(function (L) { return String(carryVals[L] !== undefined ? carryVals[L] : s0.a[L]).padEnd(3); }).join('') + '</pre>';
+    h += '<div class="dm" style="margin-top:8px">الحل الأول: ' + ltr.map(function (L) { return '<code>' + L + '=' + s0.a[L] + '</code>'; }).join(' · ') +
       '<br>التحقق: <span class="mono" dir="ltr">' + num(addends[0], s0.a) + ' + ' + num(addends[1], s0.a) + ' = ' + (num(addends[0], s0.a) + num(addends[1], s0.a)) + '</span></div>';
     h += '<div class="dec" style="margin-top:10px"><div class="dt">إزاي طلع — عمود عمود بالـ carries</div>';
     s0.cols.forEach(function (c, k) {
