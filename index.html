@@ -2663,7 +2663,7 @@ const startKey = (location.hash || '').replace('#', '');
 showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
 
 
-/* ================= STRIPS — سلايد 12 بالحرف (trace محسوب) ================= */
+/* ================= STRIPS — سلايد 12 بالحرف: stack حقيقي (goals + operators + preconditions) ================= */
 (function () {
   const host = document.getElementById('stripsStepBody');
   if (!host) return;
@@ -2681,6 +2681,8 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     else L.forEach(function (x) { L.forEach(function (y) { if (x !== y) ALL.push({ name: name, args: [x, y] }); }); });
   });
   const label = a => a.name + '(' + a.args.join(',') + ')';
+  const byLabel = {};
+  ALL.forEach(function (a) { byLabel[label(a)] = a; });
   const pre = a => SCH[a.name].pre(a.args), add = a => SCH[a.name].add(a.args), del = a => SCH[a.name].del(a.args);
   const INIT = ['At(A)', 'Level(low)', 'BoxAt(C)', 'BananasAt(B)'];
   const GOALS = ['Have(Bananas)'];
@@ -2718,53 +2720,57 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     });
     return out.map(function (c) { return c.a; });
   }
+
   const EV = [];
-  let guard = 0;
-  function achieve(fact, st, stack, depth) {
-    EV.push({ t: 'goal', fact: fact, st: st, stack: stack });
-    if (st.has(fact)) { EV.push({ t: 'sat', fact: fact, st: st, stack: stack }); return { st: st, plan: [] }; }
-    if (depth > 12 || guard++ > 60) { EV.push({ t: 'fail', fact: fact, st: st, stack: stack }); return null; }
-    const list = cands(fact, st);
-    const alts = list.map(label);
-    for (let ci = 0; ci < list.length; ci++) {
-      const a = list[ci];
-      EV.push({ t: 'op', fact: fact, act: a, alts: alts, st: st, stack: stack });
-      const stk2 = stack.concat([label(a)]);
-      let cur = st, plan = [], ok = true, g2 = 0;
-      while (!pre(a).every(function (p) { return cur.has(p); }) && g2++ < 4) {
-        const ps = pre(a);
-        for (let i = 0; i < ps.length; i++) {
-          if (cur.has(ps[i])) continue;
-          const r = achieve(ps[i], cur, stk2, depth + 1);
-          if (!r) { ok = false; break; }
-          cur = r.st; plan = plan.concat(r.plan);
+  const PLAN = [];
+  let state = new Set(INIT);
+  const stack = GOALS.slice();
+  let dead = false;
+  function drain() {
+    let guard = 0;
+    while (stack.length && guard++ < 400) {
+      const top = stack[stack.length - 1];
+      const act = byLabel[top];
+      if (act) {
+        const missing = pre(act).filter(function (p) { return !state.has(p); });
+        if (!missing.length) {
+          const before = state;
+          state = apply(state, act);
+          stack.pop();
+          PLAN.push(top);
+          const clob = GOALS.filter(function (g) { return before.has(g) && !state.has(g); });
+          EV.push({ t: 'apply', act: act, before: before, after: state, clob: clob, stack: stack.slice() });
+        } else {
+          EV.push({ t: 'wait', act: act, missing: missing, st: state, stack: stack.slice() });
+          for (let i = missing.length - 1; i >= 0; i--) stack.push(missing[i]);
         }
-        if (!ok) break;
+        continue;
       }
-      if (!ok) { EV.push({ t: 'back', act: a, st: st, stack: stack }); continue; }
-      let after = apply(cur, a);
-      const clob = GOALS.filter(function (g) { return cur.has(g) && !after.has(g); });
-      EV.push({ t: 'apply', act: a, before: cur, after: after, clob: clob, stack: stack });
-      plan = plan.concat([label(a)]);
-      if (clob.length) {
-        EV.push({ t: 'clob', goals: clob, st: after, stack: stack });
-        for (let gi = 0; gi < clob.length; gi++) {
-          const r2 = achieve(clob[gi], after, clob.slice(), depth + 1);
-          if (!r2) return null;
-          after = r2.st; plan = plan.concat(r2.plan);
-        }
-        EV.push({ t: 'repaired', st: after, goals: clob, stack: stack });
+      EV.push({ t: 'goal', fact: top, st: state, stack: stack.slice() });
+      if (state.has(top)) {
+        stack.pop();
+        EV.push({ t: 'sat', fact: top, st: state, stack: stack.slice() });
+        continue;
       }
-      return { st: after, plan: plan };
+      const list = cands(top, state);
+      if (!list.length) { EV.push({ t: 'dead', fact: top, st: state, stack: stack.slice() }); dead = true; return; }
+      const a = list[0];
+      stack.push(label(a));
+      const ps = pre(a);
+      for (let i = ps.length - 1; i >= 0; i--) stack.push(ps[i]);
+      EV.push({ t: 'op', fact: top, act: a, alts: list.map(label), st: state, stack: stack.slice() });
     }
-    EV.push({ t: 'dead', fact: fact, st: st, stack: stack });
-    return null;
   }
-  const res = achieve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
-  const fin = res ? res.st : new Set(INIT);
-  const PLAN = res ? res.plan : [];
-  const left = GOALS.filter(function (g) { return !fin.has(g); });
-  EV.push({ t: 'done', st: fin, left: left, stack: [] });
+  drain();
+  let left = GOALS.filter(function (g) { return !state.has(g); });
+  if (!dead && left.length) {
+    EV.push({ t: 'clob', goals: left, st: state, stack: stack.slice() });
+    left.forEach(function (g) { stack.push(g); });
+    drain();
+    left = GOALS.filter(function (g) { return !state.has(g); });
+    EV.push({ t: 'patched', st: state, left: left, stack: stack.slice() });
+  }
+  EV.push({ t: 'done', st: state, left: left, stack: stack.slice() });
 
   let i = 0;
   function line(lb, val, col) {
@@ -2778,39 +2784,40 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     document.getElementById('stripsStepMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + EV.length;
     let title = '', note = '', extra = '';
     if (e.t === 'goal') {
-      title = 'بنفحص شرط · ' + e.fact;
-      note = 'سلايد 12: لو الشرط مش في الـ currentstate، اختار operator instance بيضيفه، وحل شروطه الأول.';
+      title = 'بنفحص راس الـ stack · ' + e.fact;
+      note = 'سلايد 12: لو الشرط مش في الـ currentstate، اختار operator instance بيضيفه، وحدّف هو وشروطه على الـ stack، وحل الشروط الأول.';
     } else if (e.t === 'sat') {
       title = 'الشرط متحقق · ' + e.fact;
-      note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack، مفيش شغل عليه.';
+      note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack (pop).';
     } else if (e.t === 'op') {
       title = 'اختيار operator · ' + label(e.act);
       const others = (e.alts || []).filter(function (x) { return x !== label(e.act); });
       note = 'الـ operators اللي بتضيف <b>' + e.fact + '</b>: <span class="mono" dir="ltr">' + (e.alts || []).join(', ') + '</span>.<br>' +
         'الاختيار <b>حرّ</b> في سلايد 12: أي واحد فيهم بيحقق الشرط، واللي بيتغير شكل الخطة (ممكن تطلع أطول) مش صحتها. ' +
         'هنا بنجرّب <b>' + label(e.act) + '</b> الأول' + (others.length ? ' (والبدائل: <span class="mono" dir="ltr">' + others.join(', ') + '</span>)' : '') +
-        '. ترتيب التجربة: شروط ممكنة الأول، ولو الشرط At(L) والصندوق مش في L بنجرّب MoveBox الأول عشان الصندوق يوصل مع القرد، وبعدها اللي شروطه أقرب للتحقيق.';
-    } else if (e.t === 'back') {
-      title = 'الطريق ده مسدود · ' + label(e.act);
-      note = 'شروطه مش قابلة للتحقيق من الحالة دي ⇒ بنرجّع ونجرب operator تاني بيضيف نفس الشرط.';
+        '. ترتيب التجربة: شروط ممكنة الأول، ولو الشرط At(L) والصندوق مش في L بنجرّب MoveBox الأول عشان الصندوق يوصل مع القرد، وبعدها اللي شروطه أقرب للتحقيق.<br>' +
+        'دلوقتي الـ operator <b>وشروطه</b> اتحطوا على الـ stack فوق الشرط — والشروط بتتحل الأول.';
+    } else if (e.t === 'wait') {
+      title = 'الـ operator على الـ stack وشروطه مش متحققة · ' + label(e.act);
+      note = 'شروط بقت غلط بعد ما كانت صح: <span class="mono" dir="ltr">' + e.missing.join(', ') + '</span> ⇒ بترجع على الـ stack تتحل تاني.';
     } else if (e.t === 'apply') {
       title = 'تطبيق · ' + label(e.act);
-      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) − dels(op)</span> — وكل الشروط كانت متحققة قبل التطبيق.<br>' +
+      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) − dels(op)</span> — وكل الشروط كانت متحققة قبل التطبيق، والـ operator بيتشال من الـ stack.<br>' +
         'rgoals بعد التطبيق (goals كانت صح وبقت غلط): ' + (e.clob && e.clob.length ? e.clob.join(', ') : '∅ — مفيش goal اتكسر');
       extra = '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">before:</span> ' + show(e.before) + '</span></div>' +
         '<div style="display:block;margin-top:4px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">after :</span> ' + show(e.after) + '</span></div>';
     } else if (e.t === 'clob') {
       title = 'Patch clobbered goals';
-      note = 'الـ operator مسح goals كانت متحققة: <span class="mono" dir="ltr">' + e.goals.join(', ') + '</span> ⇒ بنعيد نحققهم ونضيفهم للخطة.';
-    } else if (e.t === 'repaired') {
-      title = 'الـ goals رجعت ✓';
-      note = 'بعد التصليح الـ currentstate فيه: <span class="mono" dir="ltr">' + e.goals.join(', ') + '</span>.';
+      note = 'الـ goals دي مش متحققة في الـ currentstate النهائي: <span class="mono" dir="ltr">' + e.goals.join(', ') + '</span> ⇒ بترجع على الـ stack وتتحل تاني.';
+    } else if (e.t === 'patched') {
+      title = 'الـ goals اتحققت بعد التصليح ✓';
+      note = e.left.length ? ('لسه ناقص: ' + e.left.join(', ')) : 'كل الـ goals متحققة دلوقتي.';
     } else if (e.t === 'done') {
-      title = 'الـ goal اتحقق ✓';
-      note = e.left.length ? ('لسه ناقص: ' + e.left.join(', ')) : 'كل الـ goals موجودة في الـ currentstate النهائي، ومفيش goal اتكسر في الطريق.';
+      title = 'خلصت — الـ stack فاضي والـ goal اتحقق ✓';
+      note = e.left.length ? ('لسه ناقص: ' + e.left.join(', ')) : 'كل الـ goals موجودة في الـ currentstate، ومفيش goal اتكسر في الطريق.';
     } else if (e.t === 'dead') {
-      title = 'مفيش operator يوصل للشرط ده · ' + e.fact;
-      note = 'الـ stack بيقفل على طريق مسدود، فبيرجع خطوة لورا.';
+      title = 'مفيش operator بيضيف الشرط ده · ' + e.fact;
+      note = 'طريق مسدود.';
     } else {
       title = 'فشل';
       note = '';
@@ -2821,15 +2828,20 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       rows += line('adds', add(e.act), '#a9f2e2');
       rows += line('deletes', del(e.act), '#ffc2c8');
     }
-    const stack = (e.stack || []).slice().reverse();
+    const stk = e.stack || [];
+    const topDown = stk.slice().reverse();
     const planTxt = PLAN.length ? PLAN.join(' → ') : '—';
     host.innerHTML = '<div class="dec"><div class="dt">' + title + '</div>' +
-      '<div class="doms">' + (stack.length ? stack.map(function (x, k) { return '<span class="domx' + (k === 0 ? ' win' : '') + '">' + (k === 0 ? '▸ ' : '') + x + '</span>'; }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
-      (stack.length ? '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-top:4px">السهم ▸ بيعلّم راس الـ stack</div>' : '') +
+      '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-bottom:4px">الـ stack (من الراس تحت):</div>' +
+      '<div class="doms" dir="ltr" style="justify-content:flex-start">' + (topDown.length ? topDown.map(function (x, k) {
+        const isOp = !!byLabel[x];
+        return '<span class="domx' + (k === 0 ? ' win' : '') + '" style="' + (isOp ? 'border-color:#8fe9d8;color:#8fe9d8' : '') + '">' + (k === 0 ? '▸ ' : '') + x + '</span>';
+      }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
+      (topDown.length ? '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-top:4px">▸ = راس الـ stack · الأخضر = operator</div>' : '') +
       '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + show(e.st || e.before) + '</span></div>' +
       rows + extra +
       '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + note + '</div>' +
-      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة النهائية اللي الخوارزمية طلّعتها (الفرع الناجح بس): <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
+      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة اللي اتطبقت لحد دلوقتي: <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
   }
   let playTm = null;
   ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
