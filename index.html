@@ -527,15 +527,14 @@ details.guided[open] summary{margin-bottom:8px}
           <div class="rule"><div class="rname">TakeBananas(X) <span class="aima">= Grasp(X) in AIMA</span></div>
             <div class="rline" dir="ltr"><span>pre</span> At(X), BananasAt(X), Level(high)</div>
             <div class="rline" dir="ltr"><span>add</span> Have(Bananas)</div>
-            <div class="rline" dir="ltr"><span>del</span> BananasAt(X)</div></div>
-          <div class="rule"><div class="rname">PutBack(X) <span class="aima">= Ungrasp(X) in AIMA</span></div>
-            <div class="rline" dir="ltr"><span>pre</span> At(X), Have(Bananas), Level(high)</div>
-            <div class="rline" dir="ltr"><span>add</span> BananasAt(X)</div>
-            <div class="rline" dir="ltr"><span>del</span> Have(Bananas)</div></div>
+            <div class="rline" dir="ltr"><span>del</span> — (السلايد مش كاتب delete list)</div></div>
         </div>
+        <p class="cap" style="margin-top:9px">السكشن فيه <b>خمس operators بس</b>: Move · MoveBox · ClimbUp · ClimbDown · TakeBananas. (AIMA بيحط سادس اسمه <code>Ungrasp</code> بيرجّع الموز — مش من السكشن ومش محتاجه في الامتحان.)</p>
       </div>
 
-      <div class="dec" style="border-color:#8d3444"><div class="dt">غلطة في الكتاب (مش في السلايد)</div><div class="dm">الكتاب ص.199 فيه صف <b>ClimbUp</b> زيادة بشرط <code>BananasAt(Location)</code>. ده <b>typo</b> في الكتاب: سلايدات Lecture 6 (13 و14) بتطبع ClimbUp مرة واحدة بشروط <code>At(L), BoxAt(L), Level(low)</code>، والـ operator اللي بياخد الموز هو <b>TakeBananas</b>.</div></div>
+      <div class="dec" style="border-color:#7a6a2f"><div class="dt">ملاحظة على الـ delete list</div><div class="dm">سلايد 14 بيكتب postcondition لـ <code>TakeBananas(X)</code> = <code>Have(Bananas)</code> وبس — <b>مفيش delete list</b>. منطقياً، لو الموز اتاخد مبقاش على الشجرة، فالـ <code>BananasAt(X)</code> المفروض تتشال. الجدول فوق على نسخة السلايد، والامتحان يمشي على السلايد.</div></div>
+
+      <div class="dec" style="border-color:#8d3444"><div class="dt">غلطة في الكتاب ص.199</div><div class="dm">سطر شروط <b>ClimbUp</b> مكتوب <b>مرتين ورا بعض</b> في نفس المكان. السلايدات بتكتبه مرة واحدة: <code>At(L), BoxAt(L), Level(low)</code>. مفيش شرط زيادة في ClimbUp ولا <code>BananasAt</code> فيها — الكلام القديم عن «صف زيادة» كان غلط واتشال.</div></div>
 
       <details open style="margin-top:14px">
         <summary>استكشف الـ operator بنفسك (preconditions · add · delete)</summary>
@@ -798,8 +797,8 @@ details.guided[open] summary{margin-bottom:8px}
             <h4>REPRESENTATION</h4>
             <ul>
               <li><b>Move(disk_i, rod_from, rod_to)</b></li>
-              <li>pre: On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</li>
-              <li>post: On(disk_i, rod_to), Clear(rod_from)</li>
+              <li>pre: On(disk_i, rod_from), Clear(disk_i), ثم <code>Empty(rod_to)</code> لو العمود فاضي أو <code>Clear</code> للقرص اللي فوقه</li>
+              <li>post: On(disk_i, rod_to), وبعدها <code>Empty(rod_from)</code> لو العمود فضى، أو <code>Clear</code> للقرص اللي بقى فوق rod_from لو لسه فيه أقراص</li>
             </ul>
             <div class="aima">3 disks &#183; 2&#179; &#8722; 1 = 7 moves</div>
           </div>
@@ -842,7 +841,7 @@ details.guided[open] summary{margin-bottom:8px}
           <button class="ghost" id="hanoiTReset">إعادة</button>
           <select class="speed" id="hanoiTSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
         </div>
-        <p class="cap" style="margin-top:8px">سؤال Revision Sheet #6 (الكتاب ص.204، Assignment 16) بيقول بالحرف: "(Hint: each step in your plan, must include preconditions, postconditions and action)". الجواب <b>7 خطوات</b> = <code>2³ − 1</code>. الـ schema من سلايد 26: <code>Move(disk_i, rod_from, rod_to)</code> · Pre: <code>On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</code> · Post: <code>On(disk_i, rod_to), Clear(rod_from)</code>.</p>
+        <p class="cap" style="margin-top:8px">سؤال Revision Sheet #6 (الكتاب ص.204، Assignment 16) بيقول بالحرف: "(Hint: each step in your plan, must include preconditions, postconditions and action)". الجواب <b>7 خطوات</b> = <code>2³ − 1</code>. الـ schema من سلايد 26: <code>Move(disk_i, rod_from, rod_to)</code> · Pre: <code>On(disk_i, rod_from), Clear(disk_i)</code> + العمود اللي رايحله فاضي أو اللي فوقه clear · Post: <code>On(disk_i, rod_to)</code> + <code>Empty(rod_from)</code> لو العمود فضى أو <code>Clear</code> للقرص اللي بقى فوقه.</p>
       </div>
       </div>
     </section>
@@ -862,9 +861,9 @@ details.guided[open] summary{margin-bottom:8px}
   /* Patch any clobbered goals */
   Let rgoals be anyrandum goals which are not provable in currentstate;
   STRIPS(currentstate, rgoals, ops).</pre>
-        <p class="cap" style="margin-top:8px">مكتوبة بالحرف زي السلايد. كلمة <code>anyrandum</code> غلطة إملائية في الأصل (المقصود any random) — سايبينها زي ما هي عشان تعرفها لو شفتها في الامتحان.</p>
+        <p class="cap" style="margin-top:8px">منقولة من سلايد 12 (ونفس النص في الكتاب ص.198). الكتاب فيه غلطتين هنا: علامة الطرح ناقصة في <code>dels</code> (اللي فوق مصحّحة لـ <code>− dels(op)</code>)، و<code>anyrandum</code> بدل any random — سايبينها زي ما هي عشان تعرفها لو شفتها في الامتحان.</p>
       </div>
-      <p class="cap"><b>postcondition = add + delete.</b> الـ <code>not</code> في الـ postcondition علامة المسح. في سلايد السكشن <code>ClimbUp</code> مكتوب مرتين والتاني بـ <code>BananasAt</code> — ده خطأ مطبعي، الصح <code>BoxAt</code>.</p>
+      <p class="cap"><b>postcondition = add + delete.</b> الـ <code>not</code> في الـ postcondition علامة المسح: لو نسيته، الحالة بتتناقض (الشرط القديم بيفضل صح والجديد بيضاف).</p>
       <div class="quiz" data-step="2"></div>    </section>
     <section class="panel" id="p-planning" data-key="planning">
       <h2>Planning Problem</h2>
@@ -944,10 +943,9 @@ details.guided[open] summary{margin-bottom:8px}
         <summary>أخطاء في المادة — دي اللي موجودة فعلاً في ملفات الكورس</summary>
         <ul>
           <li><b>1 · سلايد 111 بتناقض نفسها ومع سلايد 112:</b> بتقول عن SA «which have 4 borders»، وSA عندها <b>5</b> جيران (WA, NT, Q, NSW, V). ونفس السلايد بتبدأ بـ WA، بينما سلايد 112 بتبدأ بـ SA.</li>
-          <li><b>2 · سلايد 102 (الـ carries في <code>TWO + TWO = FOUR</code>):</b> بعد <code>X1=1</code> و<code>X2=3</code> مكتوب <code>X4{2,3}</code> — والـ domain الصح <code>{2}</code> بس، لأن 3 اتشالت بالـ carry والـ Alldiff.</li>
-          <li><b>3 · سلايد 26 (Hanoi Postconditions):</b> بعد ما القرص 1 يسيب rod1، الـ postcondition بتطبع <code>Clear(rod1)</code> — والقرص 2 والقرص 3 لسه على rod1. الصح إن rod1 مش clear.</li>
-          <li><b>4 · الكتاب ص.199 (STRIPS):</b> سطر شروط <code>ClimbUp</code> مكرر مرتين ورا بعض.</li>
-          <li><b>5 · الكتاب ص.198 (STRIPS):</b> مكتوب <code dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) dels(ops)</code> — ناقصة علامة الطرح (المفروض <code dir="ltr" style="unicode-bidi:isolate">− dels(op)</code>)، ومكتوب <code dir="ltr" style="unicode-bidi:isolate">anyrandum</code> بدل <code dir="ltr" style="unicode-bidi:isolate">any random</code>.</li>
+          <li><b>2 · سلايد 26 (Hanoi Postconditions):</b> بعد ما القرص 1 يسيب rod1، الـ postcondition بتطبع <code>Clear(rod1)</code> — والقرص 2 والقرص 3 لسه على rod1. الصح إن rod1 مش clear.</li>
+          <li><b>3 · الكتاب ص.199 (STRIPS):</b> سطر شروط <code>ClimbUp</code> مكرر مرتين ورا بعض.</li>
+          <li><b>4 · الكتاب ص.198 (STRIPS):</b> مكتوب <code dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) dels(ops)</code> — ناقصة علامة الطرح (المفروض <code dir="ltr" style="unicode-bidi:isolate">− dels(op)</code>)، ومكتوب <code dir="ltr" style="unicode-bidi:isolate">anyrandum</code> بدل <code dir="ltr" style="unicode-bidi:isolate">any random</code>.</li>
         </ul>
       </details>
 
@@ -1221,7 +1219,7 @@ const StripsGame = (() => {
       const sc = scenarios[si];
       host.innerHTML = `
         <p class="quizq">${sc.q}</p>
-        <div class="opts">${['Move(X,Y)', 'MoveBox(X,Y)', 'ClimbUp(X)', 'ClimbDown(X)', 'TakeBananas(X)', 'PutBack(X)']
+        <div class="opts">${['Move(X,Y)', 'MoveBox(X,Y)', 'ClimbUp(X)', 'ClimbDown(X)', 'TakeBananas(X)']
           .map(o => `<button data-opt="${o}">${o}</button>`).join('')}</div>
         <div class="hstat"><span>سؤال ${si + 1} من ${scenarios.length}</span></div>`;
       $$('#stripsQuiz button').forEach(b => b.addEventListener('click', () => {
@@ -2721,40 +2719,52 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     return out.map(function (c) { return c.a; });
   }
   const EV = [];
-  const PLAN = [];
   let guard = 0;
   function achieve(fact, st, stack, depth) {
     EV.push({ t: 'goal', fact: fact, st: st, stack: stack });
-    if (st.has(fact)) { EV.push({ t: 'sat', fact: fact, st: st, stack: stack }); return st; }
+    if (st.has(fact)) { EV.push({ t: 'sat', fact: fact, st: st, stack: stack }); return { st: st, plan: [] }; }
     if (depth > 12 || guard++ > 60) { EV.push({ t: 'fail', fact: fact, st: st, stack: stack }); return null; }
     const list = cands(fact, st);
+    const alts = list.map(label);
     for (let ci = 0; ci < list.length; ci++) {
       const a = list[ci];
-      EV.push({ t: 'op', fact: fact, act: a, st: st, stack: stack });
+      EV.push({ t: 'op', fact: fact, act: a, alts: alts, st: st, stack: stack });
       const stk2 = stack.concat([label(a)]);
-      let cur = st, ok = true, g2 = 0;
+      let cur = st, plan = [], ok = true, g2 = 0;
       while (!pre(a).every(function (p) { return cur.has(p); }) && g2++ < 4) {
         const ps = pre(a);
         for (let i = 0; i < ps.length; i++) {
           if (cur.has(ps[i])) continue;
           const r = achieve(ps[i], cur, stk2, depth + 1);
           if (!r) { ok = false; break; }
-          cur = r;
+          cur = r.st; plan = plan.concat(r.plan);
         }
         if (!ok) break;
       }
       if (!ok) { EV.push({ t: 'back', act: a, st: st, stack: stack }); continue; }
-      const after = apply(cur, a);
-      PLAN.push(label(a));
-      EV.push({ t: 'apply', act: a, before: cur, after: after, stack: stack });
-      return after;
+      let after = apply(cur, a);
+      const clob = GOALS.filter(function (g) { return cur.has(g) && !after.has(g); });
+      EV.push({ t: 'apply', act: a, before: cur, after: after, clob: clob, stack: stack });
+      plan = plan.concat([label(a)]);
+      if (clob.length) {
+        EV.push({ t: 'clob', goals: clob, st: after, stack: stack });
+        for (let gi = 0; gi < clob.length; gi++) {
+          const r2 = achieve(clob[gi], after, clob.slice(), depth + 1);
+          if (!r2) return null;
+          after = r2.st; plan = plan.concat(r2.plan);
+        }
+        EV.push({ t: 'repaired', st: after, goals: clob, stack: stack });
+      }
+      return { st: after, plan: plan };
     }
     EV.push({ t: 'dead', fact: fact, st: st, stack: stack });
     return null;
   }
-  const fin = achieve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
-  const clob = GOALS.filter(function (g) { return !fin || !fin.has(g); });
-  EV.push({ t: 'done', st: fin || new Set(INIT), clob: clob, stack: [] });
+  const res = achieve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
+  const fin = res ? res.st : new Set(INIT);
+  const PLAN = res ? res.plan : [];
+  const left = GOALS.filter(function (g) { return !fin.has(g); });
+  EV.push({ t: 'done', st: fin, left: left, stack: [] });
 
   let i = 0;
   function line(lb, val, col) {
@@ -2775,20 +2785,29 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack، مفيش شغل عليه.';
     } else if (e.t === 'op') {
       title = 'اختيار operator · ' + label(e.act);
-      note = 'الـ operator ده بيضيف ' + e.fact + ' ⇒ بيتحط هو وشروطه في الـ stack، والشروط بتتحل قبله.';
+      const others = (e.alts || []).filter(function (x) { return x !== label(e.act); });
+      note = 'الـ operators اللي بتضيف <b>' + e.fact + '</b>: <span class="mono" dir="ltr">' + (e.alts || []).join(', ') + '</span>.<br>' +
+        'الاختيار <b>حرّ</b> في سلايد 12: أي واحد فيهم بيحقق الشرط، واللي بيتغير شكل الخطة (ممكن تطلع أطول) مش صحتها. ' +
+        'هنا بنجرّب <b>' + label(e.act) + '</b> الأول' + (others.length ? ' (والبدائل: <span class="mono" dir="ltr">' + others.join(', ') + '</span>)' : '') +
+        '. ترتيب التجربة: شروط ممكنة الأول، ولو الشرط At(L) والصندوق مش في L بنجرّب MoveBox الأول عشان الصندوق يوصل مع القرد، وبعدها اللي شروطه أقرب للتحقيق.';
     } else if (e.t === 'back') {
       title = 'الطريق ده مسدود · ' + label(e.act);
-      note = 'شروطه مش قابلة للتحقيق من الحالة دي ⇒ بنرجّع ونختار operator تاني بيضيف نفس الشرط.';
+      note = 'شروطه مش قابلة للتحقيق من الحالة دي ⇒ بنرجّع ونجرب operator تاني بيضيف نفس الشرط.';
     } else if (e.t === 'apply') {
       title = 'تطبيق · ' + label(e.act);
-      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) − dels(op)</span> — وكل الشروط كانت متحققة قبل التطبيق.';
+      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) − dels(op)</span> — وكل الشروط كانت متحققة قبل التطبيق.<br>' +
+        'rgoals بعد التطبيق (goals كانت صح وبقت غلط): ' + (e.clob && e.clob.length ? e.clob.join(', ') : '∅ — مفيش goal اتكسر');
       extra = '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">before:</span> ' + show(e.before) + '</span></div>' +
         '<div style="display:block;margin-top:4px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">after :</span> ' + show(e.after) + '</span></div>';
+    } else if (e.t === 'clob') {
+      title = 'Patch clobbered goals';
+      note = 'الـ operator مسح goals كانت متحققة: <span class="mono" dir="ltr">' + e.goals.join(', ') + '</span> ⇒ بنعيد نحققهم ونضيفهم للخطة.';
+    } else if (e.t === 'repaired') {
+      title = 'الـ goals رجعت ✓';
+      note = 'بعد التصليح الـ currentstate فيه: <span class="mono" dir="ltr">' + e.goals.join(', ') + '</span>.';
     } else if (e.t === 'done') {
       title = 'الـ goal اتحقق ✓';
-      note = e.clob.length
-        ? 'الـ goals اللي بقت مش محققة بعد التطبيق (rgoals) = ' + e.clob.join(', ') + ' ⇒ لازم تتصلّح.'
-        : 'rgoals = ∅ ⇒ مفيش goal اتكسر، والخوارزمية خلصت.';
+      note = e.left.length ? ('لسه ناقص: ' + e.left.join(', ')) : 'كل الـ goals موجودة في الـ currentstate النهائي، ومفيش goal اتكسر في الطريق.';
     } else if (e.t === 'dead') {
       title = 'مفيش operator يوصل للشرط ده · ' + e.fact;
       note = 'الـ stack بيقفل على طريق مسدود، فبيرجع خطوة لورا.';
@@ -2810,7 +2829,7 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + show(e.st || e.before) + '</span></div>' +
       rows + extra +
       '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + note + '</div>' +
-      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة اللي الخوارزمية طلّعتها (بالترتيب): <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
+      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة النهائية اللي الخوارزمية طلّعتها (الفرع الناجح بس): <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
   }
   let playTm = null;
   ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
