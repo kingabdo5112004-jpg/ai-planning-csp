@@ -1,1054 +1,1451 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>AI — آخر سكشن: Planning + STRIPS + CSP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0f">
+<title>AI 311 · آخر سكشن تفاعلي — Planning · STRIPS · CSP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#f5f6fa;
-    --card:#ffffff;
-    --ink:#14181f;
-    --muted:#5a6472;
-    --line:#e3e6ee;
-    --plan:#4338ca;
-    --plan-bg:#eef0ff;
-    --strips:#0f766e;
-    --strips-bg:#e6f6f3;
-    --csp:#b45309;
-    --csp-bg:#fdf3e3;
-    --search:#be123c;
-    --search-bg:#fdeef2;
-    --trap:#b91c1c;
-    --trap-bg:#fdecec;
-    --sum:#15803d;
-    --sum-bg:#e9f7ee;
-    --radius:16px;
-  }
-  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
-    font-size:17.5px;line-height:1.95;
-  }
-  .wrap{max-width:820px;margin:0 auto;padding:0 14px 80px}
-  h1,h2,h3,h4{line-height:1.5;margin:0}
-  p{margin:10px 0}
-  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-  code,.mono{
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    direction:ltr;unicode-bidi:isolate;display:inline;
-    background:#eef1f7;border-radius:6px;padding:1px 5px;font-size:.92em;
-    line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
-  }
-  /* ---------- cover ---------- */
-  .cover{
-    background:linear-gradient(160deg,#101a33,#1e2a4a 60%,#243055);
-    color:#fff;padding:34px 18px 30px;text-align:center;
-  }
-  .cover .bism{font-size:22px;line-height:2.1;color:#ffe9a8}
-  .cover .ayah{font-size:16px;line-height:2.3;color:#e8eefc;max-width:640px;margin:10px auto 0}
-  .cover .tag{
-    display:inline-block;margin-top:20px;background:rgba(255,255,255,.12);
-    border:1px solid rgba(255,255,255,.25);border-radius:999px;
-    padding:6px 16px;font-size:13.5px;letter-spacing:.2px;
-  }
-  .cover h1{font-size:26px;margin-top:14px;font-weight:800}
-  .cover .sub{color:#c7d2e8;font-size:15.5px;margin-top:8px}
-  /* ---------- nav ---------- */
-  nav{
-    position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    padding:8px 0;
-  }
-  .chips{
-    display:flex;gap:8px;overflow-x:auto;padding:0 12px;
-    scrollbar-width:none;-ms-overflow-style:none;
-  }
-  .chips::-webkit-scrollbar{display:none}
-  .chips a{
-    flex:0 0 auto;text-decoration:none;color:#26303f;background:#eef1f7;
-    border:1px solid #dfe4ee;border-radius:999px;padding:7px 13px;
-    font-size:14px;white-space:nowrap;font-weight:600;
-  }
-  .chips a.on{background:#14181f;color:#fff;border-color:#14181f}
-  /* ---------- sections ---------- */
-  section{margin-top:26px;scroll-margin-top:64px}
-  .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .num{
-    flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-    font-weight:800;font-size:16px;color:#fff;background:#14181f;
-  }
-  .head h2{font-size:21px;font-weight:800}
-  .head .en{font-size:13px;color:var(--muted);font-weight:600;direction:ltr;text-align:right}
-  .card{
-    background:var(--card);border-radius:var(--radius);padding:16px 16px 14px;
-    border:1px solid var(--line);border-right:6px solid #cbd3e1;
-    box-shadow:0 1px 2px rgba(16,24,40,.04);margin-bottom:14px;
-  }
-  .plan{border-right-color:var(--plan)}
-  .strips{border-right-color:var(--strips)}
-  .csp{border-right-color:var(--csp)}
-  .search{border-right-color:var(--search)}
-  .trap{border-right-color:var(--trap);background:var(--trap-bg);border-color:#f6d5d5}
-  .sum{border-right-color:var(--sum);background:var(--sum-bg);border-color:#cdebd8}
-  .card h3{font-size:17.5px;font-weight:800;margin-bottom:6px}
-  .card h3 .en{font-size:12.5px;color:var(--muted);font-weight:600}
-  .lead{font-size:17.5px}
-  .k{font-weight:800}
-  .mark-plan{background:var(--plan-bg)}
-  .mark-strips{background:var(--strips-bg)}
-  .mark-csp{background:var(--csp-bg)}
-  .mark-search{background:var(--search-bg)}
-  ul,ol{margin:8px 0;padding-inline-start:22px}
-  li{margin:6px 0}
-  ol.steps{counter-reset:s;list-style:none;padding-inline-start:0}
-  ol.steps>li{
-    counter-increment:s;position:relative;padding-inline-start:36px;margin:10px 0;
-  }
-  ol.steps>li::before{
-    content:counter(s);position:absolute;inset-inline-start:0;top:2px;
-    width:26px;height:26px;border-radius:9px;background:#14181f;color:#fff;
-    display:grid;place-items:center;font-size:13px;font-weight:800;
-  }
+:root{
+  --bg:#070a0f; --panel:#0f1620; --panel2:#141d29; --panel3:#18232f;
+  --line:#1e2a39; --line2:#2c3d52;
+  --txt:#e9eff8; --dim:#93a6bd; --dim2:#6b7f96;
+  --cyan:#2ee6c5; --cyan2:#12b39a; --amber:#ffbf5c;
+  --red:#ff5f70; --green:#57d98a; --blue:#5aa9ff; --violet:#b78cff;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 520px at 85% -12%, #142430 0%, rgba(7,10,15,0) 62%),
+    radial-gradient(700px 420px at 5% 100%, #0d1c24 0%, rgba(7,10,15,0) 60%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Cairo","SF Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.65; -webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate;display:inline-block}
+bdi{unicode-bidi:isolate}
 
-  .trace{display:grid;gap:10px;margin:12px 0}
-  .tstep{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .tnum{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--strips);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
-  .tbody2{flex:1 1 auto;min-width:0}
-  .tbody2>div{margin:3px 0;font-size:15.5px;line-height:1.75}
-  .lbl{display:inline-block;font-size:11.5px;font-weight:800;color:var(--strips);background:var(--strips-bg);border-radius:6px;padding:0 7px;margin-inline-end:6px}
-  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border-radius:12px;border:1px solid var(--line)}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}
-  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-  th{background:#f0f3f9;font-weight:700;font-size:13.5px;white-space:nowrap}
-  tr:last-child td{border-bottom:none}
-  td.ltr,th.ltr{direction:ltr;unicode-bidi:isolate;display:table-cell}
-  .note{font-size:15px;color:var(--muted)}
-  .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#eef1f7;color:#3b4658}
-  .pill.ok{background:#dff5e6;color:#15803d}
-  .pill.no{background:#fde2e2;color:#b91c1c}
-  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
-  @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
-  .mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .mini h4{font-size:15.5px;margin-bottom:4px}
-  .mini p{margin:4px 0;font-size:15.5px;line-height:1.8}
-  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
-  details summary{cursor:pointer;font-weight:700;font-size:16px}
-  details p{font-size:16px;color:#2b3442}
-  .mapwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0}
-  svg{display:block;width:100%;height:auto}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px;padding-inline-start:6px}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-  footer{margin-top:30px;font-size:13.5px;color:var(--muted);text-align:center}
-  footer a{color:#3b4a86}
-  .top{
-    position:fixed;inset-inline-start:14px;bottom:16px;z-index:60;
-    background:#14181f;color:#fff;text-decoration:none;border-radius:999px;
-    padding:10px 16px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2);
-  }
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(7,10,15,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px rgba(46,230,197,.14),0 0 18px rgba(46,230,197,.7);flex:0 0 auto}
+.brand h1{font-size:1.02rem;margin:0;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:0;font-size:.72rem;color:var(--dim2);letter-spacing:.06em;direction:ltr;text-align:right}
+.topbar .spacer{flex:1}
+.ghostlink{
+  font-size:.8rem;color:var(--dim);text-decoration:none;border:1px solid var(--line2);
+  border-radius:999px;padding:6px 12px;white-space:nowrap;background:rgba(255,255,255,.02)
+}
+.ghostlink:active{background:rgba(255,255,255,.07)}
 
-  @media (max-width:560px){
-    table{font-size:12.6px}
-    th{white-space:normal;font-size:12.2px}
-    td,th{padding:6px 7px;overflow-wrap:anywhere}
-    code,.mono{font-size:.86em;padding:1px 4px}
-    .top{padding:8px 12px;font-size:13px;opacity:.93}
-    body{padding-bottom:56px}
-    .tbl.stacked{border:0;background:transparent;border-radius:0;overflow:visible}
-    table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:block;width:auto}
-    table.stack tr.hrow{display:none}
-    table.stack tr{border:1px solid var(--line);border-radius:12px;background:#fff;margin:9px 0;padding:8px 11px}
-    table.stack td{border:0;padding:3px 0;text-align:start;font-size:14px}
-    table.stack td:first-child{font-size:15.5px;font-weight:700}
-    table.stack td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;color:#5b6478;margin-bottom:1px}
-  }
-  @media print{
-    nav,.top{display:none}
-    .tbl{overflow:visible;border-radius:0}
-    table{font-size:8.6pt}
-    th{white-space:normal}
-    td,th{padding:4px 6px}
-    code{font-size:8.4pt}
-    .tbody2>div{font-size:10pt}
-    .tstep{break-inside:avoid}
-    body{background:#fff;font-size:12pt}
-    .cover{background:#fff;color:#000;padding:0 0 18px}
-    .cover .bism{color:#000}.cover .ayah{color:#000}.cover .sub{color:#333}
-    .cover .tag{border-color:#999;background:#f4f4f4;color:#000}
-    section{break-inside:auto}
-    .card,.tbl,.mapwrap,details{break-inside:avoid}
-    .tbl.stacked{border:1px solid var(--line)}
-    table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:revert}
-    table.stack tr.hrow{display:revert}
-    table.stack tr{border:0;margin:0;padding:0}
-    table.stack td[data-label]::before{content:none}
-    section{page-break-before:auto}
-    .pagebreak{break-before:page}
-  }
+/* ---------- shell ---------- */
+.shell{display:flex;flex-direction:column;gap:12px;max-width:1180px;margin:0 auto;padding:12px 12px 48px}
+.stage{min-width:0;flex:1}
+.rail{
+  order:-1;display:flex;gap:9px;overflow-x:auto;padding:2px 0 10px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+}
+.rail::-webkit-scrollbar{height:0}
+.card{
+  flex:0 0 auto;scroll-snap-align:start;min-width:158px;max-width:210px;text-align:right;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:15px;padding:10px 12px;color:var(--txt);font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;transition:border-color .18s,transform .12s,background .18s;
+}
+.card:active{transform:scale(.98)}
+.card .ci{font-family:"JetBrains Mono",monospace;font-size:.68rem;line-height:1;color:var(--cyan);opacity:.75;letter-spacing:.1em}
+.card .ct{font-size:.93rem;font-weight:800;line-height:1.3}
+.card .cs{font-size:.72rem;color:var(--dim2);line-height:1.35}
+.card.on{border-color:var(--cyan);background:linear-gradient(180deg,rgba(46,230,197,.16),rgba(46,230,197,.04));box-shadow:0 0 0 1px rgba(46,230,197,.35),0 10px 30px -18px var(--cyan)}
+.card.on .cs{color:var(--dim)}
+
+/* ---------- panel ---------- */
+.panel{display:none;background:linear-gradient(180deg,rgba(20,29,41,.92),rgba(12,18,26,.92));border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 30px 60px -40px #000}
+.panel.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 4px;font-size:1.32rem;font-weight:800;letter-spacing:.2px}
+.panel .sub{margin:0 0 14px;color:var(--dim);font-size:.9rem;line-height:1.6}
+.panel h3{font-size:.95rem;margin:0 0 8px;font-weight:800;color:var(--cyan)}
+.panel h4{font-size:.82rem;margin:0 0 6px;color:var(--dim);font-weight:600}
+.cap{margin:12px 0 0;font-size:.78rem;color:var(--dim2);line-height:1.7;border-right:2px solid var(--line2);padding-right:10px}
+.cap b{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- buttons ---------- */
+button{font-family:inherit;font-size:.95rem;font-weight:700;color:var(--txt);background:var(--panel3);border:1px solid var(--line2);border-radius:13px;padding:11px 15px;min-height:46px;cursor:pointer;transition:transform .1s,background .16s,border-color .16s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(180deg,#39f2d0,#10a892);border-color:#2ee6c5;color:#04231d;box-shadow:0 10px 26px -16px var(--cyan)}
+button.ghost{background:transparent;color:var(--dim)}
+button:disabled{opacity:.4}
+button.on{border-color:var(--cyan);background:rgba(46,230,197,.14);color:var(--cyan)}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.btnrow button{flex:1 1 96px;font-size:.86rem;padding:11px 8px}
+
+/* ---------- predicates ---------- */
+.predstrip{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pred{font-family:"JetBrains Mono",monospace;direction:ltr;font-size:.82rem;padding:6px 10px;border-radius:10px;background:#0b1219;border:1px solid var(--line);color:var(--dim2);transition:all .25s}
+.pred.on{color:#052b22;background:linear-gradient(180deg,#57f0d2,#25c9ab);border-color:#57f0d2;box-shadow:0 0 22px -6px rgba(46,230,197,.7)}
+.pred.del{opacity:.45;text-decoration:line-through;color:#ff9aa5;border-color:#7d3140}
+.pred.add{border-color:#2f7d68;color:#b6f2c9;background:rgba(87,217,138,.1)}
+.pred.hit{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+
+/* ---------- planning ---------- */
+.triple{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:14px}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.mini h3{margin:0 0 4px;font-size:.86rem;color:var(--cyan)}
+.mini p{margin:0;font-size:.85rem;color:var(--dim);line-height:1.6}
+.mini code{font-size:.8rem;color:var(--txt)}
+.pipe{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity}
+.pipe::-webkit-scrollbar{height:5px}
+.pipe::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+.node{
+  flex:0 0 auto;min-width:134px;scroll-snap-align:center;text-align:center;padding:11px 12px;border-radius:14px;
+  background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:all .2s;position:relative
+}
+.node .nidx{font-size:.66rem;color:var(--dim2);display:block;letter-spacing:.08em}
+.node .ntxt{font-size:.82rem;font-weight:700;line-height:1.35;display:block;margin-top:2px}
+.node.on{border-color:var(--cyan);background:linear-gradient(180deg,rgba(46,230,197,.18),rgba(46,230,197,.03));box-shadow:0 0 0 1px rgba(46,230,197,.3)}
+.node.done{border-color:#245c52;background:rgba(46,230,197,.06)}
+.node.done .ntxt{color:#9fe9dc}
+.statebox{background:#0a1118;border:1px solid var(--line);border-radius:14px;padding:12px}
+.statebox .slabel{font-size:.74rem;color:var(--dim2);margin-bottom:7px}
+
+/* ---------- strips ---------- */
+.opbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.opbar button{font-family:"JetBrains Mono",monospace;direction:ltr;font-size:.8rem;padding:9px 11px;min-height:40px}
+.params{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.param{display:flex;align-items:center;gap:7px;font-size:.85rem;color:var(--dim)}
+.param select{font-family:inherit;font-size:.9rem;background:var(--panel3);color:var(--txt);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-height:42px}
+.sgrid{display:grid;grid-template-columns:1fr;gap:9px}
+.scard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.scard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.scard li{font-family:"JetBrains Mono",monospace;direction:ltr;font-size:.8rem;padding:5px 9px;border-radius:9px;background:#0b1219;border:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.scard li.ok{border-color:#2f7d68;color:#a9f2e2;background:rgba(46,230,197,.08)}
+.scard li.bad{border-color:#7d3140;color:#ffb9c1;background:rgba(255,95,112,.08)}
+.scard li.add{border-color:#2f6d4f;color:#b6f2c9;background:rgba(87,217,138,.08)}
+.scard li.del{border-color:#7d4a31;color:#ffd2b3;background:rgba(255,191,92,.08)}
+.scard .tag{font-family:"Cairo",sans-serif;font-size:.68rem;color:var(--dim2)}
+.beforeafter{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px}
+.beforeafter > div{background:#0a1118;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.oplog{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.logline{font-size:.8rem;padding:8px 11px;border-radius:10px;background:#0b1219;border:1px solid var(--line);color:var(--dim)}
+.logline.bad{border-color:#7d3140;color:#ffb9c1;background:rgba(255,95,112,.07)}
+.logline.good{border-color:#2f7d68;color:#a9f2e2;background:rgba(46,230,197,.06)}
+
+/* ---------- scene ---------- */
+.scene-wrap{position:relative;height:clamp(300px,42vh,430px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#0b1a22,#05080c)}
+.scene-wrap canvas{display:block;width:100%;height:100%}
+.scene-hint{position:absolute;bottom:8px;left:10px;font-size:.66rem;color:rgba(147,166,189,.55);pointer-events:none}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-16px);opacity:0;transition:.3s;max-width:86%;text-align:center;font-size:.74rem;line-height:1.5;padding:9px 14px;border-radius:12px;background:rgba(10,16,22,.94);border:1px solid var(--line2);color:var(--txt);pointer-events:none;line-height:1.5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:#8d3444;color:#ffc2c8}
+.toast.good{border-color:#2f7d68;color:#a9f2e2}
+.trypad{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.trypad button{font-family:"JetBrains Mono",monospace;direction:ltr;justify-content:flex-start;font-size:.82rem;padding:11px 13px}
+.trypad button.used{opacity:.35;text-decoration:line-through}
+.trypad button.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ---------- hanoi ---------- */
+.hstats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.84rem;color:var(--dim)}
+.hstats b{color:var(--cyan);font-size:1rem}
+.hanoi{position:relative;height:236px;border-radius:16px;background:linear-gradient(180deg,#0a141c,#070c12);border:1px solid var(--line);overflow:hidden}
+.rod{position:absolute;bottom:34px;width:7px;border-radius:4px;background:linear-gradient(180deg,#3b5064,#233242);transform:translateX(-50%)}
+.base{position:absolute;left:6%;right:6%;bottom:26px;height:8px;border-radius:6px;background:linear-gradient(90deg,#1b2836,#2b3f52,#1b2836)}
+.rodlabel{position:absolute;bottom:4px;transform:translateX(-50%);font-family:"JetBrains Mono",monospace;font-size:.75rem;color:var(--dim2)}
+.disk{position:absolute;height:22px;border-radius:7px;transform:translateX(-50%);transition:left .3s cubic-bezier(.4,0,.2,1),bottom .3s cubic-bezier(.4,0,.2,1),box-shadow .2s;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-size:.68rem;color:#04141b;font-weight:700}
+.disk.sel{box-shadow:0 0 0 3px var(--cyan),0 0 26px -4px var(--cyan)}
+.disk.shake{animation:shake .4s}
+.rodzone{position:absolute;bottom:26px;top:8px;width:33%;cursor:pointer;transform:translateX(-50%)}
+.rodzone.hot{background:linear-gradient(180deg,rgba(46,230,197,.1),rgba(46,230,197,0));border-radius:12px}
+
+/* ---------- map ---------- */
+.mapwrap{background:#08121a;border:1px solid var(--line);border-radius:16px;padding:6px}
+.mapwrap svg{display:block;width:100%;height:auto;max-height:44vh}
+.region{stroke:#0a1620;stroke-width:2;stroke-linejoin:round;cursor:pointer;transition:fill .25s,filter .2s}
+.region.none{fill:#1a2734}
+.region.red{fill:#e8485c}
+.region.green{fill:#3ecf7f}
+.region.blue{fill:#4b8df8}
+.region.violate{stroke:#ff3d55;stroke-width:4;filter:drop-shadow(0 0 8px rgba(255,61,85,.85))}
+.region.pulse{animation:pulseR .7s ease}
+@keyframes pulseR{0%{filter:brightness(1)}40%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+.rlabel{font-family:"JetBrains Mono",monospace;font-size:15px;fill:#eaf4ff;text-anchor:middle;pointer-events:none;font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.8rem;color:var(--dim)}
+.sw{width:16px;height:16px;border-radius:5px;display:inline-block}
+.violations{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.vchip{font-family:"JetBrains Mono",monospace;direction:ltr;font-size:.76rem;padding:5px 9px;border-radius:9px;border:1px solid var(--line);color:var(--dim2);background:#0b1219}
+.vchip.bad{border-color:#8d3444;color:#ffc2c8;background:rgba(255,95,112,.09)}
+.vchip.good{border-color:#2f7d68;color:#a9f2e2;background:rgba(46,230,197,.07)}
+
+/* ---------- search ---------- */
+.qwrap{display:flex;flex-direction:column;gap:12px}
+.qboard{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#0a1219;border:1px solid var(--line);border-radius:14px;padding:8px;width:100%;max-width:330px;margin:0 auto}
+.qcell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;line-height:1}
+.qcell.light{background:#16222e}
+.qcell.dark{background:#0d161f}
+.qcell.col-active{box-shadow:inset 0 0 0 2px rgba(46,230,197,.55)}
+.qcell.q{color:var(--cyan)}
+.qcell.q.sol{color:var(--amber)}
+.domains{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.dom{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;transition:.2s}
+.dom.cur{border-color:var(--cyan);background:rgba(46,230,197,.08)}
+.dom.dead{border-color:#8d3444;background:rgba(255,95,112,.08)}
+.dom .dt{font-family:"JetBrains Mono",monospace;font-size:.74rem;color:var(--dim2);direction:ltr;display:block}
+.dom .dv{font-family:"JetBrains Mono",monospace;font-size:.88rem;direction:ltr;display:block;margin-top:2px}
+.searchlog{margin-top:12px;background:#0a1118;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:.85rem;min-height:64px;line-height:1.6}
+.searchlog.bad{border-color:#7d3444}
+.searchlog.good{border-color:#2f7d68}
+.counter{margin-top:10px;font-size:.74rem;color:var(--dim2);display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.counter span{background:#0b1219;border:1px solid var(--line);border-radius:9px;padding:4px 9px}
+.counter b{color:var(--dim)}
+
+/* ---------- traps ---------- */
+details{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:2px 14px;margin-bottom:9px}
+details[open]{border-color:var(--line2);background:var(--panel3)}
+summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--cyan);font-size:1.2rem;font-weight:400}
+details[open] summary::after{content:"–"}
+details ul{margin:0 0 12px;padding-inline-start:18px;display:flex;flex-direction:column;gap:7px}
+details li{font-size:.85rem;color:var(--dim);line-height:1.65}
+details li b{color:var(--txt)}
+
+@media (min-width:700px){
+  .triple{grid-template-columns:repeat(3,1fr)}
+  .sgrid{grid-template-columns:repeat(3,1fr)}
+  .beforeafter{grid-template-columns:1fr 1fr}
+  .trypad{grid-template-columns:1fr 1fr}
+  .domains{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:900px){
+  .shell{flex-direction:row;align-items:flex-start;gap:20px;padding:18px 20px 60px}
+  .rail{order:0;flex-direction:column;width:268px;flex:0 0 268px;position:sticky;top:74px;overflow:visible;padding:0}
+  .card{min-width:0;width:100%;max-width:none;padding:11px 13px}
+  .stage{flex:1;min-width:0}
+  .panel{padding:22px}
+  .panel h2{font-size:1.5rem}
+  .qwrap{flex-direction:row;align-items:flex-start;gap:18px}
+  .qwrap > div{flex:1}
+}
 </style>
 </head>
 <body>
-
-<div class="cover">
-  <div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-  <div class="ayah">لَن تَنَالُوا الْبِرَّ حَتَّىٰ تُنفِقُوا مِمَّا تُحِبُّونَ ۚ وَمَا تُنفِقُوا مِن شَيْءٍ فَإِنَّ اللَّهَ بِهِ عَلِيمٌ</div>
-  <div class="tag">AI 311 · آخر سكشن</div>
-  <h1>Planning · STRIPS · CSP</h1>
-  <div class="sub">كل مفهوم، الخطوات، مثال محلول صح، والفخاخ اللي بتتسأل</div>
-</div>
-
-<nav>
-  <div class="chips" id="chips">
-    <a href="#planning">1. الـ Planning</a>
-    <a href="#strips">2. STRIPS</a>
-    <a href="#monkey">3. Monkey محلولة</a>
-    <a href="#hanoi">4. Hanoi</a>
-    <a href="#csp">5. CSP الأساس</a>
-    <a href="#map">6. Map Coloring</a>
-    <a href="#apps">7. التطبيقات</a>
-    <a href="#back">8. Backtracking</a>
-    <a href="#heur">9. الـ Heuristics</a>
-    <a href="#prop">10. Propagation + Local</a>
-    <a href="#traps">11. الفخاخ</a>
-    <a href="#quiz">12. اختبر نفسك</a>
-    <a href="#ten">13. 10 دقايق</a>
-  </div>
-</nav>
-
-<div class="wrap">
-
-<!-- ============ 1 ============ -->
-<section id="planning">
-  <div class="head"><div class="num">1</div><div><h2>إيه هي الـ Planning Problem</h2><div class="en">Planning problem</div></div></div>
-
-  <div class="card plan">
-    <h3>التعريف في سطرين</h3>
-    <p class="lead">الـ <span class="k">planning problem</span> هي وصف لطريقة الـ agent يوصل بيها لهدف من خلال <span class="k">أكشنز صحيحة (valid actions)</span>. يعني مش "إيه الحالة النهائية" وبس، لكن <span class="k">إزاي</span> توصلها خطوة بخطوة.</p>
-  </div>
-
-  <div class="card plan">
-    <h3>مكوناتها التلاتة <span class="en">(اللي بتتسأل عليها دايماً)</span></h3>
-    <ol class="steps">
-      <li><span class="k">Initial state</span> — وصف العالم <span class="k">قبل</span> أي أكشن. بتكتبه predicates: <code>At(A)</code>, <code>Level(low)</code>, <code>BoxAt(C)</code>.</li>
-      <li><span class="k">Actions / operators</span> — كل أكشن ليه <span class="k">preconditions</span> (إيه اللي لازم يكون صح قبل ما ينفّذ) و<span class="k">effects / postconditions</span> (إيه اللي بيتغيّر بعده).</li>
-      <li><span class="k">Goal state</span> — الشرط اللي لازم يبقى صح عشان المسألة تتحل. زي <code>Have(Bananas)</code>.</li>
-    </ol>
-  </div>
-
-  <div class="card plan">
-    <h3>الـ Plan</h3>
-    <p class="lead">الـ <span class="k">plan</span> = <span class="k">ترتيب</span> من الأكشنز بيحوّل الـ initial state لحالة بتحقق الـ goal.</p>
-    <p>مهم جداً: الترتيب جزء من الإجابة. نفس الأكشنز بترتيب غلط = مش plan.</p>
-    <div class="tbl"><table>
-      <tr><th>Initial state</th><th>Action 1</th><th>Action 2</th><th>Action 3</th><th>Action 4</th><th>Goal state</th></tr>
-      <tr><td class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</td><td class="ltr">Move(A,C)</td><td class="ltr">MoveBox(C,B)</td><td class="ltr">ClimbUp(B)</td><td class="ltr">TakeBananas(B)</td><td class="ltr">Have(Bananas)</td></tr>
-    </table></div>
-  </div>
-
-  <div class="card plan">
-    <h3>خطوات الحل (procedure) — امشي عليها بالترتيب</h3>
-    <ol class="steps">
-      <li>اكتب الـ <span class="k">initial state</span> كـ predicates (الحاجات اللي صح دلوقتي بس).</li>
-      <li>اكتب الـ <span class="k">goal</span> (الحالة اللي عايزها، مش الطريق ليها).</li>
-      <li>عرّف الـ <span class="k">operators</span>: لكل أكشن اكتب preconditions و effects.</li>
-      <li>من الـ initial، شوف <span class="k">أي</span> operator كل preconditions بتاعته بتتحقق دلوقتي. ده اللي "applicable".</li>
-      <li>طبّق الـ effects (امسح اللي في delete وزوّد اللي في add)، وكرّر من الخطوة 4.</li>
-      <li>وقف لما الـ goal يتحقق، وبعدين <span class="k">راجع الخطة من أولها</span>: كل أكشن كان applicable وقت تنفيذه فعلاً؟</li>
-    </ol>
-    <p class="note">خطوة 6 هي اللي بتفرّق بين إجابة كاملة وإجابة نص علامة. المراجعة بتتكلف 20 ثانية وبتكشف معظم الأخطاء.</p>
-  </div>
-
-  <div class="card trap">
-    <h3>فخاخ الـ Planning</h3>
-    <ul>
-      <li><span class="k">"plan صحيح" مش معناه "أكشنز صح"</span>: لازم كل أكشن يبقى applicable في لحظته. لو أكشن preconditions بتاعته مش متحققة وقت تنفيذه، الخطة باطلة حتى لو النهاية صح.</li>
-      <li><span class="k">متخلطش بين precondition و effect</span>: الـ precondition "لازم يكون صح قبل"، الـ effect "بيحصل بعده". سؤال "إيه اللي لازم يكون صح قبل ClimbUp؟" إجابته precondition، مش postcondition.</li>
-      <li><span class="k">الـ goal مش لازم يكون state كامل</span>: يكفي الشرط المطلوب، مثلاً <code>Have(Bananas)</code> بس.</li>
-      <li><span class="k">الـ initial state بيكتب الحاجات اللي صح</span>: لو حاجة مش مكتوبة، معناها false (closed world)، فمتكتبش حاجة عكسها.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ 2 ============ -->
-<section id="strips">
-  <div class="head"><div class="num">2</div><div><h2>STRIPS</h2><div class="en">Stanford Research Institute Problem Solver</div></div></div>
-
-  <div class="card strips">
-    <h3>التعريف (زي السلايد)</h3>
-    <p class="lead">STRIPS طريقة <span class="k">automated planning</span>: بتمثّل الـ initial state والـ goal state والأكشنز الممكنة باستخدام <span class="k">preconditions</span> و<span class="k">postconditions</span>.</p>
-  </div>
-
-  <div class="card strips">
-    <h3>ليه STRIPS مهم؟ (4 نقاط بتتسأل زي ما هي)</h3>
-    <ul>
-      <li>بيساعدنا نرتّب الأكشنز في <span class="k">الترتيب الصح</span>.</li>
-      <li>بيتأكد <span class="k">إيه اللي لازم يكون صح قبل</span> الأكشن (preconditions).</li>
-      <li>بيوصف <span class="k">إزاي الأكشن بيغيّر الحالة</span> (effects).</li>
-      <li>هو <span class="k">أساس</span> لغات الـ automated planning.</li>
-    </ul>
-  </div>
-
-  <div class="card strips">
-    <h3>شكل الـ operator</h3>
-    <p>كل operator ليه اسم + متغيرات، وبعده 3 حاجات:</p>
-    <div class="tbl"><table>
-      <tr><th>الجزء</th><th>معناه</th><th>مثال</th></tr>
-      <tr><td class="k">Preconditions</td><td>الحاجات اللي لازم تكون <span class="k">صح قبل</span> تنفيذ الأكشن</td><td class="ltr">At(X), Level(low)</td></tr>
-      <tr><td class="k">Add list</td><td>الحاجات اللي بقت <span class="k">true</span> بعد الأكشن</td><td class="ltr">At(Y)</td></tr>
-      <tr><td class="k">Delete list</td><td>الحاجات اللي بقت <span class="k">false</span> بعد الأكشن</td><td class="ltr">At(X)</td></tr>
-    </table></div>
-    <p class="note">في السلايد مكتوب "postconditions" بدل add/delete. نفس الفكرة: الـ postcondition ممكن يزوّد حاجة (add) أو يمسح حاجة (delete)، والـ <code>not</code> هي علامة المسح.</p>
-  </div>
-
-  <div class="card strips">
-    <h3>إزاي STRIPS بينفّذ؟ (الخطوات بالحرف)</h3>
-    <ol class="steps">
-      <li>اتأكد إن <span class="k">كل</span> الـ preconditions صح في الحالة الحالية.</li>
-      <li>لو آه: طبّق الـ effects وحدّث الحالة (add و delete).</li>
-      <li>لو لأ: <span class="k">اتخطى</span> الأكشن (invalid في الحالة دي).</li>
-      <li>الخطة تبقى <span class="k">valid</span> بس لو كل أكشن كان legal بالترتيب، والـ goal اتحقق في الآخر.</li>
-    </ol>
-    <p class="note">ولما تبدأ تحل مسألة بـ STRIPS: 1) عرّف الـ initial state، 2) عرّف الـ goal، 3) اختار الأكشنز اللي توصّلك للهدف، وبعدها 4) شوف إيه اللي صح دلوقتي، 5) لاقي الأكشنز اللي بتوصل، 6) اتأكد من النتيجة.</p>
-  </div>
-
-  <div class="card trap">
-    <h3>فخاخ STRIPS</h3>
-    <ul>
-      <li><span class="k">نسيان الـ delete list</span>: لو مسحتش <code>At(X)</code> بعد <code>Move(X,Y)</code>، الـ monkey هيبقى في مكانين في نفس الوقت والحل يطلع غلط.</li>
-      <li><span class="k">السلايد فيه سطر مكرر غلط</span>: فيه <code>ClimbUp(Location)</code> مكتوب مرتين، والتاني preconditions بتاعته <code>BananasAt(Location)</code>. ده خطأ مطبعي في السلايد. الصح: <code>ClimbUp</code> preconditions بتاعتها <code>At(L), BoxAt(L), Level(low)</code>، والـ <code>BananasAt</code> بتيجي في <code>TakeBananas</code>. لو السؤال سألك عن ClimbUp، اكتب الصح.</li>
-      <li><span class="k">precondition واحدة ناقصة = أكشن مش applicable</span>. كلهم بـ AND، مش OR.</li>
-      <li>متحسبش الـ goal على إنه "آخر أكشن". الـ goal شرط بيتحقق في الـ state، وممكن يتحقق قبل ما تخلص لو الأكشنز الزيادة مش مطلوبة.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ 3 ============ -->
-<section id="monkey">
-  <div class="head"><div class="num">3</div><div><h2>مثال 1: Monkey plan</h2><div class="en">S12 · Example 1 — كامل زي الملف</div></div></div>
-
-  <div class="card strips">
-    <h3>المسألة (نص الملف)</h3>
-    <p>A monkey is in a lab. The monkey wants some bananas. There are three locations in the lab A, B and C. The monkey is at location A. There is a box in location C. There are some bananas in location B, but they are hanging from the ceiling. The monkey needs the box to get to the bananas.</p>
-    <p class="note">يعني: القرد في A، الصندوق في C، والموز معلّق في B. القرد محتاج الصندوق عشان يوصل للموز.</p>
-    <div class="grid2">
-      <div class="mini"><h4>Initial state</h4><p class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</p></div>
-      <div class="mini"><h4>Goal state</h4><p class="ltr">Have(Bananas)</p></div>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>AI 311 · آخر سكشن</h1>
+      <p>Planning · STRIPS · CSP</p>
     </div>
   </div>
+  <span class="spacer"></span>
+  <a class="ghostlink" href="reference.html">النسخة المرجعية</a>
+</header>
+<div class="shell">
+  <main class="stage" id="stage">
 
-  <div class="card strips">
-    <h3>الـ Schemas الخمسة (بالنص اللي في الملف)</h3>
-    <div class="tbl"><table>
-      <tr><th>Operator</th><th>Preconditions</th><th>Postconditions</th></tr>
-      <tr>
-        <td><span class="k ltr">Move(X, Y)</span><br><span class="note">// move from X to Y</span></td>
-        <td class="ltr">At(X), Level(low)</td>
-        <td class="ltr">not At(X), At(Y)</td>
-      </tr>
-      <tr>
-        <td><span class="k ltr">ClimbUp(Location)</span><br><span class="note">// climb up on the box</span></td>
-        <td class="ltr">At(Location), BoxAt(Location), Level(low)</td>
-        <td class="ltr">Level(high), not Level(low)</td>
-      </tr>
-      <tr>
-        <td><span class="k ltr">ClimbDown(Location)</span></td>
-        <td class="ltr">At(Location), BoxAt(Location), Level(high)</td>
-        <td class="ltr">Level(low), not Level(high)</td>
-      </tr>
-      <tr>
-        <td><span class="k ltr">MoveBox(X, Y)</span><br><span class="note">// move the box from X to Y — and the monkey moves, too</span></td>
-        <td class="ltr">At(X), BoxAt(X), Level(low)</td>
-        <td class="ltr">BoxAt(Y), not BoxAt(X), At(Y), not At(X)</td>
-      </tr>
-      <tr>
-        <td><span class="k ltr">TakeBananas(Location)</span><br><span class="note">// take the bananas</span></td>
-        <td class="ltr">At(Location), BananasAt(Location), Level(high)</td>
-        <td class="ltr">Have(bananas)</td>
-      </tr>
-    </table></div>
-    <p class="note">الملف كاتب <code>Have(bananas)</code> بحرف صغير، والسلايد <code>Have(Bananas)</code>. نفس المعنى، اكتب زي ما السؤال كاتب.</p>
-  </div>
+    <!-- ================= PLANNING ================= -->
+    <section class="panel on" id="p-planning" data-key="planning">
+      <h2>الـ Planning Problem</h2>
+      <p class="sub">الـ planning problem مش "إيه الحالة النهائية" وبس، لكن <b>إزاي</b> توصلها خطوة بخطوة بأكشنز صحيحة (valid actions). دوس على أي مرحلة تحت وشوف الـ state وقتها.</p>
 
-  <div class="card strips">
-    <h3>الحل: الأكشنز بالترتيب + الحالة بعد كل خطوة</h3>
-    <p>الخطة: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code></p>
-    <div class="trace">
-      <div class="tstep"><div class="tnum">0</div><div class="tbody2">
-        <div><span class="lbl">State</span> <span class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</span></div>
-        <div class="note">دي الحالة اللي بنبدأ منها، مفيش أكشن لسه.</div>
-      </div></div>
-
-      <div class="tstep"><div class="tnum">1</div><div class="tbody2">
-        <div><span class="lbl">Action</span> <code>Move(A,C)</code> <span class="note">// move from X to Y</span></div>
-        <div><span class="lbl">Preconditions</span> <span class="ltr">At(A) ✓, Level(low) ✓</span></div>
-        <div><span class="lbl">Add</span> <span class="ltr">At(C)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">At(A)</span></div>
-        <div><span class="lbl">State</span> <span class="ltr">At(C), Level(low), BoxAt(C), BananasAt(B)</span></div>
-      </div></div>
-
-      <div class="tstep"><div class="tnum">2</div><div class="tbody2">
-        <div><span class="lbl">Action</span> <code>MoveBox(C,B)</code> <span class="note">// move the box, and the monkey moves too</span></div>
-        <div><span class="lbl">Preconditions</span> <span class="ltr">At(C) ✓, BoxAt(C) ✓, Level(low) ✓</span></div>
-        <div><span class="lbl">Add</span> <span class="ltr">BoxAt(B), At(B)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">BoxAt(C), At(C)</span></div>
-        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(low), BoxAt(B), BananasAt(B)</span></div>
-      </div></div>
-
-      <div class="tstep"><div class="tnum">3</div><div class="tbody2">
-        <div><span class="lbl">Action</span> <code>ClimbUp(B)</code> <span class="note">// climb up on the box</span></div>
-        <div><span class="lbl">Preconditions</span> <span class="ltr">At(B) ✓, BoxAt(B) ✓, Level(low) ✓</span></div>
-        <div><span class="lbl">Add</span> <span class="ltr">Level(high)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">Level(low)</span></div>
-        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(high), BoxAt(B), BananasAt(B)</span></div>
-      </div></div>
-
-      <div class="tstep"><div class="tnum">4</div><div class="tbody2">
-        <div><span class="lbl">Action</span> <code>TakeBananas(B)</code> <span class="note">// take the bananas</span></div>
-        <div><span class="lbl">Preconditions</span> <span class="ltr">At(B) ✓, BananasAt(B) ✓, Level(high) ✓</span></div>
-        <div><span class="lbl">Add</span> <span class="ltr">Have(bananas)</span> &nbsp; <span class="lbl">Delete</span> <span class="note">مفيش</span></div>
-        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(high), BoxAt(B), BananasAt(B), <span class="k">Have(bananas)</span></span></div>
-      </div></div>
-    </div>
-    <p><span class="pill ok">الخطة valid</span> 4 أكشنز، كل واحد كان applicable في لحظته، والـ goal اتحقق في الآخر.</p>
-    <p class="note">الـ bookkeeping ده هو اللي بيتصحح عليه: بتشطب اللي اتشال، وتضيف اللي بقى true، وتشوف الـ preconditions بتاعة الأكشن اللي بعده.</p>
-  </div>
-
-  <div class="card trap">
-    <h3>خطط غلط على نفس المثال (الفخ اللي بيتسأل)</h3>
-    <p>لو نسيت الـ <code>ClimbUp</code> وكتبت <code>Move(A,C) → MoveBox(C,B) → TakeBananas(B)</code>:</p>
-    <p>الخطوة 3 بتفشل، لأن <code>TakeBananas</code> عايزة <code>Level(high)</code> وإنت لسه <code>Level(low)</code>. <span class="pill no">invalid</span></p>
-    <p>ولو عملت <code>ClimbUp(B)</code> قبل ما تنقل الصندوق: <code>BoxAt(B)</code> لسه false، فالـ ClimbUp مش applicable أصلاً.</p>
-    <p>ولو مشيت <code>MoveBox(A,C)</code> وانت في A: <code>BoxAt(A)</code> false (الصندوق في C) → الأكشن مرفوض.</p>
-  </div>
-
-  <div class="card trap">
-    <h3>فخاخ المثال</h3>
-    <ul>
-      <li><span class="k">MoveBox بيحرك القرد معاه</span>: عشان كده الـ postcondition فيها <code>At(Y), not At(X)</code>. لو نسيتها، القرد هيفضل في X.</li>
-      <li><span class="k">ClimbUp بتطلب BoxAt في نفس المكان</span>، مش بس At. الصندوق لازم يكون تحت القرد.</li>
-      <li><span class="k">TakeBananas بتطلب Level(high)</span>، مش بس At(Location). المكان لوحده مش كفاية.</li>
-      <li><span class="k">كل الـ preconditions بـ AND</span>: واحدة ناقصة = الأكشن مش applicable، مش "ينفع بالجزء اللي متحقق".</li>
-      <li><span class="k">الـ delete list جزء من الإجابة</span>: لو السؤال قال "اكتب الـ postconditions"، اكتب الـ <code>not</code> كمان.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ 4 ============ -->
-<section id="hanoi">
-  <div class="head"><div class="num">4</div><div><h2>مثال 2: Towers of Hanoi</h2><div class="en">S12 · Example 2 — كامل زي الملف</div></div></div>
-
-  <div class="card strips">
-    <h3>القواعد التلاتة (نص الملف)</h3>
-    <ol class="steps">
-      <li>Only one disk may be moved at a time.<br><span class="note">قرص واحد بس في المرة.</span></li>
-      <li>Each move consists of taking the upper disk from one of the rods and sliding it onto another rod, on top of the other disks that may already be present on that rod.<br><span class="note">بتشيل <span class="k">أعلى قرص</span> من عمود وتحطه فوق اللي موجود في عمود تاني.</span></li>
-      <li>No disk may be placed on top of a smaller disk.<br><span class="note">قرص كبير مينفعش يتحط فوق قرص أصغر.</span></li>
-    </ol>
-  </div>
-
-  <div class="card strips">
-    <h3>قاعدة عدد الحركات</h3>
-    <p><span class="k">2<sup>n</sup> − 1</span></p>
-    <ul>
-      <li>3 disks: <code>2³ − 1 = 8 − 1 = 7</code> steps</li>
-      <li>4 disks: <code>2⁴ − 1 = 16 − 1 = 15</code> steps</li>
-    </ul>
-  </div>
-
-  <div class="card strips">
-    <h3>السؤال (زي الملف)</h3>
-    <p>عندك 3 rings (ring1, ring2, ring3) على rod A من فوق لتحت، و<code>diameter 1 &lt; diameter 2 &lt; diameter 3</code>، وعندك عمودين فاضيين rod_B و rod_C.</p>
-    <p>المطلوب: اعمل plan — مع احترام القواعد التلاتة — ينقل التلات rings <span class="k">بنفس الترتيب</span> على rod_C. وكام خطوة؟</p>
-    <div class="grid2">
-      <div class="mini"><h4>Initial state</h4><p class="ltr">(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</p></div>
-      <div class="mini"><h4>Goal state</h4><p class="ltr">(on-C 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(A)</p></div>
-    </div>
-    <p class="note">القراءة: <code>(on-A 3)</code> ring 3 على A، <code>(on 2 3)</code> ring 2 فوق ring 3، <code>(on 1 2)</code> ring 1 فوق ring 2، <code>(clear 1)</code> ring 1 مفيهوش حاجة فوقه، <code>empty(B)</code> العمود B فاضي.</p>
-  </div>
-
-  <div class="card strips">
-    <h3>الـ 7 خطوات: Preconditions و Postconditions (بالنص اللي في الملف)</h3>
-    <div class="tbl"><table>
-      <tr><th>#</th><th>Action</th><th>Preconditions</th><th>Postconditions</th></tr>
-      <tr><td>1</td><td class="k ltr">Unstack (1, 2)</td>
-        <td class="ltr">(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</td>
-        <td class="ltr">(on-A 3) (on 2 3) (clear 2) (on-C 1) (clear 1) empty(B)</td></tr>
-      <tr><td>2</td><td class="k ltr">Unstack (2, 3)</td>
-        <td class="ltr">(on-A 3) (on 2 3) (clear 2) (on-C 1) (clear 1) empty(B)</td>
-        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (clear 2) (on-C 1) (clear 1)</td></tr>
-      <tr><td>3</td><td class="k ltr">stack (1, 2)</td>
-        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (clear 2) (on-C 1) (clear 1)</td>
-        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(C)</td></tr>
-      <tr><td>4</td><td class="k ltr">move (3)</td>
-        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(C)</td>
-        <td class="ltr">(on-C 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(A)</td></tr>
-      <tr><td>5</td><td class="k ltr">Unstack (1, 2)</td>
-        <td class="ltr">(on-C 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(A)</td>
-        <td class="ltr">(on-A 1) (clear 1) (on-B 2) (clear 2) (on-C 3) (clear 3)</td></tr>
-      <tr><td>6</td><td class="k ltr">stack (2, 3)</td>
-        <td class="ltr">(on-A 1) (clear 1) (on-B 2) (clear 2) (on-C 3) (clear 3)</td>
-        <td class="ltr">(on-C 3) (on 2 3) (clear 2) (on-A 1) (clear 1) empty(B)</td></tr>
-      <tr><td>7</td><td class="k ltr">stack (1, 2)</td>
-        <td class="ltr">(on-C 3) (on 2 3) (clear 2) (on-A 1) (clear 1) empty(B)</td>
-        <td class="ltr">(on-C 3) (on 2 3) (on 1 2) (clear 1) emp…</td></tr>
-    </table></div>
-    <p><span class="pill ok">7 steps</span> <code>2³ − 1 = 7</code>، والترتيب محفوظ في الآخر: 3 تحت، 2 فوقه، 1 فوق الكل.</p>
-  </div>
-
-  <div class="card strips">
-    <h3>ملاحظات على تدوين الملف (اقراها عشان متتلخبطش)</h3>
-    <ul>
-      <li>الـ <span class="k">preconditions</span> بتاعة كل خطوة هي <span class="k">نفس</span> الـ postconditions بتاعة اللي قبلها بالحرف. ده اللي بيخلي الخطة مترابطة، واتأكدت منه خطوة خطوة.</li>
-      <li>الملف مش بيكرر كل الـ predicates كل مرة: الـ predicate اللي بقى <span class="k">false</span> بيتشال. زي <code>empty(C)</code> بعد ما ring 1 اتحرك لـ C، و<code>clear(2)</code> بعد ما ring 1 اتحط فوق ring 2.</li>
-      <li>السطر الأخير في الملف <span class="k">مقطوع</span> عند <code>emp</code>. الباقي هو <code>empty(A) empty(B)</code>، وهو نفسه الـ goal state اللي فوق.</li>
-      <li>أسماء الأكشنز في الملف: <code>Unstack (1, 2)</code> = شيل ring 1 من فوق ring 2، <code>stack (1, 2)</code> = حط ring 1 فوق ring 2، <code>move (3)</code> = حرّك ring 3.</li>
-    </ul>
-  </div>
-
-  <div class="card trap">
-    <h3>فخاخ Hanoi</h3>
-    <ul>
-      <li><span class="k">عدد الحركات</span>: <code>2ⁿ − 1</code>. 3 أقراص = 7، 4 أقراص = 15. (مش 8، ومش 16.)</li>
-      <li><span class="k">الترتيب بيتحفظ</span>: الهدف نفس الـ stack المرتّب على C، مش مجرد نقل الأقراص.</li>
-      <li><span class="k">B مش هدف</span>: rod_B مساعد، ومينفعش تخلص بأي قرص عليه.</li>
-      <li><span class="k">قرص كبير على أصغر = حركة باطلة</span>، ولو حصلت يبقى الـ plan غلط من غير نقاش.</li>
-      <li>الفرق عن Monkey: هناك الهدف <span class="k">حالة</span> (Have)، هنا الهدف <span class="k">ترتيب كامل</span> للـ stack، وده اللي بيخلي الحركات مقيّدة.</li>
-    </ul>
-  </div>
-
-  <div class="card strips">
-    <h3>إيه اللي المثالين بيعلّمونه (سؤال مقارنة)</h3>
-    <div class="tbl"><table>
-      <tr><th>Monkey &amp; Bananas</th><th>Towers of Hanoi</th></tr>
-      <tr><td>الهدف: الحصول على الموز</td><td>الهدف: نقل الـ stack كله بنفس الترتيب</td></tr>
-      <tr><td>الأكشنز معتمدة على المكان والارتفاع</td><td>الحركات القانونية بتفرض قيود ترتيب</td></tr>
-      <tr><td>الصندوق لازم يتحرك قبل الكلايم</td><td>العمود المساعد هو اللي بيمكّن الحل</td></tr>
-      <tr><td>4 أكشنز</td><td>7 حركات مثالية لـ 3 أقراص</td></tr>
-    </table></div>
-    <p class="note">الخلاصة اللي في السلايد: الخطة الصح مش سلسلة حركات وبس. كل أكشن لازم يكون applicable في الحالة الحالية، والـ final state لازم يحقق الـ goal.</p>
-  </div>
-</section>
-
-<!-- ============ 5 ============ -->
-<section id="csp">
-  <div class="head"><div class="num">5</div><div><h2>CSP — الأساس</h2><div class="en">Constraint Satisfaction Problems</div></div></div>
-
-  <div class="card csp">
-    <h3>التعريف</h3>
-    <p class="lead"><span class="k">Constraint satisfaction</span> = عملية إيجاد حل لمجموعة من الـ constraints اللي بتفرض شروط على المتغيرات. والحل هو <span class="k">vector من المتغيرات</span> بيحقق كل الـ constraints.</p>
-  </div>
-
-  <div class="card csp">
-    <h3>التعريف الرياضي: التلاتة (X, D, C)</h3>
-    <div class="tbl"><table>
-      <tr><th>الرمز</th><th>معناه</th><th>مثال (map coloring)</th></tr>
-      <tr><td class="k ltr">X</td><td>مجموعة المتغيرات</td><td class="ltr">{WA, NT, SA, Q, NSW, V, T}</td></tr>
-      <tr><td class="k ltr">D</td><td>مجال القيم (domain)</td><td class="ltr">{Red, Green, Blue}</td></tr>
-      <tr><td class="k ltr">C</td><td>مجموعة الـ constraints</td><td class="ltr">WA ≠ NT, WA ≠ SA, ...</td></tr>
-    </table></div>
-    <p>وكل <span class="k">constraint</span> هو زوج <code>(t, R)</code>:</p>
-    <ul>
-      <li><code>t</code> = tuple من المتغيرات (زي <code>(WA, NT)</code>).</li>
-      <li><code>R</code> = مجموعة tuples من القيم، كلها بنفس عدد العناصر، فبالتالي <code>R</code> <span class="k">relation</span>.</li>
-    </ul>
-    <p>و<span class="k">evaluation</span> للمتغيرات = دالة من <code>X</code> لـ <code>D</code> (يعني بتدي كل متغير قيمة). و<span class="k">solution</span> = evaluation بتحقق كل الـ constraints.</p>
-  </div>
-
-  <div class="card csp">
-    <h3>خطوات حل أي مسألة CSP (procedure)</h3>
-    <ol class="steps">
-      <li>حدّد الـ <span class="k">variables</span> (X): إيه الحاجات اللي بتختار فيها.</li>
-      <li>حدّد الـ <span class="k">domain</span> لكل متغير (D).</li>
-      <li>اكتب الـ <span class="k">constraints</span> (C) بصيغة <code>(t, R)</code>: كل tuple من المتغيرات والـ tuples المسموحة.</li>
-      <li>اختار طريقة الحل: backtracking (وبعده heuristics) أو constraint propagation أو local search.</li>
-      <li>راجع الحل: كل constraint متحقق؟ لو constraint واحد بس مكسور، مش solution.</li>
-    </ol>
-  </div>
-
-  <div class="card trap">
-    <h3>فخاخ CSP الأساس</h3>
-    <ul>
-      <li><span class="k">الحل vector مش set</span>: لازم كل متغير ياخد قيمة من الـ domain بتاعه، مفيش متغير فاضي.</li>
-      <li><span class="k">الـ constraint مش شرط على متغير واحد بس</span>: هو علاقة بين tuple متغيرات. <code>WA ≠ NT</code> قيد على الاتنين.</li>
-      <li><span class="k">"satisfies all constraints"</span> هي المفتاح: حل بيكسر قيد واحد = مفيش حل.</li>
-      <li>متكتبش الـ domain كأرقام لو المسألة ألوان، والعكس. الـ D هو القيم المتاحة فعلاً في المسألة.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ 6 ============ -->
-<section id="map">
-  <div class="head"><div class="num">6</div><div><h2>Map Coloring محلولة</h2><div class="en">Australia map</div></div></div>
-
-  <div class="card csp">
-    <h3>الصياغة (زي السلايد بالحرف)</h3>
-    <ul>
-      <li><span class="k">Variables</span>: <code>{WA, NT, SA, Q, NSW, V, T}</code></li>
-      <li><span class="k">Domains</span>: <code>{Red, Green, Blue}</code></li>
-      <li><span class="k">Constraints</span>: المناطق المتجاورة لازم يكون لونها <span class="k">مختلف</span>.</li>
-    </ul>
-    <p>مثال القيد بين WA و NT مكتوب كـ relation:</p>
-    <p class="ltr" style="font-size:15px">(WA, NT) ∈ {(red,green), (red,blue), (green,red), (green,blue), (blue,red), (blue,green)}</p>
-    <p class="note">السلايد كتب 5 tuples وناسي <code>(green,red)</code>. الـ relation الصح فيها <span class="k">6</span>: كل الأزواج المختلفة. لو سألك "اكتب الـ relation" اكتب الستة.</p>
-  </div>
-
-  <div class="card csp">
-    <h3>مين جار مين (الـ adjacency)</h3>
-    <div class="tbl"><table>
-      <tr><th>المنطقة</th><th>جيرانها</th><th>عدد الجيران</th></tr>
-      <tr><td class="k">WA</td><td class="ltr">NT, SA</td><td>2</td></tr>
-      <tr><td class="k">NT</td><td class="ltr">WA, SA, Q</td><td>3</td></tr>
-      <tr><td class="k">SA</td><td class="ltr">WA, NT, Q, NSW</td><td>4</td></tr>
-      <tr><td class="k">Q</td><td class="ltr">NT, SA, NSW</td><td>3</td></tr>
-      <tr><td class="k">NSW</td><td class="ltr">SA, Q, V</td><td>3</td></tr>
-      <tr><td class="k">V</td><td class="ltr">NSW</td><td>1</td></tr>
-      <tr><td class="k">T</td><td class="ltr">لا حد (جزيرة)</td><td>0</td></tr>
-    </table></div>
-    <p class="note">الأرقام دي مطابقة للي في شرح الـ MRV في السلايد (WA عندها 2 حدود، NT عندها 3، SA عندها 4). في الخريطة الحقيقية SA بتحُد V كمان، والحل اللي تحت صح في الحالتين.</p>
-  </div>
-
-  <div class="card csp">
-    <h3>حل صحيح (كل قيد متحقق)</h3>
-    <div class="mapwrap">
-      <svg viewBox="0 0 340 275" role="img" aria-label="Australia map coloring solution">
-        <g stroke="#9aa4b8" stroke-width="2">
-          <line x1="46" y1="118" x2="132" y2="58"/>
-          <line x1="46" y1="118" x2="150" y2="140"/>
-          <line x1="132" y1="58" x2="150" y2="140"/>
-          <line x1="132" y1="58" x2="238" y2="62"/>
-          <line x1="150" y1="140" x2="238" y2="62"/>
-          <line x1="150" y1="140" x2="252" y2="150"/>
-          <line x1="238" y1="62" x2="252" y2="150"/>
-          <line x1="252" y1="150" x2="218" y2="218"/>
-          <line x1="252" y1="150" x2="308" y2="238"/>
-        </g>
-        <g font-size="13" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">
-          <circle cx="46" cy="118" r="25" fill="#dc2626"/><text x="46" y="123">WA</text>
-          <circle cx="132" cy="58" r="25" fill="#16a34a"/><text x="132" y="63">NT</text>
-          <circle cx="150" cy="140" r="25" fill="#2563eb"/><text x="150" y="145">SA</text>
-          <circle cx="238" cy="62" r="25" fill="#dc2626"/><text x="238" y="67">Q</text>
-          <circle cx="252" cy="150" r="25" fill="#16a34a"/><text x="252" y="155">NSW</text>
-          <circle cx="218" cy="218" r="25" fill="#dc2626"/><text x="218" y="223">V</text>
-          <circle cx="308" cy="238" r="22" fill="#2563eb"/><text x="308" y="243">T</text>
-        </g>
-      </svg>
-      <div class="legend">
-        <span><i class="dot" style="background:#dc2626"></i>Red: WA, Q, V</span>
-        <span><i class="dot" style="background:#16a34a"></i>Green: NT, NSW</span>
-        <span><i class="dot" style="background:#2563eb"></i>Blue: SA, T</span>
+      <div class="triple">
+        <div class="mini">
+          <h3>1 · Initial state</h3>
+          <p>العالم قبل أي أكشن، مكتوب <code>predicates</code>:<br><code>At(A) Level(low)<br>BoxAt(C) BananasAt(B)</code></p>
+        </div>
+        <div class="mini">
+          <h3>2 · Actions</h3>
+          <p>كل أكشن ليه <code>preconditions</code> (لازم تكون صح قبله) و <code>effects</code> (اللي بيتغيّر بعده).</p>
+        </div>
+        <div class="mini">
+          <h3>3 · Goal state</h3>
+          <p>الشرط اللي لازم يبقى صح عشان المسألة تتحل:<br><code>Have(Bananas)</code></p>
+        </div>
       </div>
-    </div>
-    <p>التأكد (كل حرف = قيد بين منطقتين):</p>
-    <ul style="font-size:15.5px">
-      <li><code>WA(red) ≠ NT(green)</code> ✓ &nbsp; <code>WA(red) ≠ SA(blue)</code> ✓</li>
-      <li><code>NT(green) ≠ SA(blue)</code> ✓ &nbsp; <code>NT(green) ≠ Q(red)</code> ✓</li>
-      <li><code>SA(blue) ≠ Q(red)</code> ✓ &nbsp; <code>SA(blue) ≠ NSW(green)</code> ✓</li>
-      <li><code>Q(red) ≠ NSW(green)</code> ✓ &nbsp; <code>NSW(green) ≠ V(red)</code> ✓ &nbsp; <code>NSW(green) ≠ T(blue)</code> ✓</li>
-    </ul>
-    <p><span class="pill ok">solution</span> مفيش منطقتين متجاورين بنفس اللون.</p>
-  </div>
 
-  <div class="card trap">
-    <h3>فخاخ Map Coloring</h3>
-    <ul>
-      <li><span class="k">T جزيرة</span>: ملهاش جيران، فأي لون ينفع. متكتبش قيد <code>V ≠ T</code> من غير ما الخريطة في سؤالك تقوله.</li>
-      <li><span class="k">الـ 3 ألوان كفاية</span> للخريطة دي، ومش لازم تستخدم التلاتة كلها في كل منطقة.</li>
-      <li><span class="k">القيد متماثل</span>: <code>WA ≠ NT</code> هي نفسها <code>NT ≠ WA</code>. فالـ relation لازم تكون متماثلة (6 tuples).</li>
-      <li><span class="k">متخلطش بين اللون والقيد</span>: "adjacent regions must have different colors" هو الـ constraint، أما {Red, Green, Blue} فهي الـ domain.</li>
-    </ul>
-  </div>
-</section>
+      <h3>خطة الـ Monkey على المثال (دوس على أي خطوة)</h3>
+      <div class="pipe" id="pipe"></div>
+      <div class="statebox">
+        <div class="slabel" id="pipeLabel">الـ state دلوقتي</div>
+        <div class="predstrip" id="pipePreds" style="margin-top:0"></div>
+      </div>
 
-<!-- ============ 7 ============ -->
-<section id="apps">
-  <div class="head"><div class="num">7</div><div><h2>تطبيقات CSP في الحياة</h2><div class="en">Real-world applications</div></div></div>
+      <div class="btnrow">
+        <button class="primary" id="pipeRun">▶ شغّل الخطة</button>
+        <button id="pipeNext">خطوة ›</button>
+        <button class="ghost" id="pipeBack">‹ رجوع</button>
+        <button class="ghost" id="pipeReset">إعادة</button>
+      </div>
+      <p class="cap"><b>الترتيب جزء من الإجابة:</b> نفس الأكشنز بترتيب غلط = مش plan. والـ plan = ترتيب أكشنز بيحوّل الـ initial state لحالة بتحقق الـ goal.</p>
+    </section>
 
-  <div class="card csp">
-    <h3>الأربعة اللي في السلايد</h3>
-    <ul>
-      <li><span class="k">Assignment problems</span> — مين يدرّس أنهي مادة (who teaches what class).</li>
-      <li><span class="k">Timetabling problems</span> — أنهي مادة بتتعرض امتى وفين (which class is offered when and where).</li>
-      <li><span class="k">Transportation scheduling</span> — توزيع رحلات/عربيات على مواعيد.</li>
-      <li><span class="k">Factory scheduling</span> — توزيع المهام على الماكينات والوقت.</li>
-    </ul>
-    <p class="note">لو حبيت تزوّد مثال في الامتحان: Sudoku و n-queens و map coloring نفسها أمثلة CSP. الأربعة اللي فوق هما اللي في السلايد، فابدأ بيهم.</p>
-  </div>
+    <!-- ================= STRIPS ================= -->
+    <section class="panel" id="p-strips" data-key="strips">
+      <h2>STRIPS operator</h2>
+      <p class="sub">اختار operator، غيّر المتغيرات، وشوف الـ preconditions بتتحقق ولا لأ على الـ state الحالية. بعدين <b>طبّقه</b> وشوف الـ state قبل وبعد.</p>
 
-  <div class="card csp">
-    <h3>ليه دول CSP؟ (السطر اللي بيكسب درجة)</h3>
-    <p>كلهم نفس الشكل: <span class="k">متغيرات</span> (مواد، مدرسين، مهام) + <span class="k">domain</span> (الأوقات، القاعات، الماكينات) + <span class="k">constraints</span> (مدرس مينفعش يبقى في قاعتين في نفس الوقت، قاعة واحدة متستوعبش مادتين...). عشان كده نفس خوارزميات CSP بتحلهم كلهم.</p>
-  </div>
-</section>
+      <div class="opbar" id="opbar"></div>
+      <div class="params" id="opparams"></div>
 
-<!-- ============ 8 ============ -->
-<section id="back">
-  <div class="head"><div class="num">8</div><div><h2>Backtracking Search</h2><div class="en">بدون heuristics</div></div></div>
+      <div class="sgrid">
+        <div class="scard">
+          <h3>Preconditions</h3>
+          <ul id="preList"></ul>
+        </div>
+        <div class="scard">
+          <h3>Add list</h3>
+          <ul id="addList"></ul>
+        </div>
+        <div class="scard">
+          <h3>Delete list</h3>
+          <ul id="delList"></ul>
+        </div>
+      </div>
 
-  <div class="card search">
-    <h3>الفكرة (والجُمل اللي بتتسأل بالحرف)</h3>
-    <ul>
-      <li>تخصيصات المتغيرات <span class="k">commutative</span>: <code>[WA=red then NT=green]</code> زي <code>[NT=green then WA=red]</code>. فالترتيب بين المتغيرات مش مهم.</li>
-      <li>عشان كده بنخصّص <span class="k">متغير واحد بس</span> في كل node، فالـ branching factor <span class="k">b = d</span> (حجم الـ domain)، مش عدد المتغيرات.</li>
-      <li>الـ <span class="k">depth-first search</span> للـ CSP بتخصيص متغير واحد = <span class="k">backtracking search</span>. يعني <span class="k">Backtracking = DFS</span>.</li>
-      <li>هو الـ <span class="k">basic uninformed</span> algorithm للـ CSPs.</li>
-      <li>بيحل <span class="k">n-queens</span> لـ <code>n ≈ 25</code>.</li>
-    </ul>
-  </div>
+      <div class="btnrow">
+        <button class="primary" id="applyOp">طبّق الـ operator</button>
+        <button class="ghost" id="resetOp">إعادة الـ state</button>
+      </div>
 
-  <div class="card search">
-    <h3>خطوات الخوارزمية</h3>
-    <ol class="steps">
-      <li>لو كل المتغيرات اتخصّصت والـ constraints كلها متحققة → <span class="k">solution</span>، اطلع.</li>
-      <li>اختار متغير مش متخصّص (الترتيب حسب الـ heuristic لو فيه).</li>
-      <li>جرّب قيمة من الـ domain بتاعه بالترتيب.</li>
-      <li>لو القيمة دي متتعارضش مع التخصيصات السابقة → كمّل للـ level اللي بعده.</li>
-      <li>لو كل القيم فشلت → <span class="k">backtrack</span>: امسح آخر تخصيص وارجع خطوة، وجرّب القيمة اللي بعدها.</li>
-    </ol>
-    <p class="note">الفكرة: بدل ما تجرّب كل التركيبات في الآخر، بترفض أول ما تلاقي تعارض، وترجع.</p>
-  </div>
+      <div class="beforeafter">
+        <div>
+          <h4>قبل (current state)</h4>
+          <div class="predstrip" id="stateBefore" style="margin-top:0"></div>
+        </div>
+        <div>
+          <h4>بعد (بعد تطبيق الـ effects)</h4>
+          <div class="predstrip" id="stateAfter" style="margin-top:0"></div>
+        </div>
+      </div>
 
-  <div class="card search">
-    <h3>مثال 4-Queens — فيه backtracking فعلي</h3>
-    <p>4 queens على شطرنج 4×4: عمود واحد لكل ملكة، ومفيش اتنين في نفس الصف ولا على نفس القطر.</p>
-    <div class="tbl"><table>
-      <tr><th>#</th><th>الحركة</th><th>التخصيص (عمود: صف)</th><th>ليه</th></tr>
-      <tr><td>1</td><td>place</td><td class="ltr">c1=1</td><td>أول قيمة، مفيش تعارض</td></tr>
-      <tr><td>2</td><td>place</td><td class="ltr">c1=1, c2=3</td><td>صف 1 نفس الصف، صف 2 قطر</td></tr>
-      <tr><td>3</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1, c2=3</td><td>c3 مفيش صف ينفع: 1 و3 تعارض صف، 2 و4 تعارض قطر → ارجع</td></tr>
-      <tr><td>4</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1</td><td>c2=3 استنفد كل أبنائه</td></tr>
-      <tr><td>5</td><td>place</td><td class="ltr">c1=1, c2=4</td><td>جرّب القيمة اللي بعدها</td></tr>
-      <tr><td>6</td><td>place</td><td class="ltr">c1=1, c2=4, c3=2</td><td>نفع</td></tr>
-      <tr><td>7</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1, c2=4</td><td>c4 فشل: كل الصفوف متعارضة</td></tr>
-      <tr><td>8</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1</td><td>c2=4 استنفد أبنائه</td></tr>
-      <tr><td>9</td><td><span class="pill no">undo</span></td><td class="ltr">(فاضي)</td><td>c1=1 كل قيمه فشلت، ارجع للأصل</td></tr>
-      <tr><td>10</td><td>place</td><td class="ltr">c1=2</td><td>القيمة اللي بعدها</td></tr>
-      <tr><td>11</td><td>place</td><td class="ltr">c1=2, c2=4</td><td>نفع</td></tr>
-      <tr><td>12</td><td>place</td><td class="ltr">c1=2, c2=4, c3=1</td><td>نفع</td></tr>
-      <tr><td>13</td><td>place</td><td class="ltr">c1=2, c2=4, c3=1, c4=3</td><td>solution ✓</td></tr>
-    </table></div>
-    <p>الحل: <code>(2, 4, 1, 3)</code> — الملكات في (c1,row2), (c2,row4), (c3,row1), (c4,row3).</p>
-    <p class="note">الـ trace ده اتولّد من تشغيل الخوارزمية فعلياً، مش من الذاكرة. لاحظ إن أول فرع (c1=1) فشل تماماً واتشال، وده معنى الـ backtracking.</p>
-  </div>
+      <div class="oplog" id="opLog"></div>
 
-  <div class="card trap">
-    <h3>فخاخ Backtracking</h3>
-    <ul>
-      <li><span class="k">b = d</span> مش b = عدد المتغيرات. الـ branching هو عدد القيم اللي بتجرّبها لمتغير واحد.</li>
-      <li><span class="k">Backtracking مش heuristic</span>: هو الـ uninformed الأساسي. الـ heuristics بتتحط فوقه (backtracking <span class="k">with</span> heuristics).</li>
-      <li><span class="k">n ≈ 25</span> هي رقم السلايد للـ backtracking العادي. متخلطش بينه وبين أرقام الـ local search.</li>
-      <li>الـ commutative دي بتخص ترتيب <span class="k">المتغيرات</span>، مش ترتيب القيم ولا القيود.</li>
-    </ul>
-  </div>
-</section>
+      <p class="cap"><b>postcondition = add + delete.</b> الـ <code>not</code> في الـ postcondition هي علامة المسح (delete). في سلايد المادة <code>ClimbUp</code> مكتوب مرتين، والتاني preconditions بتاعته <code>BananasAt</code> — ده خطأ مطبعي، الصح <code>BoxAt</code>.</p>
+    </section>
 
-<!-- ============ 9 ============ -->
-<section id="heur">
-  <div class="head"><div class="num">9</div><div><h2>الـ Heuristics (backtracking + heuristics)</h2><div class="en">أربعة، كلهم بيتسألوا</div></div></div>
+    <!-- ================= MONKEY 3D ================= -->
+    <section class="panel" id="p-monkey" data-key="monkey">
+      <h2>Monkey &amp; Bananas <span style="font-size:.7rem;color:var(--dim2);font-weight:400">3D</span></h2>
+      <p class="sub">القرد في A، الصندوق في C، والموز معلّق في B. الصندوق لازم يوصل B الأول، وبعدها يطلع عليه، وبعدها ياخد الموز.</p>
 
-  <div class="card search">
-    <h3>الأسئلة التلاتة اللي الـ heuristics بترد عليها</h3>
-    <ul>
-      <li>أنهي <span class="k">متغير</span> نخصّصه بعد كده؟ (variable ordering)</li>
-      <li>بأي <span class="k">ترتيب</span> نجرّب قيمه؟ (value ordering)</li>
-      <li>نكتشف <span class="k">الفشل</span> بدري إزاي؟ (failure detection)</li>
-    </ul>
-  </div>
+      <div class="scene-wrap">
+        <canvas id="monkeyCanvas"></canvas>
+        <div class="scene-hint">اسحب بإصبعك تلف الكاميرا</div>
+        <div class="toast" id="monkeyToast"></div>
+      </div>
 
-  <div class="card search">
-    <h3>1) Most constrained variable — MRV</h3>
-    <p><span class="k">minimum remaining values</span>: اختار المتغير اللي عنده <span class="k">أقل عدد قيم قانونية</span> فاضلة.</p>
-    <p>ليه؟ لأنه أقرب ما يفشل، فبتكتشف الفشل بدري بدل ما تكمل وتكتشفه متأخر.</p>
-  </div>
+      <div class="predstrip" id="monkeyPreds"></div>
 
-  <div class="card search">
-    <h3>2) Most constraining variable — degree</h3>
-    <p>لما يحصل تعادل في MRV، اختار المتغير اللي بيفرض قيود على <span class="k">أكبر عدد</span> من المتغيرات الباقية (أكبر degree).</p>
-    <p>هو <span class="k">tie-breaker</span> للـ MRV، مش بديل عنه.</p>
-  </div>
+      <div class="btnrow">
+        <button class="primary" id="runPlan">▶ شغّل الخطة</button>
+        <button id="tryPlan">جرّب خطتك</button>
+        <button class="ghost" id="resetMonkey">إعادة</button>
+      </div>
 
-  <div class="card search">
-    <h3>3) Least constraining value — LCV</h3>
-    <p>ده لترتيب <span class="k">القيم</span> مش المتغيرات: اختار القيمة اللي <span class="k">بتشيل أقل عدد</span> من القيم عند الجيران.</p>
-    <p>الفكرة: تسيب أكبر مجال للباقي، فاحتمال إنك ترجع (backtrack) يقل.</p>
-  </div>
+      <div class="trypad" id="tryPad" style="display:none"></div>
 
-  <div class="card search">
-    <h3>4) Forward checking</h3>
-    <p>بعد كل تخصيص، شوف الجيران غير المخصصين وامسح من domains بتاعتهم أي قيمة بقت متعارضة. لو domain بقى <span class="k">فاضي</span>، ارجع على طول من غير ما تكمّل.</p>
-    <p class="note">ده "نظر لقدام" مبني على التخصيص الحالي بس، وده اللي بيفرقه عن الـ constraint propagation الكامل اللي بيشوف قيود مش مرتبطة بالتخصيص الحالي.</p>
-  </div>
+      <p class="cap"><b>4 أكشنز:</b> <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code>. (في السلايد الـ <code>TakeBananas</code> بتضيف <code>Have(Bananas)</code> بس من غير ما تمسح <code>BananasAt(B)</code> — هنا بنمسحها زي ما المنطق بيقول.) و<code>MoveBox</code> بيحرك القرد معاه (عشان كده الـ postcondition فيها <code>At(Y), not At(X)</code>)، و<code>TakeBananas</code> بتطلب <code>Level(high)</code> مش بس <code>At</code>.</p>
+    </section>
 
-  <div class="card search">
-    <h3>MRV على Map Coloring — خطوة بخطوة</h3>
-    <div class="tbl"><table>
-      <tr><th>الخطوة</th><th>التخصيص</th><th>الـ domains الباقية</th></tr>
-      <tr><td>0</td><td>—</td><td class="ltr">WA {R,G,B} NT {R,G,B} SA {R,G,B} Q {R,G,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
-      <tr><td>1</td><td class="ltr">WA = red</td><td class="ltr">NT {G,B} SA {G,B} Q {R,G,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
-      <tr><td>2</td><td class="ltr">NT = green</td><td class="ltr">SA {B} Q {R,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
-      <tr><td>3</td><td class="ltr">SA = blue</td><td class="ltr">Q {R} NSW {R,G} V {R,G,B} T {R,G,B}</td></tr>
-      <tr><td>4</td><td class="ltr">Q = red</td><td class="ltr">NSW {G} V {R,G,B} T {R,G,B}</td></tr>
-      <tr><td>5</td><td class="ltr">NSW = green</td><td class="ltr">V {R,B} T {R,G,B}</td></tr>
-      <tr><td>6</td><td class="ltr">V = red</td><td class="ltr">T {R,G,B}</td></tr>
-      <tr><td>7</td><td class="ltr">T = red</td><td class="ltr">خلصت</td></tr>
-    </table></div>
-    <p>اقرأ الجدول كده: بعد <code>WA=red</code>، الـ MRV بيبص على أقل domain. NT و SA بقى عندهم <code>{G,B}</code> (2 قيم) والباقي 3، فالتعادل بينهم. NT اتاختارت (زي ترتيب السلايد)، وبعدها SA بقى عندها <code>{B}</code> لوحدها، فالـ MRV بياخدها على طول.</p>
-    <p><span class="pill ok">مفيش backtracking</span> هنا، لأن كل اختيار كان مضبوط. الـ heuristics بتقلل الاحتمال، مش بتمنعه.</p>
-  </div>
+    <!-- ================= HANOI ================= -->
+    <section class="panel" id="p-hanoi" data-key="hanoi">
+      <h2>Towers of Hanoi</h2>
+      <p class="sub">دوس على عمود تاخد القرص اللي فوقه، ودوس على عمود تاني تحطه. قرص كبير فوق أصغر = حركة مرفوضة.</p>
 
-  <div class="card trap">
-    <h3>فخاخ الـ Heuristics</h3>
-    <ul>
-      <li><span class="k">MRV = variable</span>، <span class="k">LCV = value</span>. السؤال اللي بيقلبهم هو أشهر فخ في السكشن ده.</li>
-      <li><span class="k">Most constraining variable</span> مش معناه "المتغير اللي عنده أكبر domain"، بالعكس هو اللي بيقيّد غيره أكتر.</li>
-      <li><span class="k">Forward checking</span> مش بيغيّر ترتيب المتغيرات. هو بيقلل الـ domains وبيوقف الفرع بدري.</li>
-      <li><span class="k">MRV بيقلل الـ branching</span>، لكنه مش بيضمن إن أول حل تلاقيه هو الأمثل في كل المسائل. هو heuristic.</li>
-      <li>الـ heuristics بتضيف شغل في كل خطوة، لكنها بتقلل عدد الـ nodes بكتير. المقايضة دي هي الإجابة لو سألك "ليه نستخدمها".</li>
-    </ul>
-  </div>
-</section>
+      <div class="hstats">
+        <span>حركاتك: <b id="moveCount">0</b></span>
+        <span>الأقل: <b>7</b> <code style="font-size:.75rem;color:var(--dim2)">2³ − 1</code></span>
+        <span id="hanoiMsg" style="color:var(--dim2)"></span>
+      </div>
 
-<!-- ============ 10 ============ -->
-<section id="prop">
-  <div class="head"><div class="num">10</div><div><h2>Constraint Propagation و Local Search</h2><div class="en">اللي السلايد بيسميهم من غير تفصيل</div></div></div>
+      <div class="hanoi" id="hanoi"></div>
 
-  <div class="card search">
-    <h3>Constraint propagation (arc consistency)</h3>
-    <p>الفكرة: قلّل الـ domains <span class="k">قبل</span> ما تبحث، بحيث كل قيمة فاضلة عند متغير يبقى ليها <span class="k">دعم</span> عند جيرانه.</p>
-    <p><span class="k">Arc consistency</span> بين X و Y: كل قيمة في <code>D(X)</code> لازم يكون ليها قيمة متوافقة في <code>D(Y)</code>. لو مفيش، امسحها من <code>D(X)</code>.</p>
-    <ol class="steps">
-      <li>حط كل الأقواس (X, Y) في queue.</li>
-      <li>اسحب قوس (X, Y) واعمل <span class="k">Revise</span>: امسح من <code>D(X)</code> أي قيمة ملهاش دعم في <code>D(Y)</code>.</li>
-      <li>لو <code>D(X)</code> بقى <span class="k">فاضي</span> → المسألة فشلت، ارجع (backtrack).</li>
-      <li>لو <code>D(X)</code> اتغيّر وباقي فيه قيم → حط أقواس (C, X) في الـ queue تاني.</li>
-      <li>كرّر لحد ما الـ queue تفضى.</li>
-    </ol>
-    <p class="note">ده الـ AC-3. الفرق عن forward checking: forward checking بيبص على جيران المتغير اللي لسه اتخصّص بس، والـ propagation بيشتغل على القيود كلها لحد ما تستقر.</p>
-  </div>
+      <div class="predstrip" id="hanoiPreds"></div>
 
-  <div class="card search">
-    <h3>Local search (min-conflicts)</h3>
-    <p>بدل ما تبني الحل خطوة خطوة، ابدأ بـ <span class="k">تخصيص كامل</span> (حتى لو غلط)، وبعدين عدّل.</p>
-    <ol class="steps">
-      <li>ابدأ بتخصيص كامل لكل المتغيرات (random).</li>
-      <li>لاقي المتغيرات اللي في <span class="k">تعارض</span>.</li>
-      <li>اختار واحد منهم، وحدّد القيمة اللي بتكسر <span class="k">أقل عدد</span> قيود (min-conflicts).</li>
-      <li>كرّر لحد ما مفيش تعارض = solution، أو توصل لحد أقصى من الخطوات.</li>
-    </ol>
-    <p>بيشتغل كويس جداً مع n-queens بأحجام كبيرة، لكنه <span class="k">incomplete</span>: مش مضمون يلاقي حل، ومش مضمون يكون الأمثل.</p>
-  </div>
+      <div class="btnrow">
+        <button class="primary" id="hanoiAuto">▶ شغّل الحل</button>
+        <button class="ghost" id="hanoiReset">إعادة</button>
+      </div>
+      <p class="cap"><b>عدد الحركات = 2ⁿ − 1.</b> 3 أقراص = 7، و4 أقراص = 15. والهدف نفس الترتيب على C مش مجرد نقل الأقراص — و B مساعد بس، مينفعش تخلص بأي قرص عليه.</p>
+    </section>
 
-  <div class="card search">
-    <h3>مقارنة سريعة (سؤال "قارن")</h3>
-    <div class="tbl"><table>
-      <tr><th>الطريقة</th><th>بتبدأ إزاي</th><th>بتضمن الحل؟</th></tr>
-      <tr><td class="k">Backtracking</td><td>تخصيص متغير واحد في المرة، DFS</td><td>أيوه (بتلاقي حل لو موجود، بس ممكن تبطأ)</td></tr>
-      <tr><td class="k">Backtracking + heuristics</td><td>نفسه + ترتيب أذكى للمتغيرات والقيم</td><td>أيوه، وأسرع بكتير عملياً</td></tr>
-      <tr><td class="k">Constraint propagation</td><td>تقليل الـ domains بالقيود</td><td>بيكشف الفشل بدري، وبيتدمج مع البحث</td></tr>
-      <tr><td class="k">Local search</td><td>تخصيص كامل وبعدين تعديل</td><td>لأ، incomplete</td></tr>
-    </table></div>
-  </div>
+    <!-- ================= MAP ================= -->
+    <section class="panel" id="p-map" data-key="map">
+      <h2>Map Coloring — Australia</h2>
+      <p class="sub">دوس على أي منطقة تلوّنها: أحمر ← أخضر ← أزرق ← فاضي. أي منطقتين متجاورين بنفس اللون بتتحدد فوراً بالأحمر.</p>
 
-  <div class="card trap">
-    <h3>فخاخ القسم ده</h3>
-    <ul>
-      <li><span class="k">Local search ≠ search على شجرة</span>: مفيش fringe ولا backtracking، بيعدّل في حل كامل.</li>
-      <li><span class="k">min-conflicts</span> بتختار القيمة اللي بتكسر أقل قيود، مش القيمة اللي بتصلح كل حاجة.</li>
-      <li><span class="k">Arc consistency مش بتحل المسألة لوحدها</span> في العادة، بتقلل المساحة والبحث بيكمّل.</li>
-      <li>السلايد بيسمي forward checking "heuristic" رابع. لو السؤال قال "اذكر الـ heuristics" اكتب الأربعة زي ما هما: MRV، most constraining variable، LCV، forward checking.</li>
-    </ul>
-  </div>
-</section>
+      <div class="mapwrap">
+        <svg viewBox="0 0 400 330" id="ausMap" aria-label="Australia map coloring">
+          <path class="region none" data-r="WA" d="M14,26 L118,26 L110,120 L118,206 L14,206 Z"/>
+          <path class="region none" data-r="NT" d="M124,26 L246,26 L246,100 L124,108 Z"/>
+          <path class="region none" data-r="SA" d="M124,114 L246,106 L246,206 L118,206 L110,120 Z"/>
+          <path class="region none" data-r="Q" d="M252,26 L386,26 L386,152 L252,146 Z"/>
+          <path class="region none" data-r="NSW" d="M252,154 L386,158 L386,232 L252,228 Z"/>
+          <path class="region none" data-r="V" d="M258,236 L336,240 L318,292 L264,292 Z"/>
+          <path class="region none" data-r="T" d="M298,302 L346,302 L346,324 L298,324 Z"/>
+          <text class="rlabel" x="64" y="118">WA</text>
+          <text class="rlabel" x="185" y="70">NT</text>
+          <text class="rlabel" x="183" y="164">SA</text>
+          <text class="rlabel" x="320" y="88">Q</text>
+          <text class="rlabel" x="320" y="198">NSW</text>
+          <text class="rlabel" x="296" y="268">V</text>
+          <text class="rlabel" x="322" y="316">T</text>
+        </svg>
+      </div>
 
-<!-- ============ 11 ============ -->
-<section id="traps" class="pagebreak">
-  <div class="head"><div class="num">11</div><div><h2>الفخاخ كلها في صفحة واحدة</h2><div class="en">اقراها قبل ما تدخل</div></div></div>
+      <div class="legend">
+        <span><i class="sw" style="background:#e8485c"></i> Red</span>
+        <span><i class="sw" style="background:#3ecf7f"></i> Green</span>
+        <span><i class="sw" style="background:#4b8df8"></i> Blue</span>
+        <span style="color:var(--dim2)">· الـ domain = {Red, Green, Blue}</span>
+      </div>
 
-  <div class="card trap">
-    <h3>Planning و STRIPS</h3>
-    <ul>
-      <li>خطة صحيحة = كل أكشن <span class="k">applicable في لحظته</span> + الـ goal اتحقق. الاتنين مع بعض.</li>
-      <li>كل الـ preconditions بـ <span class="k">AND</span>. واحدة ناقصة = الأكشن مش applicable.</li>
-      <li>الـ <code>not</code> في الـ postcondition = <span class="k">delete</span>. لو نسيته، الحالة بتتناقض.</li>
-      <li>Monkey: الصندوق يوصل B <span class="k">قبل</span> ClimbUp. الـ plan 4 أكشنز: Move، MoveBox، ClimbUp، TakeBananas.</li>
-      <li>Hanoi: الحد الأدنى <span class="k">2<sup>n</sup> − 1</span>. لـ 3 أقراص = 7.</li>
-      <li>السلايد فيه <code>ClimbUp</code> مكتوب مرتين، والتاني بـ <code>BananasAt</code>. ده خطأ مطبعي، الصح <code>BoxAt</code>.</li>
-    </ul>
-  </div>
+      <div class="violations" id="mapViolations"></div>
 
-  <div class="card trap">
-    <h3>CSP</h3>
-    <ul>
-      <li>التعريف: <span class="k">(X, D, C)</span>. وكل constraint <span class="k">(t, R)</span>.</li>
-      <li>الـ solution = <span class="k">evaluation</span> بتحقق <span class="k">كل</span> الـ constraints. واحد مكسور = مفيش حل.</li>
-      <li>الـ relation بتاعة <code>≠</code> على 3 ألوان = <span class="k">6 tuples</span> (السلايد كتب 5 وناسي <code>(green,red)</code>).</li>
-      <li><span class="k">T جزيرة</span>، ملهاش قيود. متخترعش قيد <code>V ≠ T</code>.</li>
-      <li>Backtracking = <span class="k">DFS</span>، والـ branching <span class="k">b = d</span>.</li>
-      <li><span class="k">MRV</span> بيختار المتغير، <span class="k">LCV</span> بتختار القيمة. متقلبهم.</li>
-      <li><span class="k">Most constraining variable</span> = tie-breaker للـ MRV.</li>
-      <li><span class="k">Forward checking</span> بيمسح من domains الجيران ويوقف الفرع بدري.</li>
-      <li><span class="k">Local search</span> incomplete، بيبدأ من حل كامل وبيعدّل بـ min-conflicts.</li>
-      <li>التطبيقات: <span class="k">assignment، timetabling، transportation scheduling، factory scheduling</span>.</li>
-    </ul>
-  </div>
-</section>
+      <div class="btnrow">
+        <button class="primary" id="mapSolve">حلّها</button>
+        <button class="ghost" id="mapClear">امسح</button>
+      </div>
+      <p class="cap"><b>T جزيرة</b> ملهاش جيران فأي لون ينفع — متخترعش قيد <code>V ≠ T</code>. والـ constraint بين منطقتين متماثل، فالـ relation فيها <b>6 tuples</b> (السلايد كتب 5 وناسي <code>(green,red)</code>).</p>
+    </section>
 
-<!-- ============ 12 ============ -->
-<section id="quiz">
-  <div class="head"><div class="num">12</div><div><h2>اختبر نفسك</h2><div class="en">اضغط على السؤال تشوف الإجابة</div></div></div>
+    <!-- ================= SEARCH ================= -->
+    <section class="panel" id="p-search" data-key="search">
+      <h2>Backtracking + Forward checking</h2>
+      <p class="sub">4-Queens: كل عمود variable، وكل صف value. كل خطوة بتخصّص ملكة، والـ forward checking بيمسح من domains الأعمدة اللي بعدها.</p>
 
-  <details><summary>إيه الفرق بين الـ precondition والـ postcondition؟</summary>
-    <p>الـ precondition شرط لازم يكون <span class="k">صح قبل</span> الأكشن عشان ينفع يتنفذ. الـ postcondition هو التغيير اللي بيحصل <span class="k">بعده</span> (add list بيضيف، delete list بيمسح).</p></details>
+      <div class="qwrap">
+        <div>
+          <div class="qboard" id="qboard"></div>
+          <div class="counter" id="searchCounter"></div>
+        </div>
+        <div>
+          <div class="domains" id="domains"></div>
+        </div>
+      </div>
 
-  <details><summary>خطة فيها كل الأكشنز الصح بس بترتيب غلط، تنفع؟</summary>
-    <p>لأ. الـ plan لازم يكون فيه كل أكشن applicable وقت تنفيذه. أكشن preconditions بتاعته مش متحققة = خطة باطلة، حتى لو آخر حالة شكلها صح.</p></details>
+      <div class="searchlog" id="searchLog"></div>
 
-  <details><summary>ليه STRIPS مهم؟ اذكر 3 أسباب.</summary>
-    <p>بيرتّب الأكشنز في الترتيب الصح، وبيتحقق إيه اللي لازم يكون صح قبل الأكشن، وبيوصف إزاي الأكشن بيغيّر الحالة. (والرابع: أساس لغات الـ automated planning.)</p></details>
+      <div class="btnrow">
+        <button id="sBack">‹ رجوع</button>
+        <button class="primary" id="sStep">خطوة ›</button>
+        <button id="sPlay">▶ شغّل</button>
+        <button class="ghost" id="sReset">إعادة</button>
+      </div>
+      <p class="cap"><b>Backtracking = DFS</b>، والـ <code>b = d</code> لأننا بنخصّص متغير واحد في كل node. والـ forward checking بيمسح من domains الجيران — ولو domain فضى بيرجع على طول من غير ما يكمّل.</p>
+    </section>
 
-  <details><summary>عرّف CSP بشكلها الرياضي.</summary>
-    <p>Triple <code>(X, D, C)</code>: X مجموعة متغيرات، D الـ domains، C مجموعة constraints. كل constraint زوج <code>(t, R)</code>، و t tuple من المتغيرات و R relation من tuples القيم. الحل = evaluation بتحقق كل القيود.</p></details>
+    <!-- ================= TRAPS ================= -->
+    <section class="panel" id="p-traps" data-key="traps">
+      <h2>الفخاخ + 3 أخطاء في المادة</h2>
+      <p class="sub">اقراها قبل الامتحان. كل واحدة فيهم جاية من نفس الملفات اللي بنيت عليها الموقع.</p>
 
-  <details><summary>اكتب الـ relation للقيد WA ≠ NT.</summary>
-    <p class="ltr">{(red,green), (red,blue), (green,red), (green,blue), (blue,red), (blue,green)}</p>
-    <p>6 أزواج، لأن كل زوج لازم يبقى مختلف. (السلايد كتب 5 وناسي (green,red).)</p></details>
+      <details open>
+        <summary>3 أخطاء في المادة (اتأكدت منها في الـ PDF)</summary>
+        <ul>
+          <li><b>1 · <code>ClimbUp</code> مكرر مرتين:</b> في سلايد الـ Monkey، الـ <code>ClimbUp</code> مكتوب تاني بشرط <code>BananasAt(Location), Level(Low)</code>. ده خطأ مطبعي — الصح <code>At(L), BoxAt(L), Level(low)</code>، والـ <code>BananasAt</code> مكانها في <code>TakeBananas</code>.</li>
+          <li><b>2 · relation الـ ≠ ناقصة tuple:</b> السلايد كتب 5 أزواج لـ <code>WA ≠ NT</code> وناسي <code>(green,red)</code>. الصح 6 أزواج، لأن القيد متماثل وكل زوج لازم يبقى مختلف.</li>
+          <li><b>3 · آخر سطر في جدول Hanoi مقطوع:</b> الجدول بيقف عند <code>emp</code>. الباقي هو <code>empty(A) empty(B)</code> — وهو نفسه الـ goal state المكتوب فوق.</li>
+        </ul>
+      </details>
 
-  <details><summary>ليه بنقول b = d في الـ backtracking؟</summary>
-    <p>لأننا بنخصّص متغير واحد في كل node، فالفروع هي قيم الـ domain بتاعه، وعددها d. الـ commutative بتاعة التخصيصات هي اللي بتخلينا مش محتاجين نجرّب كل ترتيبات المتغيرات.</p></details>
+      <details>
+        <summary>Planning و STRIPS</summary>
+        <ul>
+          <li>خطة صحيحة = <b>كل أكشن applicable في لحظته</b> + الـ goal اتحقق. الاتنين مع بعض.</li>
+          <li>كل الـ preconditions بـ <b>AND</b>: واحدة ناقصة = الأكشن مش applicable، مش "ينفع بالجزء اللي متحقق".</li>
+          <li>الـ <code>not</code> في الـ postcondition = <b>delete</b>. لو نسيته، الحالة بتتناقض (القرد في مكانين).</li>
+          <li>الـ precondition "لازم يكون صح قبل"، والـ effect "بيحصل بعده" — سؤال "إيه اللي لازم قبل ClimbUp؟" إجابته precondition.</li>
+          <li>الـ initial state بيكتب الحاجات اللي <b>صح</b> بس. اللي مش مكتوب = false (closed world).</li>
+          <li><code>ClimbUp</code> بتطلب <code>BoxAt</code> في نفس المكان، و<code>TakeBananas</code> بتطلب <code>Level(high)</code> مش بس <code>At</code>.</li>
+        </ul>
+      </details>
 
-  <details><summary>MRV ولا LCV؟ وإيه الفرق؟</summary>
-    <p>MRV = most constrained variable: بيختار <span class="k">المتغير</span> اللي عنده أقل قيم قانونية فاضلة. LCV = least constraining value: بتختار <span class="k">القيمة</span> اللي بتقيّد الجيران أقل. الأول لترتيب المتغيرات، والتاني لترتيب القيم.</p></details>
+      <details>
+        <summary>Hanoi</summary>
+        <ul>
+          <li>عدد الحركات <b>2ⁿ − 1</b>: 3 أقراص = 7، 4 أقراص = 15. مش 8 ومش 16.</li>
+          <li>الترتيب بيتحفظ: الهدف نفس الـ stack المرتّب على C، مش مجرد نقل الأقراص.</li>
+          <li>B مساعد بس — مينفعش تخلص بأي قرص عليه.</li>
+          <li>قرص كبير على أصغر = حركة باطلة، والـ plan غلط من غير نقاش.</li>
+        </ul>
+      </details>
 
-  <details><summary>ليه الـ local search مش مضمون؟</summary>
-    <p>لأنه incomplete: بيعدّل في حل كامل وممكن يفضل يلف أو يقف في حد أقصى من الخطوات من غير ما يلاقي حل. ميزته إنه سريع جداً في مسائل كبيرة زي n-queens.</p></details>
+      <details>
+        <summary>CSP الأساس و Map Coloring</summary>
+        <ul>
+          <li>التعريف الرياضي <b>(X, D, C)</b>، وكل constraint زوج <b>(t, R)</b>. الحل = evaluation بتحقق <b>كل</b> القيود.</li>
+          <li>الحل <b>vector</b> مش set: كل متغير بياخد قيمة، مفيش متغير فاضي.</li>
+          <li>الـ constraint علاقة بين tuple متغيرات، مش شرط على متغير واحد.</li>
+          <li><code>T</code> جزيرة ملهاش جيران — أي لون ينفع.</li>
+          <li>الـ relation بتاعة ≠ على 3 ألوان = <b>6 tuples</b>، ولازم تكون متماثلة.</li>
+        </ul>
+      </details>
 
-  <details><summary>4 أقراص في Hanoi، كام حركة؟</summary>
-    <p><code>2⁴ − 1 = 15</code> حركة.</p></details>
+      <details>
+        <summary>Backtracking و الـ Heuristics</summary>
+        <ul>
+          <li><b>Backtracking = DFS</b>، والـ <code>b = d</code> مش عدد المتغيرات. و n ≈ 25 هو رقم الـ backtracking العادي.</li>
+          <li><b>MRV = variable</b> (أقل قيم فاضلة)، و<b>LCV = value</b> (أقل تقييد للجيران). السؤال اللي بيقلبهم هو أشهر فخ.</li>
+          <li>Most constraining variable = <b>tie-breaker</b> للـ MRV، مش بديل عنه.</li>
+          <li>Forward checking بيمسح من domains الجيران غير المخصصين، ولو domain فضى يرجع على طول. هو مش بيغيّر ترتيب المتغيرات.</li>
+          <li>الـ commutative بتخص <b>ترتيب المتغيرات</b>، مش ترتيب القيم ولا القيود.</li>
+        </ul>
+      </details>
 
-  <details><summary>إيه اللي بيحصل لو domain متغير بقى فاضي في forward checking؟</summary>
-    <p>معناها إن التخصيص الحالي غلط، فبترجع (backtrack) على طول من غير ما تكمّل باقي المتغيرات. ده فايدة الـ forward checking: كشف الفشل بدري.</p></details>
-</section>
+      <details>
+        <summary>Propagation و Local search</summary>
+        <ul>
+          <li>Arc consistency: كل قيمة في <code>D(X)</code> لازم يكون ليها دعم في <code>D(Y)</code>، وإلا تتشال. الـ AC-3 بيكرر لحد ما الـ queue تفضى.</li>
+          <li>Local search (min-conflicts) بيبدأ بتخصيص كامل ويعدّل — <b>incomplete</b>، مش مضمون يلاقي حل.</li>
+          <li>min-conflicts بتختار القيمة اللي بتكسر <b>أقل</b> قيود، مش اللي تصلّح كل حاجة.</li>
+        </ul>
+      </details>
+    </section>
 
-<!-- ============ 13 ============ -->
-<section id="ten" class="pagebreak">
-  <div class="head"><div class="num">13</div><div><h2>لو مش فاضل غير 10 دقايق</h2><div class="en">اللي تحفظه وتقف</div></div></div>
+  </main>
 
-  <div class="card sum">
-    <h3>Planning</h3>
-    <ul>
-      <li><span class="k">3 أجزاء</span>: initial state، actions (preconditions + effects)، goal state.</li>
-      <li><span class="k">plan</span> = ترتيب أكشنز بيحوّل الـ initial لحالة بتحقق الـ goal.</li>
-      <li>الخطة صح لو <span class="k">كل أكشن applicable في وقته</span> والـ goal اتحقق.</li>
-    </ul>
-  </div>
-
-  <div class="card sum">
-    <h3>STRIPS</h3>
-    <ul>
-      <li>طريقة automated planning بتمثّل initial/goal/actions بـ preconditions و postconditions.</li>
-      <li>أهميته: ترتيب الأكشنز، التحقق قبل التنفيذ، وصف التغيير، أساس لغات الـ planning.</li>
-      <li>التنفيذ: <span class="k">preconditions كلها صح؟</span> → طبّق الـ effects (add/delete) → لو لأ اتخطى.</li>
-      <li>Monkey: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code> = 4 أكشنز.</li>
-      <li>Hanoi: <code>Unstack(1,2) → Unstack(2,3) → stack(1,2) → move(3) → Unstack(1,2) → stack(2,3) → stack(1,2)</code> = 7.</li>
-      <li>Hanoi عدد الحركات: <span class="k">2<sup>n</sup> − 1</span>. 3 أقراص = 7، 4 = 15.</li>
-    </ul>
-  </div>
-
-  <div class="card sum">
-    <h3>CSP</h3>
-    <ul>
-      <li><span class="k">(X, D, C)</span>، وكل constraint <span class="k">(t, R)</span>، والحل evaluation بتحقق كل القيود.</li>
-      <li>Map coloring: X = {WA,NT,SA,Q,NSW,V,T}، D = {Red,Green,Blue}، C = الجيران بألوان مختلفة. T جزيرة.</li>
-      <li>التطبيقات: <span class="k">assignment، timetabling، transportation، factory scheduling</span>.</li>
-      <li>الحل: backtracking (b = d، DFS، uninformed، n ≈ 25)، constraint propagation، local search.</li>
-      <li>الـ heuristics: <span class="k">MRV</span> (أقل قيم فاضلة)، <span class="k">most constraining variable</span> (tie-breaker)، <span class="k">LCV</span> (أقل تقييد للجيران)، <span class="k">forward checking</span> (امسح من domains الجيران).</li>
-      <li>Local search = min-conflicts، بيبدأ بحل كامل، و<span class="k">incomplete</span>.</li>
-    </ul>
-  </div>
-
-  <div class="card sum">
-    <h3>لو نسيت كل حاجة، افتكر التلاتة دول</h3>
-    <ol>
-      <li>الخطة مش سلسلة حركات، هي حركات <span class="k">applicable</span> بالترتيب.</li>
-      <li>CSP = متغيرات + domains + قيود، والحل بيحققهم <span class="k">كلهم</span>.</li>
-      <li><span class="k">MRV للمتغير، LCV للقيمة</span>.</li>
-    </ol>
-  </div>
-</section>
-
-<footer>
-  <p>اتجمع من ملفاتك: <span class="ltr">01-planning-slides.pdf</span> و<span class="ltr">02-csp.pdf</span> وصور المحاضرة.</p>
-  <p>الجزء اللي مش في السلايد بالتفصيل (add/delete lists، AC-3، min-conflicts) اتأكد من:
-    <a href="https://cs.ru.nl/~peterl/teaching/KeR/actions.pdf">STRIPS operators</a> ·
-    <a href="https://courses.grainger.illinois.edu/cs440/fa2024/lectures/csp.html">AC-3</a> ·
-    <a href="https://inst.eecs.berkeley.edu/~cs188/textbook/csp/local-search.html">Local search</a>
-  </p>
-  <p>كل الأرقام والـ traces اتشغلت واتأكدت، مش مكتوبة من الذاكرة.</p>
-</footer>
-
+  <nav class="rail" id="rail" aria-label="المفاهيم">
+    <button class="card on" data-target="planning"><span class="ci">01</span><span class="ct">Planning Problem</span><span class="cs">initial · actions · goal</span></button>
+    <button class="card" data-target="strips"><span class="ci">02</span><span class="ct">STRIPS Operator</span><span class="cs">preconditions · add · delete</span></button>
+    <button class="card" data-target="monkey"><span class="ci">03</span><span class="ct">Monkey &amp; Bananas</span><span class="cs">لعبة 3D للخطة</span></button>
+    <button class="card" data-target="hanoi"><span class="ci">04</span><span class="ct">Towers of Hanoi</span><span class="cs">2ⁿ − 1 حركة</span></button>
+    <button class="card" data-target="map"><span class="ci">05</span><span class="ct">Map Coloring</span><span class="cs">Australia · 3 ألوان</span></button>
+    <button class="card" data-target="search"><span class="ci">06</span><span class="ct">Backtracking</span><span class="cs">4-Queens + forward checking</span></button>
+    <button class="card" data-target="traps"><span class="ci">07</span><span class="ct">الفخاخ</span><span class="cs">و3 أخطاء في المادة</span></button>
+  </nav>
 </div>
 
-<a class="top" href="#">▲ فوق</a>
+<script>
+/* ============================================================
+   AI 311 — آخر سكشن · interactive study app
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-<script>
-(function(){
-  var chips = document.getElementById('chips');
-  var links = Array.prototype.slice.call(chips.querySelectorAll('a'));
-  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
-  function setActive(i){
-    links.forEach(function(a,j){ a.classList.toggle('on', i===j); });
-    if(i>=0){
-      var a=links[i];
-      var r=a.getBoundingClientRect(), cr=chips.getBoundingClientRect();
-      if(r.left < cr.left || r.right > cr.right){
-        a.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
-      }
-    }
-  }
-  function onScroll(){
-    var best=-1, bestTop=-1e9;
-    for(var i=0;i<secs.length;i++){
-      if(!secs[i]) continue;
-      var top = secs[i].getBoundingClientRect().top - 80;
-      if(top <= 0 && top > bestTop){ bestTop = top; best = i; }
-    }
-    setActive(best);
-  }
-  links.forEach(function(a,i){
-    a.addEventListener('click', function(){ setActive(i); });
+/* ---------- shared state model (STRIPS style predicate sets) ---------- */
+const INITIAL_STATE = ['At(A)', 'Level(low)', 'BoxAt(C)', 'BananasAt(B)'];
+const PRED_ORDER = ['At', 'Level', 'BoxAt', 'BananasAt', 'Have'];
+
+function parseState(set) {
+  const get = (name) => {
+    for (const p of set) if (p.startsWith(name + '(')) return p.slice(name.length + 1, -1);
+    return null;
+  };
+  return { at: get('At'), level: get('Level'), box: get('BoxAt'), bananas: get('BananasAt'), have: set.has('Have(Bananas)') };
+}
+function sortPreds(arr) {
+  return arr.slice().sort((a, b) => {
+    const ra = PRED_ORDER.findIndex(n => a.startsWith(n + '('));
+    const rb = PRED_ORDER.findIndex(n => b.startsWith(n + '('));
+    return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
   });
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
-})();
-</script>
-<script>
-(function(){
-  function run(){
-    try{
-      if(!window.matchMedia||!window.matchMedia('(max-width:560px)').matches) return;
-      var ws=document.querySelectorAll('.tbl');
-      for(var i=0;i<ws.length;i++){
-        var w=ws[i], t=w.querySelector('table');
-        if(!t||t.classList.contains('stack')) continue;
-        var pw=t.style.width, pws=t.style.whiteSpace;
-        t.style.whiteSpace='nowrap'; t.style.width='max-content';
-        var nat=t.getBoundingClientRect().width;
-        t.style.width=pw; t.style.whiteSpace=pws;
-        if(nat<=w.clientWidth*1.08) continue;
-        var rows=t.rows, head=rows[0];
-        head.classList.add('hrow');
-        for(var r=1;r<rows.length;r++){
-          for(var c=0;c<rows[r].cells.length;c++){
-            var lbl=head.cells[c]?head.cells[c].textContent.trim():'';
-            if(lbl==='#'||lbl==='No'||lbl==='no') lbl='خطوة';
-            if(lbl) rows[r].cells[c].setAttribute('data-label',lbl);
-          }
-        }
-        t.classList.add('stack'); w.classList.add('stacked');
-      }
-    }catch(e){}
+}
+function stateChips(set, opts = {}) {
+  const { del = [], add = [] } = opts;
+  const all = sortPreds(Array.from(new Set([...set, ...add])));
+  return all.map(p => {
+    let cls = 'pred on';
+    if (del.includes(p)) cls = 'pred del';
+    else if (add.includes(p)) cls = 'pred add';
+    if (opts.off) cls = 'pred';
+    return `<span class="${cls}">${p}</span>`;
+  }).join('');
+}
+
+/* ---------- nav ---------- */
+const panels = $$('.panel');
+const cards = $$('.card');
+let currentPanel = 'planning';
+
+function showPanel(key, scroll = true) {
+  currentPanel = key;
+  panels.forEach(p => p.classList.toggle('on', p.dataset.key === key));
+  cards.forEach(c => c.classList.toggle('on', c.dataset.target === key));
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.dispatchEvent(new CustomEvent('panel:show', { detail: key }));
+}
+cards.forEach(c => c.addEventListener('click', () => showPanel(c.dataset.target)));
+
+/* ============================================================
+   1) PLANNING PIPELINE
+   ============================================================ */
+const PLAN_ACTIONS = [
+  { name: 'Move(A,C)', kind: 'Move', x: 'A', y: 'C' },
+  { name: 'MoveBox(C,B)', kind: 'MoveBox', x: 'C', y: 'B' },
+  { name: 'ClimbUp(B)', kind: 'ClimbUp', loc: 'B' },
+  { name: 'TakeBananas(B)', kind: 'TakeBananas', loc: 'B' }
+];
+const PLAN_STATES = (() => {
+  const out = [new Set(INITIAL_STATE)];
+  for (const a of PLAN_ACTIONS) {
+    const s = new Set(out[out.length - 1]);
+    if (a.kind === 'Move') { s.delete('At(' + a.x + ')'); s.add('At(' + a.y + ')'); }
+    if (a.kind === 'MoveBox') { s.delete('At(' + a.x + ')'); s.delete('BoxAt(' + a.x + ')'); s.add('At(' + a.y + ')'); s.add('BoxAt(' + a.y + ')'); }
+    if (a.kind === 'ClimbUp') { s.delete('Level(low)'); s.add('Level(high)'); }
+    if (a.kind === 'TakeBananas') { s.add('Have(Bananas)'); }
+    out.push(s);
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
+  return out;
+})();
+
+const pipeEl = $('#pipe');
+const pipeNodes = [{ label: 'Initial state', idx: 0 }, ...PLAN_ACTIONS.map((a, i) => ({ label: a.name, idx: i + 1 })), { label: 'Goal ✓', idx: 5 }];
+pipeEl.innerHTML = pipeNodes.map((n, i) => `
+  <div class="node" data-idx="${n.idx}">
+    <span class="nidx">${i === 0 ? 'START' : (i === pipeNodes.length - 1 ? 'GOAL' : 'STEP ' + i)}</span>
+    <span class="ntxt mono">${n.label}</span>
+  </div>`).join('');
+
+let pipeIdx = 0, pipeTimer = null;
+const PIPE_NOTES = [
+  'الـ initial state: القرد في A على الأرض، الصندوق في C، والموز معلّق في B.',
+  'Move(A,C): القرد مشي من A لـ C عشان يبقى جانب الصندوق. اتشال At(A) واتضاف At(C).',
+  'MoveBox(C,B): القرد دفع الصندوق من C لـ B، واتحرك معاه. At(C) و BoxAt(C) اتشالوا، واتضاف At(B) و BoxAt(B).',
+  'ClimbUp(B): القرد طلع على الصندوق. Level(low) اتشالت و Level(high) اتضافت — دلوقتي بس ينفع ياخد الموز.',
+  'TakeBananas(B): الموز كان في B والقرد في B وعلى ارتفاع high، فالـ goal اتحقق: Have(Bananas).',
+  'الـ goal state اتحقق ✓ — الخطة valid لأن كل أكشن كان applicable في لحظته.'
+];
+
+function renderPipe() {
+  $$('.node', pipeEl).forEach(n => {
+    const i = +n.dataset.idx;
+    n.classList.toggle('on', i === pipeIdx);
+    n.classList.toggle('done', i < pipeIdx);
+  });
+  const st = PLAN_STATES[pipeIdx];
+  $('#pipePreds').innerHTML = stateChips(st);
+  $('#pipeLabel').textContent = PIPE_NOTES[pipeIdx];
+  const active = $('.node.on', pipeEl);
+  if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+}
+$$('.node', pipeEl).forEach(n => n.addEventListener('click', () => { stopPipe(); pipeIdx = +n.dataset.idx; renderPipe(); }));
+function stopPipe() { if (pipeTimer) { clearInterval(pipeTimer); pipeTimer = null; $('#pipeRun').textContent = '▶ شغّل الخطة'; } }
+$('#pipeNext').addEventListener('click', () => { stopPipe(); pipeIdx = Math.min(5, pipeIdx + 1); renderPipe(); });
+$('#pipeBack').addEventListener('click', () => { stopPipe(); pipeIdx = Math.max(0, pipeIdx - 1); renderPipe(); });
+$('#pipeReset').addEventListener('click', () => { stopPipe(); pipeIdx = 0; renderPipe(); });
+$('#pipeRun').addEventListener('click', () => {
+  if (pipeTimer) { stopPipe(); return; }
+  if (pipeIdx >= 5) pipeIdx = 0;
+  renderPipe();
+  $('#pipeRun').textContent = '❚❚ وقف';
+  pipeTimer = setInterval(() => {
+    if (pipeIdx >= 5) { stopPipe(); return; }
+    pipeIdx++; renderPipe();
+    if (pipeIdx >= 5) stopPipe();
+  }, 1300);
+});
+renderPipe();
+
+/* ============================================================
+   2) STRIPS OPERATOR EXPLORER
+   ============================================================ */
+const OPERATORS = {
+  'Move': { args: ['X', 'Y'], vals: ['A', 'B', 'C'], pre: a => [`At(${a[0]})`, 'Level(low)'], add: a => [`At(${a[1]})`], del: a => [`At(${a[0]})`] },
+  'MoveBox': { args: ['X', 'Y'], vals: ['A', 'B', 'C'], pre: a => [`At(${a[0]})`, `BoxAt(${a[0]})`, 'Level(low)'], add: a => [`BoxAt(${a[1]})`, `At(${a[1]})`], del: a => [`BoxAt(${a[0]})`, `At(${a[0]})`] },
+  'ClimbUp': { args: ['L'], vals: ['A', 'B', 'C'], pre: a => [`At(${a[0]})`, `BoxAt(${a[0]})`, 'Level(low)'], add: () => ['Level(high)'], del: () => ['Level(low)'] },
+  'ClimbDown': { args: ['L'], vals: ['A', 'B', 'C'], pre: a => [`At(${a[0]})`, `BoxAt(${a[0]})`, 'Level(high)'], add: () => ['Level(low)'], del: () => ['Level(high)'] },
+  'TakeBananas': { args: ['L'], vals: ['A', 'B', 'C'], pre: a => [`At(${a[0]})`, `BananasAt(${a[0]})`, 'Level(high)'], add: () => ['Have(Bananas)'], del: () => [] }
+};
+
+let stripsState = new Set(INITIAL_STATE);
+let curOp = 'Move';
+let curArgs = ['A', 'C'];
+
+const opbar = $('#opbar');
+opbar.innerHTML = Object.keys(OPERATORS).map(k => `<button data-op="${k}">${k}</button>`).join('');
+$$('button', opbar).forEach(b => b.addEventListener('click', () => {
+  curOp = b.dataset.op;
+  curArgs = OPERATORS[curOp].args.map((_, i) => (curOp === 'Move' || curOp === 'MoveBox') ? ['A', 'C'][i] : 'A');
+  if (curOp === 'TakeBananas' || curOp === 'ClimbUp' || curOp === 'ClimbDown') curArgs = ['B'];
+  renderStrips();
+}));
+
+function renderStrips() {
+  $$('button', opbar).forEach(b => b.classList.toggle('on', b.dataset.op === curOp));
+  const op = OPERATORS[curOp];
+  $('#opparams').innerHTML = op.args.map((name, i) => `
+    <label class="param">${name}:
+      <select data-i="${i}">${op.vals.map(v => `<option value="${v}" ${v === curArgs[i] ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    </label>`).join('');
+  $$('#opparams select').forEach(sel => sel.addEventListener('change', () => { curArgs[+sel.dataset.i] = sel.value; renderStrips(); }));
+
+  const pre = op.pre(curArgs), add = op.add(curArgs), del = op.del(curArgs);
+  const missing = pre.filter(p => !stripsState.has(p));
+  $('#preList').innerHTML = pre.map(p => `<li class="${stripsState.has(p) ? 'ok' : 'bad'}"><span>${p}</span><span class="tag">${stripsState.has(p) ? '✓ true' : '✗ false'}</span></li>`).join('');
+  $('#addList').innerHTML = add.map(p => `<li class="add"><span>${p}</span><span class="tag">+ add</span></li>`).join('') || '<li class="tag">— مفيش</li>';
+  $('#delList').innerHTML = del.map(p => `<li class="del"><span>${p}</span><span class="tag">− delete</span></li>`).join('') || '<li class="tag">— مفيش</li>';
+
+  $('#stateBefore').innerHTML = stateChips(stripsState);
+
+  // preview of the resulting state
+  const next = new Set(stripsState);
+  add.forEach(p => next.add(p));
+  del.forEach(p => next.delete(p));
+  $('#stateAfter').innerHTML = stateChips(next, { del, add });
+  $('#applyOp').textContent = missing.length ? '✕ مش applicable — ' + missing.length + ' شرط ناقص' : 'طبّق الـ operator ✓';
+}
+
+$('#applyOp').addEventListener('click', () => {
+  const op = OPERATORS[curOp];
+  const pre = op.pre(curArgs), add = op.add(curArgs), del = op.del(curArgs);
+  const missing = pre.filter(p => !stripsState.has(p));
+  const name = curOp + '(' + curArgs.join(',') + ')';
+  const log = $('#opLog');
+  if (missing.length) {
+    log.insertAdjacentHTML('afterbegin', `<div class="logline bad"><b class="mono">${name}</b> — مرفوض. الـ preconditions دي false: <span class="mono">${missing.join(', ')}</span>. الـ state ما اتغيرتش.</div>`);
+    return;
+  }
+  add.forEach(p => stripsState.add(p));
+  del.forEach(p => stripsState.delete(p));
+  log.insertAdjacentHTML('afterbegin', `<div class="logline good"><b class="mono">${name}</b> — اتطبّق ✓ ${add.length ? '| add: <span class="mono">' + add.join(', ') + '</span>' : ''} ${del.length ? '| delete: <span class="mono">' + del.join(', ') + '</span>' : ''}</div>`);
+  renderStrips();
+});
+$('#resetOp').addEventListener('click', () => {
+  stripsState = new Set(INITIAL_STATE);
+  $('#opLog').innerHTML = '';
+  renderStrips();
+});
+renderStrips();
+
+/* ============================================================
+   3) MONKEY & BANANAS — three.js 3D scene
+   ============================================================ */
+const Monkey = (() => {
+  const canvas = $('#monkeyCanvas');
+  const POS = { A: -2.55, B: 0, C: 2.55 };
+  const MONKEY_Z = 1.15;
+  const BOX_SIZE = 1.35, BOX_TOP = BOX_SIZE / 2;
+
+  let THREE = null, renderer = null, scene = null, camera = null;
+  let monkey = null, box = null, bananas = null, ready = false, loading = false;
+  let az = 0.12, el = 0.26, dist = 10.6;
+  let busy = false, tryMode = false;
+
+  const S = { at: 'A', level: 'low', box: 'C', bananas: 'B', have: false };
+
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const ease = (p) => p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
+  function tween(dur, fn) {
+    return new Promise(res => {
+      const t0 = performance.now();
+      (function step() {
+        const p = Math.min(1, (performance.now() - t0) / dur);
+        fn(ease(p));
+        if (p < 1) requestAnimationFrame(step); else res();
+      })();
+    });
+  }
+
+  function stateSet() {
+    const s = new Set([`At(${S.at})`, `Level(${S.level})`, `BoxAt(${S.box})`]);
+    if (!S.have) s.add(`BananasAt(${S.bananas})`); else s.add('Have(Bananas)');
+    return s;
+  }
+  function renderPreds() {
+    $('#monkeyPreds').innerHTML = stateChips(stateSet());
+  }
+
+  let toastTimer = null;
+  function toast(msg, kind = '') {
+    const t = $('#monkeyToast');
+    t.innerHTML = msg;
+    t.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast ' + kind; }, 3600);
+  }
+
+  /* ---- build scene ---- */
+  function label(text, color) {
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 80;
+    const g = c.getContext('2d');
+    g.font = 'bold 56px ui-monospace, monospace';
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 80, 42);
+    const tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    spr.scale.set(1.5, 0.75, 1);
+    return spr;
+  }
+
+  function buildMonkey() {
+    const g = new THREE.Group();
+    const fur = new THREE.MeshStandardMaterial({ color: 0x9b6440, roughness: 0.85 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xd9a878, roughness: 0.9 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.42, 6, 14), fur);
+    body.position.y = 0.62; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), fur);
+    head.position.y = 1.22; g.add(head);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 12), skin);
+    face.position.set(0, 1.18, 0.17); face.scale.set(1, 0.95, 0.72); g.add(face);
+    const earGeo = new THREE.SphereGeometry(0.12, 12, 10);
+    [-1, 1].forEach(s => {
+      const ear = new THREE.Mesh(earGeo, skin);
+      ear.position.set(0.31 * s, 1.24, 0); g.add(ear);
+    });
+    const eyeGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x120d0a });
+    [-1, 1].forEach(s => {
+      const e = new THREE.Mesh(eyeGeo, eyeMat);
+      e.position.set(0.09 * s, 1.26, 0.32); g.add(e);
+    });
+    const armGeo = new THREE.CapsuleGeometry(0.09, 0.34, 4, 8);
+    const arms = [];
+    [-1, 1].forEach(s => {
+      const a = new THREE.Mesh(armGeo, fur);
+      a.position.set(0.42 * s, 0.72, 0);
+      a.rotation.z = s * 0.42;
+      a.userData.base = s * 0.42;
+      g.add(a); arms.push(a);
+    });
+    const legGeo = new THREE.CapsuleGeometry(0.11, 0.24, 4, 8);
+    [-1, 1].forEach(s => {
+      const l = new THREE.Mesh(legGeo, fur);
+      l.position.set(0.17 * s, 0.24, 0); g.add(l);
+    });
+    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 20, Math.PI * 1.3), fur);
+    tail.position.set(0, 0.62, -0.34); tail.rotation.x = Math.PI / 2.1; g.add(tail);
+    g.userData.arms = arms;
+    return g;
+  }
+
+  function buildBananas() {
+    const g = new THREE.Group();
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xffd447, roughness: 0.55, emissive: 0x5a4000, emissiveIntensity: 0.35 });
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a6b2a, roughness: 0.9 });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 8), stemMat);
+    stem.position.y = 0.2; g.add(stem);
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 8, 14, Math.PI * 0.95), yellow);
+      b.position.set(Math.cos(i * 1.6) * 0.13, -0.12, Math.sin(i * 1.6) * 0.13);
+      b.rotation.set(Math.PI / 2.3, i * 1.6, 0.3);
+      g.add(b);
+    }
+    return g;
+  }
+
+  function buildScene() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x081019);
+    scene.fog = new THREE.Fog(0x081019, 13, 30);
+    camera = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    scene.add(new THREE.HemisphereLight(0x9fd8ff, 0x0a1118, 1.15));
+    const dir = new THREE.DirectionalLight(0xfff2dd, 1.5);
+    dir.position.set(4, 9, 6);
+    dir.castShadow = true;
+    dir.shadow.mapSize.set(1024, 1024);
+    dir.shadow.camera.left = -10; dir.shadow.camera.right = 10;
+    dir.shadow.camera.top = 10; dir.shadow.camera.bottom = -10;
+    scene.add(dir);
+    const rim = new THREE.PointLight(0x2ee6c5, 26, 22);
+    rim.position.set(-6, 4, -4); scene.add(rim);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(90, 90),
+      new THREE.MeshStandardMaterial({ color: 0x0b1a22, roughness: 1, metalness: 0 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(40, 40, 0x1c3b46, 0x122730);
+    grid.position.y = 0.01;
+    if (grid.material) grid.material.opacity = 0.5, grid.material.transparent = true;
+    scene.add(grid);
+
+    // location pads
+    Object.keys(POS).forEach(k => {
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.0, 0.08, 40),
+        new THREE.MeshStandardMaterial({ color: 0x123039, roughness: 0.8, emissive: 0x0b3a3a, emissiveIntensity: 0.55 })
+      );
+      pad.position.set(POS[k], 0.04, 0);
+      pad.receiveShadow = true;
+      scene.add(pad);
+      const lb = label(k, '#2ee6c5');
+      lb.position.set(POS[k], 0.55, 1.45);
+      scene.add(lb);
+    });
+
+    box = new THREE.Mesh(
+      new THREE.BoxGeometry(BOX_SIZE, BOX_SIZE, BOX_SIZE),
+      new THREE.MeshStandardMaterial({ color: 0xb98546, roughness: 0.75, metalness: 0.05 })
+    );
+    box.castShadow = true; box.receiveShadow = true;
+    scene.add(box);
+
+    // rope holding the bananas (runs up out of frame)
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 4.2, 6), new THREE.MeshStandardMaterial({ color: 0x546b7d }));
+    rope.position.set(POS.B, 5.5, 0); scene.add(rope);
+
+    bananas = buildBananas();
+    bananas.position.set(POS.B, 3.1, 0);
+    bananas.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    scene.add(bananas);
+
+    monkey = buildMonkey();
+    monkey.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    scene.add(monkey);
+
+    syncScene();
+  }
+
+  function syncScene() {
+    if (!monkey) return;
+    monkey.position.x = POS[S.at];
+    monkey.position.z = S.level === 'high' ? 0 : MONKEY_Z;
+    monkey.position.y = S.level === 'high' ? BOX_TOP : 0;
+    box.position.set(POS[S.box], BOX_TOP, 0);
+    bananas.position.set(POS.B, 3.1, 0);
+    bananas.visible = !S.have;
+    if (S.have) {
+      bananas.position.set(POS[S.at], BOX_TOP + 1.05, 0.42);
+      bananas.visible = true;
+      bananas.scale.setScalar(0.55);
+    } else {
+      bananas.scale.setScalar(1);
+    }
+  }
+
+  function resize() {
+    if (!renderer) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  let t = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!ready) return;
+    t += 0.016;
+    const azz = az + Math.sin(t * 0.18) * 0.05;
+    camera.position.set(Math.sin(azz) * Math.cos(el) * dist, 1.9 + Math.sin(el) * dist, Math.cos(azz) * Math.cos(el) * dist);
+    camera.lookAt(0, 1.55, 0);
+    if (monkey) {
+      const arms = monkey.userData.arms || [];
+      arms.forEach((a, i) => {
+        a.rotation.z = a.userData.base + Math.sin(t * 2 + i * Math.PI) * 0.16;
+      });
+      monkey.rotation.y = Math.sin(t * 0.6) * 0.1;
+    }
+    if (bananas && !S.have) bananas.rotation.y = Math.sin(t * 0.7) * 0.22;
+    renderer.render(scene, camera);
+  }
+
+  /* ---- interaction: orbit ---- */
+  let dragging = false, lastX = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    az = Math.max(-0.95, Math.min(0.95, az - dx * 0.008));
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+  /* ---- actions ---- */
+  async function walk(fromX, toX, dur) {
+    await tween(dur, p => { monkey.position.x = fromX + (toX - fromX) * p; monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.12; });
+    monkey.position.y = S.level === 'high' ? BOX_TOP : 0;
+  }
+
+  async function doAction(name) {
+    if (name === 'Move(A,C)') {
+      if (S.at !== 'A') return { ok: false, why: 'At(A) false — القرد مش في A.' };
+      if (S.level !== 'low') return { ok: false, why: 'Level(low) false — القرد فوق الصندوق.' };
+      await walk(POS.A, POS.C, 900);
+      S.at = 'C'; renderPreds();
+      return { ok: true, why: 'Move(A,C) ✓ — At(A) اتشالت، At(C) اتضافت.' };
+    }
+    if (name === 'MoveBox(C,B)') {
+      if (S.at !== 'C') return { ok: false, why: `At(C) false — القرد في ${S.at}. MoveBox لازم يبدأ من مكان الصندوق.` };
+      if (S.box !== 'C') return { ok: false, why: `BoxAt(C) false — الصندوق في ${S.box}.` };
+      if (S.level !== 'low') return { ok: false, why: 'Level(low) false — القرد فوق الصندوق.' };
+      const boxStart = box.position.x;
+      await tween(1100, p => {
+        monkey.position.x = POS.C + (POS.B - POS.C) * p;
+        box.position.x = boxStart + (POS.B - boxStart) * p;
+        monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.1;
+      });
+      S.at = 'B'; S.box = 'B'; renderPreds();
+      return { ok: true, why: 'MoveBox(C,B) ✓ — الصندوق والقرد اتنقلوا لـ B.' };
+    }
+    if (name === 'ClimbUp(B)') {
+      if (S.at !== 'B') return { ok: false, why: `At(B) false — القرد في ${S.at}.` };
+      if (S.box !== 'B') return { ok: false, why: `BoxAt(B) false — الصندوق في ${S.box}. الصندوق لازم يكون تحت القرد.` };
+      if (S.level !== 'low') return { ok: false, why: 'Level(low) false — هو فوق الصندوق أصلاً.' };
+      await tween(750, p => { monkey.position.y = BOX_TOP * p; monkey.position.z = MONKEY_Z * (1 - p); });
+      S.level = 'high'; renderPreds();
+      return { ok: true, why: 'ClimbUp(B) ✓ — Level(high) بقت true.' };
+    }
+    if (name === 'TakeBananas(B)') {
+      if (S.at !== 'B') return { ok: false, why: `At(B) false — القرد في ${S.at}.` };
+      if (S.level !== 'high') return { ok: false, why: 'Level(high) false — لازم يطلع على الصندوق الأول. المكان لوحده مش كفاية.' };
+      await tween(700, p => {
+        bananas.position.y = 3.1 - (3.1 - 1.85) * p;
+        bananas.position.x = POS.B;
+        bananas.rotation.y += 0.1;
+      });
+      S.have = true;
+      bananas.position.set(POS.B, BOX_TOP + 1.02, 0.42);
+      bananas.scale.setScalar(0.55);
+      renderPreds();
+      await tween(500, p => { monkey.position.y = BOX_TOP + Math.sin(p * Math.PI) * 0.35; });
+      return { ok: true, why: 'TakeBananas(B) ✓ — الـ goal اتحقق: Have(Bananas).' };
+    }
+    return { ok: false, why: 'أكشن غير معروف.' };
+  }
+
+  function reset() {
+    S.at = 'A'; S.level = 'low'; S.box = 'C'; S.bananas = 'B'; S.have = false;
+    bananas.scale.setScalar(1);
+    syncScene();
+    renderPreds();
+    $('#monkeyToast').className = 'toast';
+  }
+
+  async function runPlan() {
+    if (busy) return;
+    busy = true;
+    reset();
+    const btns = ['#runPlan', '#tryPlan', '#resetMonkey'].map(s => $(s));
+    btns.forEach(b => b.disabled = true);
+    for (const a of PLAN_ACTIONS) {
+      const r = await doAction(a.name);
+      if (!r.ok) { toast('✕ ' + r.why, 'bad'); break; }
+      await wait(260);
+    }
+    toast('✓ الخطة خلصت: Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)', 'good');
+    btns.forEach(b => b.disabled = false);
+    busy = false;
+  }
+
+  function renderTryPad() {
+    const pad = $('#tryPad');
+    pad.style.display = tryMode ? 'grid' : 'none';
+    if (!tryMode) return;
+    pad.innerHTML = ['Move(A,C)', 'ClimbUp(B)', 'MoveBox(C,B)', 'TakeBananas(B)']
+      .map(a => `<button data-act="${a}">${a}</button>`).join('');
+    $$('button', pad).forEach(b => b.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      const name = b.dataset.act;
+      const r = await doAction(name);
+      if (r.ok) {
+        b.classList.add('used');
+        toast(r.why, 'good');
+        if (S.have) toast('✓ وصلت! الخطة الـ 4 أكشنز كاملة وكل واحد كان applicable في لحظته.', 'good');
+      } else {
+        b.classList.remove('shake');
+        void b.offsetWidth;
+        b.classList.add('shake');
+        toast('✕ ' + name + ' مرفوض: ' + r.why, 'bad');
+      }
+      busy = false;
+    }));
+  }
+
+  $('#runPlan').addEventListener('click', runPlan);
+  $('#resetMonkey').addEventListener('click', () => { if (!busy) { reset(); renderTryPad(); } });
+  $('#tryPlan').addEventListener('click', () => {
+    if (busy) return;
+    tryMode = !tryMode;
+    $('#tryPlan').classList.toggle('on', tryMode);
+    $('#tryPlan').textContent = tryMode ? 'وضع التجربة شغال' : 'جرّب خطتك';
+    if (tryMode) { reset(); toast('اختار الأكشن الصح بالترتيب. لو الترتيب غلط هتشوف السبب.', ''); }
+    renderTryPad();
+  });
+
+  async function init() {
+    if (ready || loading) return;
+    loading = true;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+      'https://unpkg.com/three@0.160.0/build/three.module.js',
+      'https://esm.sh/three@0.160.0'
+    ];
+    for (const u of urls) {
+      try { THREE = await import(u); break; } catch (e) { THREE = null; }
+    }
+    if (!THREE) {
+      toast('محتاج نت عشان الـ 3D يتحمّل. جرّب تحديث الصفحة.', 'bad');
+      loading = false;
+      return;
+    }
+    buildScene();
+    renderPreds();
+    resize();
+    ready = true;
+    loading = false;
+    frame();
+  }
+  window.addEventListener('resize', resize);
+  document.addEventListener('panel:show', e => { if (e.detail === 'monkey') { init().then(resize); } });
+
+  return { init, reset };
+})();
+
+if (currentPanel === 'monkey') Monkey.init();
+
+/* ============================================================
+   4) TOWERS OF HANOI
+   ============================================================ */
+const Hanoi = (() => {
+  const N = 3, RODS = ['A', 'B', 'C'];
+  const ROD_PCT = { A: 16.7, B: 50, C: 83.3 };
+  let pegs = { A: [3, 2, 1], B: [], C: [] };
+  let moves = 0, sel = null, busy = false, msg = '', msgKind = '';
+
+  const host = $('#hanoi');
+  host.innerHTML = `
+    <div class="base"></div>
+    ${RODS.map(r => `
+      <div class="rod" style="left:${ROD_PCT[r]}%;height:168px"></div>
+      <div class="rodlabel" style="left:${ROD_PCT[r]}%">rod_${r}</div>
+      <div class="rodzone" data-rod="${r}" style="left:${ROD_PCT[r]}%"></div>
+    `).join('')}
+  `;
+  const diskEls = {};
+  for (let d = 1; d <= N; d++) {
+    const el = document.createElement('div');
+    el.className = 'disk';
+    el.dataset.disk = d;
+    el.textContent = d;
+    el.style.background = d === 1 ? 'linear-gradient(180deg,#8ff3e0,#3fd0b6)' : d === 2 ? 'linear-gradient(180deg,#a9d2ff,#5aa9ff)' : 'linear-gradient(180deg,#ffe0a3,#ffbf5c)';
+    host.appendChild(el);
+    diskEls[d] = el;
+  }
+
+  function widths() {
+    const cw = host.clientWidth || 340;
+    return { 1: Math.round(cw * 0.17), 2: Math.round(cw * 0.24), 3: Math.round(cw * 0.31) };
+  }
+
+  function layout() {
+    const w = widths();
+    RODS.forEach(r => {
+      const peg = pegs[r];
+      peg.forEach((d, i) => {
+        const el = diskEls[d];
+        el.style.width = w[d] + 'px';
+        el.style.left = ROD_PCT[r] + '%';
+        el.style.bottom = (34 + i * 24) + 'px';
+        el.classList.toggle('sel', sel === r && i === peg.length - 1);
+      });
+    });
+  }
+
+  function predList() {
+    const out = [];
+    RODS.forEach(r => {
+      const peg = pegs[r];
+      if (!peg.length) { out.push(`empty(${r})`); return; }
+      out.push(`(on-${r} ${peg[0]})`);
+      for (let i = 1; i < peg.length; i++) out.push(`(on ${peg[i]} ${peg[i - 1]})`);
+      out.push(`(clear ${peg[peg.length - 1]})`);
+    });
+    return out;
+  }
+
+  function render() {
+    layout();
+    $('#hanoiPreds').innerHTML = predList().map(p => `<span class="pred on">${p}</span>`).join('');
+    $('#moveCount').textContent = moves;
+    const solved = pegs.C.length === N;
+    let out = '', kind = '';
+    if (solved) {
+      out = moves === 7 ? 'خلصتها في 7 حركات — ده الأمثل بالظبط (2³ − 1) ✓' : `خلصتها في ${moves} حركة (الأمثل 7)`;
+      kind = 'good';
+    } else if (msg) {
+      out = msg; kind = msgKind;
+    } else if (!busy && sel) {
+      out = `القرص ${pegs[sel][pegs[sel].length - 1]} مختار من rod_${sel} — دوس على عمود تحطه فيه`;
+    }
+    const el = $('#hanoiMsg');
+    el.innerHTML = out;
+    el.style.color = kind === 'bad' ? 'var(--red)' : kind === 'good' ? 'var(--green)' : 'var(--dim2)';
+  }
+
+  function fail(text, disk) {
+    const el = disk != null ? diskEls[disk] : null;
+    if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    msg = '✕ ' + text; msgKind = 'bad';
+  }
+
+  function tryMove(from, to) {
+    const d = pegs[from][pegs[from].length - 1];
+    const top = pegs[to][pegs[to].length - 1];
+    if (top && top < d) { fail(`مينفعش: القرص ${d} أكبر من القرص ${top}. قرص كبير مينفعش يتحط فوق أصغر.`, d); return false; }
+    pegs[from].pop(); pegs[to].push(d);
+    moves++;
+    sel = null; msg = ''; msgKind = '';
+    render();
+    return true;
+  }
+
+  host.addEventListener('click', e => {
+    if (busy) return;
+    const zone = e.target.closest('.rodzone');
+    if (!zone) return;
+    const r = zone.dataset.rod;
+    if (sel === null) {
+      if (!pegs[r].length) { $('#hanoiMsg').textContent = `rod_${r} فاضي.`; return; }
+      sel = r; render();
+    } else if (sel === r) {
+      sel = null; render();
+    } else {
+      const from = sel;
+      if (!tryMove(from, r)) sel = null, render();
+    }
+  });
+
+  function reset() {
+    pegs = { A: [3, 2, 1], B: [], C: [] };
+    moves = 0; sel = null; busy = false; msg = ''; msgKind = '';
+    render();
+  }
+
+  function solution(n, from, to, via, out) {
+    if (n === 0) return;
+    solution(n - 1, from, via, to, out);
+    out.push([from, to]);
+    solution(n - 1, via, to, from, out);
+    return out;
+  }
+
+  async function auto() {
+    if (busy) return;
+    reset();
+    busy = true;
+    const mv = solution(N, 'A', 'C', 'B', []);
+    for (const [f, t] of mv) {
+      mvMove(f, t);
+      render();
+      await new Promise(r => setTimeout(r, 430));
+    }
+    busy = false;
+    render();
+  }
+  function mvMove(f, t) {
+    const d = pegs[f][pegs[f].length - 1];
+    pegs[f].pop(); pegs[t].push(d); moves++;
+    return d;
+  }
+
+  $('#hanoiReset').addEventListener('click', () => { if (!busy) reset(); });
+  $('#hanoiAuto').addEventListener('click', auto);
+  window.addEventListener('resize', () => layout());
+  document.addEventListener('panel:show', e => { if (e.detail === 'hanoi') setTimeout(layout, 60); });
+  render();
+  return { reset };
+})();
+
+/* ============================================================
+   5) MAP COLORING
+   ============================================================ */
+const MapDemo = (() => {
+  const ADJ = [['WA', 'NT'], ['WA', 'SA'], ['NT', 'SA'], ['NT', 'Q'], ['SA', 'Q'], ['SA', 'NSW'], ['SA', 'V'], ['Q', 'NSW'], ['NSW', 'V']];
+  const SOLUTION = { WA: 'red', NT: 'green', SA: 'blue', Q: 'red', NSW: 'green', V: 'red', T: 'blue' };
+  const CYCLE = ['none', 'red', 'green', 'blue'];
+  const REGIONS = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T'];
+  const colors = {};
+  let busy = false;
+  REGIONS.forEach(r => colors[r] = 'none');
+
+  const svg = $('#ausMap');
+  const paths = $$('.region', svg);
+
+  function violations() {
+    return ADJ.filter(([a, b]) => colors[a] !== 'none' && colors[a] === colors[b]);
+  }
+
+  function render() {
+    const bad = new Set();
+    violations().forEach(([a, b]) => { bad.add(a); bad.add(b); });
+    paths.forEach(p => {
+      const r = p.dataset.r;
+      p.setAttribute('class', 'region ' + colors[r] + (bad.has(r) ? ' violate' : ''));
+    });
+    $('#mapViolations').innerHTML = ADJ.map(([a, b]) => {
+      const both = colors[a] !== 'none' && colors[b] !== 'none';
+      const cls = !both ? 'vchip' : (colors[a] === colors[b] ? 'vchip bad' : 'vchip good');
+      const mark = !both ? '?' : (colors[a] === colors[b] ? '✗' : '✓');
+      return `<span class="${cls}">${a}≠${b} ${mark}</span>`;
+    }).join('');
+  }
+
+  paths.forEach(p => p.addEventListener('click', () => {
+    if (busy) return;
+    const r = p.dataset.r;
+    colors[r] = CYCLE[(CYCLE.indexOf(colors[r]) + 1) % CYCLE.length];
+    render();
+    const v = violations();
+    if (v.length) {
+      p.classList.add('pulse');
+      setTimeout(() => p.classList.remove('pulse'), 700);
+    }
+  }));
+
+  $('#mapClear').addEventListener('click', () => {
+    if (busy) return;
+    REGIONS.forEach(r => colors[r] = 'none');
+    render();
+  });
+
+  async function solve() {
+    if (busy) return;
+    busy = true;
+    REGIONS.forEach(r => colors[r] = 'none');
+    render();
+    for (const r of REGIONS) {
+      await new Promise(res => setTimeout(res, 380));
+      colors[r] = SOLUTION[r];
+      render();
+      const p = paths.find(x => x.dataset.r === r);
+      if (p) { p.classList.add('pulse'); setTimeout(() => p.classList.remove('pulse'), 700); }
+    }
+    busy = false;
+    render();
+  }
+  $('#mapSolve').addEventListener('click', solve);
+
+  render();
+  return { render };
+})();
+
+/* ============================================================
+   6) BACKTRACKING + FORWARD CHECKING (4-Queens)
+   ============================================================ */
+const SearchDemo = (() => {
+  const N = 4;
+  const ev = [];
+  let idx = 0, timer = null;
+
+  (function build() {
+    const assign = Array(N).fill(0);
+    const dom = Array.from({ length: N }, () => Array.from({ length: N }, (_, i) => i + 1));
+    let tries = 0, backs = 0;
+    const snap = (kind, log, cur) => ev.push({
+      kind, log, cur, tries, backs,
+      assign: assign.slice(),
+      dom: dom.map(d => d.slice())
+    });
+    const consistent = (col, row) => {
+      for (let c = 0; c < N; c++) {
+        if (c === col || !assign[c]) continue;
+        if (assign[c] === row) return false;
+        if (Math.abs(assign[c] - row) === Math.abs(c - col)) return false;
+      }
+      return true;
+    };
+    function bt(col) {
+      if (col === N) { snap('solution', 'خلصت: كل الأعمدة اتخصصت وكل الـ constraints متحققة ✓ — الحل (2, 4, 1, 3)', N - 1); return true; }
+      const saved = dom.map(d => d.slice());
+      for (const row of dom[col].slice()) {
+        tries++;
+        if (!consistent(col, row)) {
+          snap('reject', `c${col + 1} = ${row} ✗ متعارض مع تخصيص سابق (نفس الصف أو نفس القطر) — جرّب القيمة اللي بعدها`, col);
+          continue;
+        }
+        assign[col] = row;
+        dom[col] = [row];
+        let wipe = null;
+        for (let c = col + 1; c < N; c++) {
+          dom[c] = dom[c].filter(r => r !== row && Math.abs(r - row) !== Math.abs(c - col));
+          if (!dom[c].length && wipe === null) wipe = c;
+        }
+        if (wipe !== null) {
+          snap('wipe', `c${col + 1} = ${row} … بس forward checking لقى domain بتاع c${wipe + 1} فضى → ارفض التخصيص ده على طول`, col);
+          assign[col] = 0; dom[col] = saved[col].slice();
+          for (let c = col + 1; c < N; c++) dom[c] = saved[c].slice();
+          continue;
+        }
+        snap('assign', `c${col + 1} = ${row} ✓ — forward checking شال القيم المتعارضة من domains اللي بعده`, col);
+        if (bt(col + 1)) return true;
+        assign[col] = 0; dom[col] = saved[col].slice();
+        for (let c = col + 1; c < N; c++) dom[c] = saved[c].slice();
+        backs++;
+        snap('back', `رجوع (backtrack) من c${col + 1} — كل قيمه فشلت، نرجع خطوة لورا`, col);
+      }
+      return false;
+    }
+    bt(0);
+  })();
+
+  const board = $('#qboard');
+  board.innerHTML = Array.from({ length: N * N }, (_, i) => {
+    const r = Math.floor(i / N), c = i % N;
+    return `<div class="qcell ${(r + c) % 2 ? 'dark' : 'light'}" data-r="${r}" data-c="${c}"></div>`;
+  }).join('');
+  const cells = $$('.qcell', board);
+
+  function render() {
+    const e = ev[idx];
+    const solved = e.kind === 'solution';
+    cells.forEach(cell => {
+      const r = +cell.dataset.r, c = +cell.dataset.c;
+      const isQ = e.assign[c] === r + 1;
+      cell.textContent = isQ ? '♛' : '';
+      cell.className = 'qcell ' + ((r + c) % 2 ? 'dark' : 'light') + (isQ ? ' q' : '') + (isQ && solved ? ' sol' : '') + (c === e.cur ? ' col-active' : '');
+    });
+    $('#domains').innerHTML = e.dom.map((d, c) => {
+      const assigned = e.assign[c] > 0;
+      const cls = 'dom' + (c === e.cur ? ' cur' : '') + (!d.length ? ' dead' : '');
+      const val = assigned ? `[${e.assign[c]}]` : (d.length ? '{' + d.join(',') + '}' : '∅');
+      return `<div class="${cls}"><span class="dt">c${c + 1}${assigned ? ' ✓' : ''}</span><span class="dv">${val}</span></div>`;
+    }).join('');
+    const log = $('#searchLog');
+    log.textContent = e.log;
+    log.className = 'searchlog ' + (e.kind === 'reject' || e.kind === 'wipe' || e.kind === 'back' ? 'bad' : (e.kind === 'solution' ? 'good' : ''));
+    $('#searchCounter').innerHTML = `<span>خطوة <b>${idx + 1}</b> / ${ev.length}</span><span>محاولات: <b>${e.tries}</b></span><span>backtracks: <b>${e.backs}</b></span>`;
+    $('#sBack').disabled = idx === 0;
+    $('#sStep').disabled = idx === ev.length - 1;
+  }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; $('#sPlay').textContent = '▶ شغّل'; } }
+  $('#sStep').addEventListener('click', () => { stop(); if (idx < ev.length - 1) { idx++; render(); } });
+  $('#sBack').addEventListener('click', () => { stop(); if (idx > 0) { idx--; render(); } });
+  $('#sReset').addEventListener('click', () => { stop(); idx = 0; render(); });
+  $('#sPlay').addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    if (idx >= ev.length - 1) idx = 0;
+    render();
+    $('#sPlay').textContent = '❚❚ وقف';
+    timer = setInterval(() => {
+      if (idx >= ev.length - 1) { stop(); return; }
+      idx++; render();
+      if (idx >= ev.length - 1) stop();
+    }, 900);
+  });
+
+  render();
+  return { render };
 })();
 </script>
 </body>

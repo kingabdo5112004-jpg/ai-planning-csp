@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AI — آخر سكشن: Planning + STRIPS + CSP</title>
+<style>
+  :root{
+    --bg:#f5f6fa;
+    --card:#ffffff;
+    --ink:#14181f;
+    --muted:#5a6472;
+    --line:#e3e6ee;
+    --plan:#4338ca;
+    --plan-bg:#eef0ff;
+    --strips:#0f766e;
+    --strips-bg:#e6f6f3;
+    --csp:#b45309;
+    --csp-bg:#fdf3e3;
+    --search:#be123c;
+    --search-bg:#fdeef2;
+    --trap:#b91c1c;
+    --trap-bg:#fdecec;
+    --sum:#15803d;
+    --sum-bg:#e9f7ee;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    font-size:17.5px;line-height:1.95;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 14px 80px}
+  h1,h2,h3,h4{line-height:1.5;margin:0}
+  p{margin:10px 0}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  code,.mono{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    direction:ltr;unicode-bidi:isolate;display:inline;
+    background:#eef1f7;border-radius:6px;padding:1px 5px;font-size:.92em;
+    line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  /* ---------- cover ---------- */
+  .cover{
+    background:linear-gradient(160deg,#101a33,#1e2a4a 60%,#243055);
+    color:#fff;padding:34px 18px 30px;text-align:center;
+  }
+  .cover .bism{font-size:22px;line-height:2.1;color:#ffe9a8}
+  .cover .ayah{font-size:16px;line-height:2.3;color:#e8eefc;max-width:640px;margin:10px auto 0}
+  .cover .tag{
+    display:inline-block;margin-top:20px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    padding:6px 16px;font-size:13.5px;letter-spacing:.2px;
+  }
+  .cover h1{font-size:26px;margin-top:14px;font-weight:800}
+  .cover .sub{color:#c7d2e8;font-size:15.5px;margin-top:8px}
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:8px 0;
+  }
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;padding:0 12px;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chips a{
+    flex:0 0 auto;text-decoration:none;color:#26303f;background:#eef1f7;
+    border:1px solid #dfe4ee;border-radius:999px;padding:7px 13px;
+    font-size:14px;white-space:nowrap;font-weight:600;
+  }
+  .chips a.on{background:#14181f;color:#fff;border-color:#14181f}
+  /* ---------- sections ---------- */
+  section{margin-top:26px;scroll-margin-top:64px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .num{
+    flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:16px;color:#fff;background:#14181f;
+  }
+  .head h2{font-size:21px;font-weight:800}
+  .head .en{font-size:13px;color:var(--muted);font-weight:600;direction:ltr;text-align:right}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:16px 16px 14px;
+    border:1px solid var(--line);border-right:6px solid #cbd3e1;
+    box-shadow:0 1px 2px rgba(16,24,40,.04);margin-bottom:14px;
+  }
+  .plan{border-right-color:var(--plan)}
+  .strips{border-right-color:var(--strips)}
+  .csp{border-right-color:var(--csp)}
+  .search{border-right-color:var(--search)}
+  .trap{border-right-color:var(--trap);background:var(--trap-bg);border-color:#f6d5d5}
+  .sum{border-right-color:var(--sum);background:var(--sum-bg);border-color:#cdebd8}
+  .card h3{font-size:17.5px;font-weight:800;margin-bottom:6px}
+  .card h3 .en{font-size:12.5px;color:var(--muted);font-weight:600}
+  .lead{font-size:17.5px}
+  .k{font-weight:800}
+  .mark-plan{background:var(--plan-bg)}
+  .mark-strips{background:var(--strips-bg)}
+  .mark-csp{background:var(--csp-bg)}
+  .mark-search{background:var(--search-bg)}
+  ul,ol{margin:8px 0;padding-inline-start:22px}
+  li{margin:6px 0}
+  ol.steps{counter-reset:s;list-style:none;padding-inline-start:0}
+  ol.steps>li{
+    counter-increment:s;position:relative;padding-inline-start:36px;margin:10px 0;
+  }
+  ol.steps>li::before{
+    content:counter(s);position:absolute;inset-inline-start:0;top:2px;
+    width:26px;height:26px;border-radius:9px;background:#14181f;color:#fff;
+    display:grid;place-items:center;font-size:13px;font-weight:800;
+  }
+
+  .trace{display:grid;gap:10px;margin:12px 0}
+  .tstep{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .tnum{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--strips);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+  .tbody2{flex:1 1 auto;min-width:0}
+  .tbody2>div{margin:3px 0;font-size:15.5px;line-height:1.75}
+  .lbl{display:inline-block;font-size:11.5px;font-weight:800;color:var(--strips);background:var(--strips-bg);border-radius:6px;padding:0 7px;margin-inline-end:6px}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border-radius:12px;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+  th{background:#f0f3f9;font-weight:700;font-size:13.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.ltr,th.ltr{direction:ltr;unicode-bidi:isolate;display:table-cell}
+  .note{font-size:15px;color:var(--muted)}
+  .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#eef1f7;color:#3b4658}
+  .pill.ok{background:#dff5e6;color:#15803d}
+  .pill.no{background:#fde2e2;color:#b91c1c}
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .mini h4{font-size:15.5px;margin-bottom:4px}
+  .mini p{margin:4px 0;font-size:15.5px;line-height:1.8}
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:16px}
+  details p{font-size:16px;color:#2b3442}
+  .mapwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px;padding-inline-start:6px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  footer{margin-top:30px;font-size:13.5px;color:var(--muted);text-align:center}
+  footer a{color:#3b4a86}
+  .top{
+    position:fixed;inset-inline-start:14px;bottom:16px;z-index:60;
+    background:#14181f;color:#fff;text-decoration:none;border-radius:999px;
+    padding:10px 16px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2);
+  }
+
+  @media (max-width:560px){
+    table{font-size:12.6px}
+    th{white-space:normal;font-size:12.2px}
+    td,th{padding:6px 7px;overflow-wrap:anywhere}
+    code,.mono{font-size:.86em;padding:1px 4px}
+    .top{padding:8px 12px;font-size:13px;opacity:.93}
+    body{padding-bottom:56px}
+    .tbl.stacked{border:0;background:transparent;border-radius:0;overflow:visible}
+    table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:block;width:auto}
+    table.stack tr.hrow{display:none}
+    table.stack tr{border:1px solid var(--line);border-radius:12px;background:#fff;margin:9px 0;padding:8px 11px}
+    table.stack td{border:0;padding:3px 0;text-align:start;font-size:14px}
+    table.stack td:first-child{font-size:15.5px;font-weight:700}
+    table.stack td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:800;color:#5b6478;margin-bottom:1px}
+  }
+  @media print{
+    nav,.top{display:none}
+    .tbl{overflow:visible;border-radius:0}
+    table{font-size:8.6pt}
+    th{white-space:normal}
+    td,th{padding:4px 6px}
+    code{font-size:8.4pt}
+    .tbody2>div{font-size:10pt}
+    .tstep{break-inside:avoid}
+    body{background:#fff;font-size:12pt}
+    .cover{background:#fff;color:#000;padding:0 0 18px}
+    .cover .bism{color:#000}.cover .ayah{color:#000}.cover .sub{color:#333}
+    .cover .tag{border-color:#999;background:#f4f4f4;color:#000}
+    section{break-inside:auto}
+    .card,.tbl,.mapwrap,details{break-inside:avoid}
+    .tbl.stacked{border:1px solid var(--line)}
+    table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:revert}
+    table.stack tr.hrow{display:revert}
+    table.stack tr{border:0;margin:0;padding:0}
+    table.stack td[data-label]::before{content:none}
+    section{page-break-before:auto}
+    .pagebreak{break-before:page}
+  }
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;left:14px;bottom:14px;z-index:9999;background:#0f1620;color:#2ee6c5;border:1px solid #2ee6c5;border-radius:999px;padding:10px 16px;font:700 14px/1 Tahoma,sans-serif;text-decoration:none;box-shadow:0 10px 30px -10px #000">← النسخة التفاعلية</a>
+
+
+<div class="cover">
+  <div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="ayah">لَن تَنَالُوا الْبِرَّ حَتَّىٰ تُنفِقُوا مِمَّا تُحِبُّونَ ۚ وَمَا تُنفِقُوا مِن شَيْءٍ فَإِنَّ اللَّهَ بِهِ عَلِيمٌ</div>
+  <div class="tag">AI 311 · آخر سكشن</div>
+  <h1>Planning · STRIPS · CSP</h1>
+  <div class="sub">كل مفهوم، الخطوات، مثال محلول صح، والفخاخ اللي بتتسأل</div>
+</div>
+
+<nav>
+  <div class="chips" id="chips">
+    <a href="#planning">1. الـ Planning</a>
+    <a href="#strips">2. STRIPS</a>
+    <a href="#monkey">3. Monkey محلولة</a>
+    <a href="#hanoi">4. Hanoi</a>
+    <a href="#csp">5. CSP الأساس</a>
+    <a href="#map">6. Map Coloring</a>
+    <a href="#apps">7. التطبيقات</a>
+    <a href="#back">8. Backtracking</a>
+    <a href="#heur">9. الـ Heuristics</a>
+    <a href="#prop">10. Propagation + Local</a>
+    <a href="#traps">11. الفخاخ</a>
+    <a href="#quiz">12. اختبر نفسك</a>
+    <a href="#ten">13. 10 دقايق</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 1 ============ -->
+<section id="planning">
+  <div class="head"><div class="num">1</div><div><h2>إيه هي الـ Planning Problem</h2><div class="en">Planning problem</div></div></div>
+
+  <div class="card plan">
+    <h3>التعريف في سطرين</h3>
+    <p class="lead">الـ <span class="k">planning problem</span> هي وصف لطريقة الـ agent يوصل بيها لهدف من خلال <span class="k">أكشنز صحيحة (valid actions)</span>. يعني مش "إيه الحالة النهائية" وبس، لكن <span class="k">إزاي</span> توصلها خطوة بخطوة.</p>
+  </div>
+
+  <div class="card plan">
+    <h3>مكوناتها التلاتة <span class="en">(اللي بتتسأل عليها دايماً)</span></h3>
+    <ol class="steps">
+      <li><span class="k">Initial state</span> — وصف العالم <span class="k">قبل</span> أي أكشن. بتكتبه predicates: <code>At(A)</code>, <code>Level(low)</code>, <code>BoxAt(C)</code>.</li>
+      <li><span class="k">Actions / operators</span> — كل أكشن ليه <span class="k">preconditions</span> (إيه اللي لازم يكون صح قبل ما ينفّذ) و<span class="k">effects / postconditions</span> (إيه اللي بيتغيّر بعده).</li>
+      <li><span class="k">Goal state</span> — الشرط اللي لازم يبقى صح عشان المسألة تتحل. زي <code>Have(Bananas)</code>.</li>
+    </ol>
+  </div>
+
+  <div class="card plan">
+    <h3>الـ Plan</h3>
+    <p class="lead">الـ <span class="k">plan</span> = <span class="k">ترتيب</span> من الأكشنز بيحوّل الـ initial state لحالة بتحقق الـ goal.</p>
+    <p>مهم جداً: الترتيب جزء من الإجابة. نفس الأكشنز بترتيب غلط = مش plan.</p>
+    <div class="tbl"><table>
+      <tr><th>Initial state</th><th>Action 1</th><th>Action 2</th><th>Action 3</th><th>Action 4</th><th>Goal state</th></tr>
+      <tr><td class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</td><td class="ltr">Move(A,C)</td><td class="ltr">MoveBox(C,B)</td><td class="ltr">ClimbUp(B)</td><td class="ltr">TakeBananas(B)</td><td class="ltr">Have(Bananas)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card plan">
+    <h3>خطوات الحل (procedure) — امشي عليها بالترتيب</h3>
+    <ol class="steps">
+      <li>اكتب الـ <span class="k">initial state</span> كـ predicates (الحاجات اللي صح دلوقتي بس).</li>
+      <li>اكتب الـ <span class="k">goal</span> (الحالة اللي عايزها، مش الطريق ليها).</li>
+      <li>عرّف الـ <span class="k">operators</span>: لكل أكشن اكتب preconditions و effects.</li>
+      <li>من الـ initial، شوف <span class="k">أي</span> operator كل preconditions بتاعته بتتحقق دلوقتي. ده اللي "applicable".</li>
+      <li>طبّق الـ effects (امسح اللي في delete وزوّد اللي في add)، وكرّر من الخطوة 4.</li>
+      <li>وقف لما الـ goal يتحقق، وبعدين <span class="k">راجع الخطة من أولها</span>: كل أكشن كان applicable وقت تنفيذه فعلاً؟</li>
+    </ol>
+    <p class="note">خطوة 6 هي اللي بتفرّق بين إجابة كاملة وإجابة نص علامة. المراجعة بتتكلف 20 ثانية وبتكشف معظم الأخطاء.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ الـ Planning</h3>
+    <ul>
+      <li><span class="k">"plan صحيح" مش معناه "أكشنز صح"</span>: لازم كل أكشن يبقى applicable في لحظته. لو أكشن preconditions بتاعته مش متحققة وقت تنفيذه، الخطة باطلة حتى لو النهاية صح.</li>
+      <li><span class="k">متخلطش بين precondition و effect</span>: الـ precondition "لازم يكون صح قبل"، الـ effect "بيحصل بعده". سؤال "إيه اللي لازم يكون صح قبل ClimbUp؟" إجابته precondition، مش postcondition.</li>
+      <li><span class="k">الـ goal مش لازم يكون state كامل</span>: يكفي الشرط المطلوب، مثلاً <code>Have(Bananas)</code> بس.</li>
+      <li><span class="k">الـ initial state بيكتب الحاجات اللي صح</span>: لو حاجة مش مكتوبة، معناها false (closed world)، فمتكتبش حاجة عكسها.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="strips">
+  <div class="head"><div class="num">2</div><div><h2>STRIPS</h2><div class="en">Stanford Research Institute Problem Solver</div></div></div>
+
+  <div class="card strips">
+    <h3>التعريف (زي السلايد)</h3>
+    <p class="lead">STRIPS طريقة <span class="k">automated planning</span>: بتمثّل الـ initial state والـ goal state والأكشنز الممكنة باستخدام <span class="k">preconditions</span> و<span class="k">postconditions</span>.</p>
+  </div>
+
+  <div class="card strips">
+    <h3>ليه STRIPS مهم؟ (4 نقاط بتتسأل زي ما هي)</h3>
+    <ul>
+      <li>بيساعدنا نرتّب الأكشنز في <span class="k">الترتيب الصح</span>.</li>
+      <li>بيتأكد <span class="k">إيه اللي لازم يكون صح قبل</span> الأكشن (preconditions).</li>
+      <li>بيوصف <span class="k">إزاي الأكشن بيغيّر الحالة</span> (effects).</li>
+      <li>هو <span class="k">أساس</span> لغات الـ automated planning.</li>
+    </ul>
+  </div>
+
+  <div class="card strips">
+    <h3>شكل الـ operator</h3>
+    <p>كل operator ليه اسم + متغيرات، وبعده 3 حاجات:</p>
+    <div class="tbl"><table>
+      <tr><th>الجزء</th><th>معناه</th><th>مثال</th></tr>
+      <tr><td class="k">Preconditions</td><td>الحاجات اللي لازم تكون <span class="k">صح قبل</span> تنفيذ الأكشن</td><td class="ltr">At(X), Level(low)</td></tr>
+      <tr><td class="k">Add list</td><td>الحاجات اللي بقت <span class="k">true</span> بعد الأكشن</td><td class="ltr">At(Y)</td></tr>
+      <tr><td class="k">Delete list</td><td>الحاجات اللي بقت <span class="k">false</span> بعد الأكشن</td><td class="ltr">At(X)</td></tr>
+    </table></div>
+    <p class="note">في السلايد مكتوب "postconditions" بدل add/delete. نفس الفكرة: الـ postcondition ممكن يزوّد حاجة (add) أو يمسح حاجة (delete)، والـ <code>not</code> هي علامة المسح.</p>
+  </div>
+
+  <div class="card strips">
+    <h3>إزاي STRIPS بينفّذ؟ (الخطوات بالحرف)</h3>
+    <ol class="steps">
+      <li>اتأكد إن <span class="k">كل</span> الـ preconditions صح في الحالة الحالية.</li>
+      <li>لو آه: طبّق الـ effects وحدّث الحالة (add و delete).</li>
+      <li>لو لأ: <span class="k">اتخطى</span> الأكشن (invalid في الحالة دي).</li>
+      <li>الخطة تبقى <span class="k">valid</span> بس لو كل أكشن كان legal بالترتيب، والـ goal اتحقق في الآخر.</li>
+    </ol>
+    <p class="note">ولما تبدأ تحل مسألة بـ STRIPS: 1) عرّف الـ initial state، 2) عرّف الـ goal، 3) اختار الأكشنز اللي توصّلك للهدف، وبعدها 4) شوف إيه اللي صح دلوقتي، 5) لاقي الأكشنز اللي بتوصل، 6) اتأكد من النتيجة.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ STRIPS</h3>
+    <ul>
+      <li><span class="k">نسيان الـ delete list</span>: لو مسحتش <code>At(X)</code> بعد <code>Move(X,Y)</code>، الـ monkey هيبقى في مكانين في نفس الوقت والحل يطلع غلط.</li>
+      <li><span class="k">السلايد فيه سطر مكرر غلط</span>: فيه <code>ClimbUp(Location)</code> مكتوب مرتين، والتاني preconditions بتاعته <code>BananasAt(Location)</code>. ده خطأ مطبعي في السلايد. الصح: <code>ClimbUp</code> preconditions بتاعتها <code>At(L), BoxAt(L), Level(low)</code>، والـ <code>BananasAt</code> بتيجي في <code>TakeBananas</code>. لو السؤال سألك عن ClimbUp، اكتب الصح.</li>
+      <li><span class="k">precondition واحدة ناقصة = أكشن مش applicable</span>. كلهم بـ AND، مش OR.</li>
+      <li>متحسبش الـ goal على إنه "آخر أكشن". الـ goal شرط بيتحقق في الـ state، وممكن يتحقق قبل ما تخلص لو الأكشنز الزيادة مش مطلوبة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="monkey">
+  <div class="head"><div class="num">3</div><div><h2>مثال 1: Monkey plan</h2><div class="en">S12 · Example 1 — كامل زي الملف</div></div></div>
+
+  <div class="card strips">
+    <h3>المسألة (نص الملف)</h3>
+    <p>A monkey is in a lab. The monkey wants some bananas. There are three locations in the lab A, B and C. The monkey is at location A. There is a box in location C. There are some bananas in location B, but they are hanging from the ceiling. The monkey needs the box to get to the bananas.</p>
+    <p class="note">يعني: القرد في A، الصندوق في C، والموز معلّق في B. القرد محتاج الصندوق عشان يوصل للموز.</p>
+    <div class="grid2">
+      <div class="mini"><h4>Initial state</h4><p class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</p></div>
+      <div class="mini"><h4>Goal state</h4><p class="ltr">Have(Bananas)</p></div>
+    </div>
+  </div>
+
+  <div class="card strips">
+    <h3>الـ Schemas الخمسة (بالنص اللي في الملف)</h3>
+    <div class="tbl"><table>
+      <tr><th>Operator</th><th>Preconditions</th><th>Postconditions</th></tr>
+      <tr>
+        <td><span class="k ltr">Move(X, Y)</span><br><span class="note">// move from X to Y</span></td>
+        <td class="ltr">At(X), Level(low)</td>
+        <td class="ltr">not At(X), At(Y)</td>
+      </tr>
+      <tr>
+        <td><span class="k ltr">ClimbUp(Location)</span><br><span class="note">// climb up on the box</span></td>
+        <td class="ltr">At(Location), BoxAt(Location), Level(low)</td>
+        <td class="ltr">Level(high), not Level(low)</td>
+      </tr>
+      <tr>
+        <td><span class="k ltr">ClimbDown(Location)</span></td>
+        <td class="ltr">At(Location), BoxAt(Location), Level(high)</td>
+        <td class="ltr">Level(low), not Level(high)</td>
+      </tr>
+      <tr>
+        <td><span class="k ltr">MoveBox(X, Y)</span><br><span class="note">// move the box from X to Y — and the monkey moves, too</span></td>
+        <td class="ltr">At(X), BoxAt(X), Level(low)</td>
+        <td class="ltr">BoxAt(Y), not BoxAt(X), At(Y), not At(X)</td>
+      </tr>
+      <tr>
+        <td><span class="k ltr">TakeBananas(Location)</span><br><span class="note">// take the bananas</span></td>
+        <td class="ltr">At(Location), BananasAt(Location), Level(high)</td>
+        <td class="ltr">Have(bananas)</td>
+      </tr>
+    </table></div>
+    <p class="note">الملف كاتب <code>Have(bananas)</code> بحرف صغير، والسلايد <code>Have(Bananas)</code>. نفس المعنى، اكتب زي ما السؤال كاتب.</p>
+  </div>
+
+  <div class="card strips">
+    <h3>الحل: الأكشنز بالترتيب + الحالة بعد كل خطوة</h3>
+    <p>الخطة: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code></p>
+    <div class="trace">
+      <div class="tstep"><div class="tnum">0</div><div class="tbody2">
+        <div><span class="lbl">State</span> <span class="ltr">At(A), Level(low), BoxAt(C), BananasAt(B)</span></div>
+        <div class="note">دي الحالة اللي بنبدأ منها، مفيش أكشن لسه.</div>
+      </div></div>
+
+      <div class="tstep"><div class="tnum">1</div><div class="tbody2">
+        <div><span class="lbl">Action</span> <code>Move(A,C)</code> <span class="note">// move from X to Y</span></div>
+        <div><span class="lbl">Preconditions</span> <span class="ltr">At(A) ✓, Level(low) ✓</span></div>
+        <div><span class="lbl">Add</span> <span class="ltr">At(C)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">At(A)</span></div>
+        <div><span class="lbl">State</span> <span class="ltr">At(C), Level(low), BoxAt(C), BananasAt(B)</span></div>
+      </div></div>
+
+      <div class="tstep"><div class="tnum">2</div><div class="tbody2">
+        <div><span class="lbl">Action</span> <code>MoveBox(C,B)</code> <span class="note">// move the box, and the monkey moves too</span></div>
+        <div><span class="lbl">Preconditions</span> <span class="ltr">At(C) ✓, BoxAt(C) ✓, Level(low) ✓</span></div>
+        <div><span class="lbl">Add</span> <span class="ltr">BoxAt(B), At(B)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">BoxAt(C), At(C)</span></div>
+        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(low), BoxAt(B), BananasAt(B)</span></div>
+      </div></div>
+
+      <div class="tstep"><div class="tnum">3</div><div class="tbody2">
+        <div><span class="lbl">Action</span> <code>ClimbUp(B)</code> <span class="note">// climb up on the box</span></div>
+        <div><span class="lbl">Preconditions</span> <span class="ltr">At(B) ✓, BoxAt(B) ✓, Level(low) ✓</span></div>
+        <div><span class="lbl">Add</span> <span class="ltr">Level(high)</span> &nbsp; <span class="lbl">Delete</span> <span class="ltr">Level(low)</span></div>
+        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(high), BoxAt(B), BananasAt(B)</span></div>
+      </div></div>
+
+      <div class="tstep"><div class="tnum">4</div><div class="tbody2">
+        <div><span class="lbl">Action</span> <code>TakeBananas(B)</code> <span class="note">// take the bananas</span></div>
+        <div><span class="lbl">Preconditions</span> <span class="ltr">At(B) ✓, BananasAt(B) ✓, Level(high) ✓</span></div>
+        <div><span class="lbl">Add</span> <span class="ltr">Have(bananas)</span> &nbsp; <span class="lbl">Delete</span> <span class="note">مفيش</span></div>
+        <div><span class="lbl">State</span> <span class="ltr">At(B), Level(high), BoxAt(B), BananasAt(B), <span class="k">Have(bananas)</span></span></div>
+      </div></div>
+    </div>
+    <p><span class="pill ok">الخطة valid</span> 4 أكشنز، كل واحد كان applicable في لحظته، والـ goal اتحقق في الآخر.</p>
+    <p class="note">الـ bookkeeping ده هو اللي بيتصحح عليه: بتشطب اللي اتشال، وتضيف اللي بقى true، وتشوف الـ preconditions بتاعة الأكشن اللي بعده.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>خطط غلط على نفس المثال (الفخ اللي بيتسأل)</h3>
+    <p>لو نسيت الـ <code>ClimbUp</code> وكتبت <code>Move(A,C) → MoveBox(C,B) → TakeBananas(B)</code>:</p>
+    <p>الخطوة 3 بتفشل، لأن <code>TakeBananas</code> عايزة <code>Level(high)</code> وإنت لسه <code>Level(low)</code>. <span class="pill no">invalid</span></p>
+    <p>ولو عملت <code>ClimbUp(B)</code> قبل ما تنقل الصندوق: <code>BoxAt(B)</code> لسه false، فالـ ClimbUp مش applicable أصلاً.</p>
+    <p>ولو مشيت <code>MoveBox(A,C)</code> وانت في A: <code>BoxAt(A)</code> false (الصندوق في C) → الأكشن مرفوض.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ المثال</h3>
+    <ul>
+      <li><span class="k">MoveBox بيحرك القرد معاه</span>: عشان كده الـ postcondition فيها <code>At(Y), not At(X)</code>. لو نسيتها، القرد هيفضل في X.</li>
+      <li><span class="k">ClimbUp بتطلب BoxAt في نفس المكان</span>، مش بس At. الصندوق لازم يكون تحت القرد.</li>
+      <li><span class="k">TakeBananas بتطلب Level(high)</span>، مش بس At(Location). المكان لوحده مش كفاية.</li>
+      <li><span class="k">كل الـ preconditions بـ AND</span>: واحدة ناقصة = الأكشن مش applicable، مش "ينفع بالجزء اللي متحقق".</li>
+      <li><span class="k">الـ delete list جزء من الإجابة</span>: لو السؤال قال "اكتب الـ postconditions"، اكتب الـ <code>not</code> كمان.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="hanoi">
+  <div class="head"><div class="num">4</div><div><h2>مثال 2: Towers of Hanoi</h2><div class="en">S12 · Example 2 — كامل زي الملف</div></div></div>
+
+  <div class="card strips">
+    <h3>القواعد التلاتة (نص الملف)</h3>
+    <ol class="steps">
+      <li>Only one disk may be moved at a time.<br><span class="note">قرص واحد بس في المرة.</span></li>
+      <li>Each move consists of taking the upper disk from one of the rods and sliding it onto another rod, on top of the other disks that may already be present on that rod.<br><span class="note">بتشيل <span class="k">أعلى قرص</span> من عمود وتحطه فوق اللي موجود في عمود تاني.</span></li>
+      <li>No disk may be placed on top of a smaller disk.<br><span class="note">قرص كبير مينفعش يتحط فوق قرص أصغر.</span></li>
+    </ol>
+  </div>
+
+  <div class="card strips">
+    <h3>قاعدة عدد الحركات</h3>
+    <p><span class="k">2<sup>n</sup> − 1</span></p>
+    <ul>
+      <li>3 disks: <code>2³ − 1 = 8 − 1 = 7</code> steps</li>
+      <li>4 disks: <code>2⁴ − 1 = 16 − 1 = 15</code> steps</li>
+    </ul>
+  </div>
+
+  <div class="card strips">
+    <h3>السؤال (زي الملف)</h3>
+    <p>عندك 3 rings (ring1, ring2, ring3) على rod A من فوق لتحت، و<code>diameter 1 &lt; diameter 2 &lt; diameter 3</code>، وعندك عمودين فاضيين rod_B و rod_C.</p>
+    <p>المطلوب: اعمل plan — مع احترام القواعد التلاتة — ينقل التلات rings <span class="k">بنفس الترتيب</span> على rod_C. وكام خطوة؟</p>
+    <div class="grid2">
+      <div class="mini"><h4>Initial state</h4><p class="ltr">(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</p></div>
+      <div class="mini"><h4>Goal state</h4><p class="ltr">(on-C 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(A)</p></div>
+    </div>
+    <p class="note">القراءة: <code>(on-A 3)</code> ring 3 على A، <code>(on 2 3)</code> ring 2 فوق ring 3، <code>(on 1 2)</code> ring 1 فوق ring 2، <code>(clear 1)</code> ring 1 مفيهوش حاجة فوقه، <code>empty(B)</code> العمود B فاضي.</p>
+  </div>
+
+  <div class="card strips">
+    <h3>الـ 7 خطوات: Preconditions و Postconditions (بالنص اللي في الملف)</h3>
+    <div class="tbl"><table>
+      <tr><th>#</th><th>Action</th><th>Preconditions</th><th>Postconditions</th></tr>
+      <tr><td>1</td><td class="k ltr">Unstack (1, 2)</td>
+        <td class="ltr">(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</td>
+        <td class="ltr">(on-A 3) (on 2 3) (clear 2) (on-C 1) (clear 1) empty(B)</td></tr>
+      <tr><td>2</td><td class="k ltr">Unstack (2, 3)</td>
+        <td class="ltr">(on-A 3) (on 2 3) (clear 2) (on-C 1) (clear 1) empty(B)</td>
+        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (clear 2) (on-C 1) (clear 1)</td></tr>
+      <tr><td>3</td><td class="k ltr">stack (1, 2)</td>
+        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (clear 2) (on-C 1) (clear 1)</td>
+        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(C)</td></tr>
+      <tr><td>4</td><td class="k ltr">move (3)</td>
+        <td class="ltr">(on-A 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(C)</td>
+        <td class="ltr">(on-C 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(A)</td></tr>
+      <tr><td>5</td><td class="k ltr">Unstack (1, 2)</td>
+        <td class="ltr">(on-C 3) (clear 3) (on-B 2) (on 1 2) (clear 1) empty(A)</td>
+        <td class="ltr">(on-A 1) (clear 1) (on-B 2) (clear 2) (on-C 3) (clear 3)</td></tr>
+      <tr><td>6</td><td class="k ltr">stack (2, 3)</td>
+        <td class="ltr">(on-A 1) (clear 1) (on-B 2) (clear 2) (on-C 3) (clear 3)</td>
+        <td class="ltr">(on-C 3) (on 2 3) (clear 2) (on-A 1) (clear 1) empty(B)</td></tr>
+      <tr><td>7</td><td class="k ltr">stack (1, 2)</td>
+        <td class="ltr">(on-C 3) (on 2 3) (clear 2) (on-A 1) (clear 1) empty(B)</td>
+        <td class="ltr">(on-C 3) (on 2 3) (on 1 2) (clear 1) emp…</td></tr>
+    </table></div>
+    <p><span class="pill ok">7 steps</span> <code>2³ − 1 = 7</code>، والترتيب محفوظ في الآخر: 3 تحت، 2 فوقه، 1 فوق الكل.</p>
+  </div>
+
+  <div class="card strips">
+    <h3>ملاحظات على تدوين الملف (اقراها عشان متتلخبطش)</h3>
+    <ul>
+      <li>الـ <span class="k">preconditions</span> بتاعة كل خطوة هي <span class="k">نفس</span> الـ postconditions بتاعة اللي قبلها بالحرف. ده اللي بيخلي الخطة مترابطة، واتأكدت منه خطوة خطوة.</li>
+      <li>الملف مش بيكرر كل الـ predicates كل مرة: الـ predicate اللي بقى <span class="k">false</span> بيتشال. زي <code>empty(C)</code> بعد ما ring 1 اتحرك لـ C، و<code>clear(2)</code> بعد ما ring 1 اتحط فوق ring 2.</li>
+      <li>السطر الأخير في الملف <span class="k">مقطوع</span> عند <code>emp</code>. الباقي هو <code>empty(A) empty(B)</code>، وهو نفسه الـ goal state اللي فوق.</li>
+      <li>أسماء الأكشنز في الملف: <code>Unstack (1, 2)</code> = شيل ring 1 من فوق ring 2، <code>stack (1, 2)</code> = حط ring 1 فوق ring 2، <code>move (3)</code> = حرّك ring 3.</li>
+    </ul>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ Hanoi</h3>
+    <ul>
+      <li><span class="k">عدد الحركات</span>: <code>2ⁿ − 1</code>. 3 أقراص = 7، 4 أقراص = 15. (مش 8، ومش 16.)</li>
+      <li><span class="k">الترتيب بيتحفظ</span>: الهدف نفس الـ stack المرتّب على C، مش مجرد نقل الأقراص.</li>
+      <li><span class="k">B مش هدف</span>: rod_B مساعد، ومينفعش تخلص بأي قرص عليه.</li>
+      <li><span class="k">قرص كبير على أصغر = حركة باطلة</span>، ولو حصلت يبقى الـ plan غلط من غير نقاش.</li>
+      <li>الفرق عن Monkey: هناك الهدف <span class="k">حالة</span> (Have)، هنا الهدف <span class="k">ترتيب كامل</span> للـ stack، وده اللي بيخلي الحركات مقيّدة.</li>
+    </ul>
+  </div>
+
+  <div class="card strips">
+    <h3>إيه اللي المثالين بيعلّمونه (سؤال مقارنة)</h3>
+    <div class="tbl"><table>
+      <tr><th>Monkey &amp; Bananas</th><th>Towers of Hanoi</th></tr>
+      <tr><td>الهدف: الحصول على الموز</td><td>الهدف: نقل الـ stack كله بنفس الترتيب</td></tr>
+      <tr><td>الأكشنز معتمدة على المكان والارتفاع</td><td>الحركات القانونية بتفرض قيود ترتيب</td></tr>
+      <tr><td>الصندوق لازم يتحرك قبل الكلايم</td><td>العمود المساعد هو اللي بيمكّن الحل</td></tr>
+      <tr><td>4 أكشنز</td><td>7 حركات مثالية لـ 3 أقراص</td></tr>
+    </table></div>
+    <p class="note">الخلاصة اللي في السلايد: الخطة الصح مش سلسلة حركات وبس. كل أكشن لازم يكون applicable في الحالة الحالية، والـ final state لازم يحقق الـ goal.</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="csp">
+  <div class="head"><div class="num">5</div><div><h2>CSP — الأساس</h2><div class="en">Constraint Satisfaction Problems</div></div></div>
+
+  <div class="card csp">
+    <h3>التعريف</h3>
+    <p class="lead"><span class="k">Constraint satisfaction</span> = عملية إيجاد حل لمجموعة من الـ constraints اللي بتفرض شروط على المتغيرات. والحل هو <span class="k">vector من المتغيرات</span> بيحقق كل الـ constraints.</p>
+  </div>
+
+  <div class="card csp">
+    <h3>التعريف الرياضي: التلاتة (X, D, C)</h3>
+    <div class="tbl"><table>
+      <tr><th>الرمز</th><th>معناه</th><th>مثال (map coloring)</th></tr>
+      <tr><td class="k ltr">X</td><td>مجموعة المتغيرات</td><td class="ltr">{WA, NT, SA, Q, NSW, V, T}</td></tr>
+      <tr><td class="k ltr">D</td><td>مجال القيم (domain)</td><td class="ltr">{Red, Green, Blue}</td></tr>
+      <tr><td class="k ltr">C</td><td>مجموعة الـ constraints</td><td class="ltr">WA ≠ NT, WA ≠ SA, ...</td></tr>
+    </table></div>
+    <p>وكل <span class="k">constraint</span> هو زوج <code>(t, R)</code>:</p>
+    <ul>
+      <li><code>t</code> = tuple من المتغيرات (زي <code>(WA, NT)</code>).</li>
+      <li><code>R</code> = مجموعة tuples من القيم، كلها بنفس عدد العناصر، فبالتالي <code>R</code> <span class="k">relation</span>.</li>
+    </ul>
+    <p>و<span class="k">evaluation</span> للمتغيرات = دالة من <code>X</code> لـ <code>D</code> (يعني بتدي كل متغير قيمة). و<span class="k">solution</span> = evaluation بتحقق كل الـ constraints.</p>
+  </div>
+
+  <div class="card csp">
+    <h3>خطوات حل أي مسألة CSP (procedure)</h3>
+    <ol class="steps">
+      <li>حدّد الـ <span class="k">variables</span> (X): إيه الحاجات اللي بتختار فيها.</li>
+      <li>حدّد الـ <span class="k">domain</span> لكل متغير (D).</li>
+      <li>اكتب الـ <span class="k">constraints</span> (C) بصيغة <code>(t, R)</code>: كل tuple من المتغيرات والـ tuples المسموحة.</li>
+      <li>اختار طريقة الحل: backtracking (وبعده heuristics) أو constraint propagation أو local search.</li>
+      <li>راجع الحل: كل constraint متحقق؟ لو constraint واحد بس مكسور، مش solution.</li>
+    </ol>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ CSP الأساس</h3>
+    <ul>
+      <li><span class="k">الحل vector مش set</span>: لازم كل متغير ياخد قيمة من الـ domain بتاعه، مفيش متغير فاضي.</li>
+      <li><span class="k">الـ constraint مش شرط على متغير واحد بس</span>: هو علاقة بين tuple متغيرات. <code>WA ≠ NT</code> قيد على الاتنين.</li>
+      <li><span class="k">"satisfies all constraints"</span> هي المفتاح: حل بيكسر قيد واحد = مفيش حل.</li>
+      <li>متكتبش الـ domain كأرقام لو المسألة ألوان، والعكس. الـ D هو القيم المتاحة فعلاً في المسألة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="map">
+  <div class="head"><div class="num">6</div><div><h2>Map Coloring محلولة</h2><div class="en">Australia map</div></div></div>
+
+  <div class="card csp">
+    <h3>الصياغة (زي السلايد بالحرف)</h3>
+    <ul>
+      <li><span class="k">Variables</span>: <code>{WA, NT, SA, Q, NSW, V, T}</code></li>
+      <li><span class="k">Domains</span>: <code>{Red, Green, Blue}</code></li>
+      <li><span class="k">Constraints</span>: المناطق المتجاورة لازم يكون لونها <span class="k">مختلف</span>.</li>
+    </ul>
+    <p>مثال القيد بين WA و NT مكتوب كـ relation:</p>
+    <p class="ltr" style="font-size:15px">(WA, NT) ∈ {(red,green), (red,blue), (green,red), (green,blue), (blue,red), (blue,green)}</p>
+    <p class="note">السلايد كتب 5 tuples وناسي <code>(green,red)</code>. الـ relation الصح فيها <span class="k">6</span>: كل الأزواج المختلفة. لو سألك "اكتب الـ relation" اكتب الستة.</p>
+  </div>
+
+  <div class="card csp">
+    <h3>مين جار مين (الـ adjacency)</h3>
+    <div class="tbl"><table>
+      <tr><th>المنطقة</th><th>جيرانها</th><th>عدد الجيران</th></tr>
+      <tr><td class="k">WA</td><td class="ltr">NT, SA</td><td>2</td></tr>
+      <tr><td class="k">NT</td><td class="ltr">WA, SA, Q</td><td>3</td></tr>
+      <tr><td class="k">SA</td><td class="ltr">WA, NT, Q, NSW</td><td>4</td></tr>
+      <tr><td class="k">Q</td><td class="ltr">NT, SA, NSW</td><td>3</td></tr>
+      <tr><td class="k">NSW</td><td class="ltr">SA, Q, V</td><td>3</td></tr>
+      <tr><td class="k">V</td><td class="ltr">NSW</td><td>1</td></tr>
+      <tr><td class="k">T</td><td class="ltr">لا حد (جزيرة)</td><td>0</td></tr>
+    </table></div>
+    <p class="note">الأرقام دي مطابقة للي في شرح الـ MRV في السلايد (WA عندها 2 حدود، NT عندها 3، SA عندها 4). في الخريطة الحقيقية SA بتحُد V كمان، والحل اللي تحت صح في الحالتين.</p>
+  </div>
+
+  <div class="card csp">
+    <h3>حل صحيح (كل قيد متحقق)</h3>
+    <div class="mapwrap">
+      <svg viewBox="0 0 340 275" role="img" aria-label="Australia map coloring solution">
+        <g stroke="#9aa4b8" stroke-width="2">
+          <line x1="46" y1="118" x2="132" y2="58"/>
+          <line x1="46" y1="118" x2="150" y2="140"/>
+          <line x1="132" y1="58" x2="150" y2="140"/>
+          <line x1="132" y1="58" x2="238" y2="62"/>
+          <line x1="150" y1="140" x2="238" y2="62"/>
+          <line x1="150" y1="140" x2="252" y2="150"/>
+          <line x1="238" y1="62" x2="252" y2="150"/>
+          <line x1="252" y1="150" x2="218" y2="218"/>
+          <line x1="252" y1="150" x2="308" y2="238"/>
+        </g>
+        <g font-size="13" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">
+          <circle cx="46" cy="118" r="25" fill="#dc2626"/><text x="46" y="123">WA</text>
+          <circle cx="132" cy="58" r="25" fill="#16a34a"/><text x="132" y="63">NT</text>
+          <circle cx="150" cy="140" r="25" fill="#2563eb"/><text x="150" y="145">SA</text>
+          <circle cx="238" cy="62" r="25" fill="#dc2626"/><text x="238" y="67">Q</text>
+          <circle cx="252" cy="150" r="25" fill="#16a34a"/><text x="252" y="155">NSW</text>
+          <circle cx="218" cy="218" r="25" fill="#dc2626"/><text x="218" y="223">V</text>
+          <circle cx="308" cy="238" r="22" fill="#2563eb"/><text x="308" y="243">T</text>
+        </g>
+      </svg>
+      <div class="legend">
+        <span><i class="dot" style="background:#dc2626"></i>Red: WA, Q, V</span>
+        <span><i class="dot" style="background:#16a34a"></i>Green: NT, NSW</span>
+        <span><i class="dot" style="background:#2563eb"></i>Blue: SA, T</span>
+      </div>
+    </div>
+    <p>التأكد (كل حرف = قيد بين منطقتين):</p>
+    <ul style="font-size:15.5px">
+      <li><code>WA(red) ≠ NT(green)</code> ✓ &nbsp; <code>WA(red) ≠ SA(blue)</code> ✓</li>
+      <li><code>NT(green) ≠ SA(blue)</code> ✓ &nbsp; <code>NT(green) ≠ Q(red)</code> ✓</li>
+      <li><code>SA(blue) ≠ Q(red)</code> ✓ &nbsp; <code>SA(blue) ≠ NSW(green)</code> ✓</li>
+      <li><code>Q(red) ≠ NSW(green)</code> ✓ &nbsp; <code>NSW(green) ≠ V(red)</code> ✓ &nbsp; <code>NSW(green) ≠ T(blue)</code> ✓</li>
+    </ul>
+    <p><span class="pill ok">solution</span> مفيش منطقتين متجاورين بنفس اللون.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ Map Coloring</h3>
+    <ul>
+      <li><span class="k">T جزيرة</span>: ملهاش جيران، فأي لون ينفع. متكتبش قيد <code>V ≠ T</code> من غير ما الخريطة في سؤالك تقوله.</li>
+      <li><span class="k">الـ 3 ألوان كفاية</span> للخريطة دي، ومش لازم تستخدم التلاتة كلها في كل منطقة.</li>
+      <li><span class="k">القيد متماثل</span>: <code>WA ≠ NT</code> هي نفسها <code>NT ≠ WA</code>. فالـ relation لازم تكون متماثلة (6 tuples).</li>
+      <li><span class="k">متخلطش بين اللون والقيد</span>: "adjacent regions must have different colors" هو الـ constraint، أما {Red, Green, Blue} فهي الـ domain.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="apps">
+  <div class="head"><div class="num">7</div><div><h2>تطبيقات CSP في الحياة</h2><div class="en">Real-world applications</div></div></div>
+
+  <div class="card csp">
+    <h3>الأربعة اللي في السلايد</h3>
+    <ul>
+      <li><span class="k">Assignment problems</span> — مين يدرّس أنهي مادة (who teaches what class).</li>
+      <li><span class="k">Timetabling problems</span> — أنهي مادة بتتعرض امتى وفين (which class is offered when and where).</li>
+      <li><span class="k">Transportation scheduling</span> — توزيع رحلات/عربيات على مواعيد.</li>
+      <li><span class="k">Factory scheduling</span> — توزيع المهام على الماكينات والوقت.</li>
+    </ul>
+    <p class="note">لو حبيت تزوّد مثال في الامتحان: Sudoku و n-queens و map coloring نفسها أمثلة CSP. الأربعة اللي فوق هما اللي في السلايد، فابدأ بيهم.</p>
+  </div>
+
+  <div class="card csp">
+    <h3>ليه دول CSP؟ (السطر اللي بيكسب درجة)</h3>
+    <p>كلهم نفس الشكل: <span class="k">متغيرات</span> (مواد، مدرسين، مهام) + <span class="k">domain</span> (الأوقات، القاعات، الماكينات) + <span class="k">constraints</span> (مدرس مينفعش يبقى في قاعتين في نفس الوقت، قاعة واحدة متستوعبش مادتين...). عشان كده نفس خوارزميات CSP بتحلهم كلهم.</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="back">
+  <div class="head"><div class="num">8</div><div><h2>Backtracking Search</h2><div class="en">بدون heuristics</div></div></div>
+
+  <div class="card search">
+    <h3>الفكرة (والجُمل اللي بتتسأل بالحرف)</h3>
+    <ul>
+      <li>تخصيصات المتغيرات <span class="k">commutative</span>: <code>[WA=red then NT=green]</code> زي <code>[NT=green then WA=red]</code>. فالترتيب بين المتغيرات مش مهم.</li>
+      <li>عشان كده بنخصّص <span class="k">متغير واحد بس</span> في كل node، فالـ branching factor <span class="k">b = d</span> (حجم الـ domain)، مش عدد المتغيرات.</li>
+      <li>الـ <span class="k">depth-first search</span> للـ CSP بتخصيص متغير واحد = <span class="k">backtracking search</span>. يعني <span class="k">Backtracking = DFS</span>.</li>
+      <li>هو الـ <span class="k">basic uninformed</span> algorithm للـ CSPs.</li>
+      <li>بيحل <span class="k">n-queens</span> لـ <code>n ≈ 25</code>.</li>
+    </ul>
+  </div>
+
+  <div class="card search">
+    <h3>خطوات الخوارزمية</h3>
+    <ol class="steps">
+      <li>لو كل المتغيرات اتخصّصت والـ constraints كلها متحققة → <span class="k">solution</span>، اطلع.</li>
+      <li>اختار متغير مش متخصّص (الترتيب حسب الـ heuristic لو فيه).</li>
+      <li>جرّب قيمة من الـ domain بتاعه بالترتيب.</li>
+      <li>لو القيمة دي متتعارضش مع التخصيصات السابقة → كمّل للـ level اللي بعده.</li>
+      <li>لو كل القيم فشلت → <span class="k">backtrack</span>: امسح آخر تخصيص وارجع خطوة، وجرّب القيمة اللي بعدها.</li>
+    </ol>
+    <p class="note">الفكرة: بدل ما تجرّب كل التركيبات في الآخر، بترفض أول ما تلاقي تعارض، وترجع.</p>
+  </div>
+
+  <div class="card search">
+    <h3>مثال 4-Queens — فيه backtracking فعلي</h3>
+    <p>4 queens على شطرنج 4×4: عمود واحد لكل ملكة، ومفيش اتنين في نفس الصف ولا على نفس القطر.</p>
+    <div class="tbl"><table>
+      <tr><th>#</th><th>الحركة</th><th>التخصيص (عمود: صف)</th><th>ليه</th></tr>
+      <tr><td>1</td><td>place</td><td class="ltr">c1=1</td><td>أول قيمة، مفيش تعارض</td></tr>
+      <tr><td>2</td><td>place</td><td class="ltr">c1=1, c2=3</td><td>صف 1 نفس الصف، صف 2 قطر</td></tr>
+      <tr><td>3</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1, c2=3</td><td>c3 مفيش صف ينفع: 1 و3 تعارض صف، 2 و4 تعارض قطر → ارجع</td></tr>
+      <tr><td>4</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1</td><td>c2=3 استنفد كل أبنائه</td></tr>
+      <tr><td>5</td><td>place</td><td class="ltr">c1=1, c2=4</td><td>جرّب القيمة اللي بعدها</td></tr>
+      <tr><td>6</td><td>place</td><td class="ltr">c1=1, c2=4, c3=2</td><td>نفع</td></tr>
+      <tr><td>7</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1, c2=4</td><td>c4 فشل: كل الصفوف متعارضة</td></tr>
+      <tr><td>8</td><td><span class="pill no">undo</span></td><td class="ltr">c1=1</td><td>c2=4 استنفد أبنائه</td></tr>
+      <tr><td>9</td><td><span class="pill no">undo</span></td><td class="ltr">(فاضي)</td><td>c1=1 كل قيمه فشلت، ارجع للأصل</td></tr>
+      <tr><td>10</td><td>place</td><td class="ltr">c1=2</td><td>القيمة اللي بعدها</td></tr>
+      <tr><td>11</td><td>place</td><td class="ltr">c1=2, c2=4</td><td>نفع</td></tr>
+      <tr><td>12</td><td>place</td><td class="ltr">c1=2, c2=4, c3=1</td><td>نفع</td></tr>
+      <tr><td>13</td><td>place</td><td class="ltr">c1=2, c2=4, c3=1, c4=3</td><td>solution ✓</td></tr>
+    </table></div>
+    <p>الحل: <code>(2, 4, 1, 3)</code> — الملكات في (c1,row2), (c2,row4), (c3,row1), (c4,row3).</p>
+    <p class="note">الـ trace ده اتولّد من تشغيل الخوارزمية فعلياً، مش من الذاكرة. لاحظ إن أول فرع (c1=1) فشل تماماً واتشال، وده معنى الـ backtracking.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ Backtracking</h3>
+    <ul>
+      <li><span class="k">b = d</span> مش b = عدد المتغيرات. الـ branching هو عدد القيم اللي بتجرّبها لمتغير واحد.</li>
+      <li><span class="k">Backtracking مش heuristic</span>: هو الـ uninformed الأساسي. الـ heuristics بتتحط فوقه (backtracking <span class="k">with</span> heuristics).</li>
+      <li><span class="k">n ≈ 25</span> هي رقم السلايد للـ backtracking العادي. متخلطش بينه وبين أرقام الـ local search.</li>
+      <li>الـ commutative دي بتخص ترتيب <span class="k">المتغيرات</span>، مش ترتيب القيم ولا القيود.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="heur">
+  <div class="head"><div class="num">9</div><div><h2>الـ Heuristics (backtracking + heuristics)</h2><div class="en">أربعة، كلهم بيتسألوا</div></div></div>
+
+  <div class="card search">
+    <h3>الأسئلة التلاتة اللي الـ heuristics بترد عليها</h3>
+    <ul>
+      <li>أنهي <span class="k">متغير</span> نخصّصه بعد كده؟ (variable ordering)</li>
+      <li>بأي <span class="k">ترتيب</span> نجرّب قيمه؟ (value ordering)</li>
+      <li>نكتشف <span class="k">الفشل</span> بدري إزاي؟ (failure detection)</li>
+    </ul>
+  </div>
+
+  <div class="card search">
+    <h3>1) Most constrained variable — MRV</h3>
+    <p><span class="k">minimum remaining values</span>: اختار المتغير اللي عنده <span class="k">أقل عدد قيم قانونية</span> فاضلة.</p>
+    <p>ليه؟ لأنه أقرب ما يفشل، فبتكتشف الفشل بدري بدل ما تكمل وتكتشفه متأخر.</p>
+  </div>
+
+  <div class="card search">
+    <h3>2) Most constraining variable — degree</h3>
+    <p>لما يحصل تعادل في MRV، اختار المتغير اللي بيفرض قيود على <span class="k">أكبر عدد</span> من المتغيرات الباقية (أكبر degree).</p>
+    <p>هو <span class="k">tie-breaker</span> للـ MRV، مش بديل عنه.</p>
+  </div>
+
+  <div class="card search">
+    <h3>3) Least constraining value — LCV</h3>
+    <p>ده لترتيب <span class="k">القيم</span> مش المتغيرات: اختار القيمة اللي <span class="k">بتشيل أقل عدد</span> من القيم عند الجيران.</p>
+    <p>الفكرة: تسيب أكبر مجال للباقي، فاحتمال إنك ترجع (backtrack) يقل.</p>
+  </div>
+
+  <div class="card search">
+    <h3>4) Forward checking</h3>
+    <p>بعد كل تخصيص، شوف الجيران غير المخصصين وامسح من domains بتاعتهم أي قيمة بقت متعارضة. لو domain بقى <span class="k">فاضي</span>، ارجع على طول من غير ما تكمّل.</p>
+    <p class="note">ده "نظر لقدام" مبني على التخصيص الحالي بس، وده اللي بيفرقه عن الـ constraint propagation الكامل اللي بيشوف قيود مش مرتبطة بالتخصيص الحالي.</p>
+  </div>
+
+  <div class="card search">
+    <h3>MRV على Map Coloring — خطوة بخطوة</h3>
+    <div class="tbl"><table>
+      <tr><th>الخطوة</th><th>التخصيص</th><th>الـ domains الباقية</th></tr>
+      <tr><td>0</td><td>—</td><td class="ltr">WA {R,G,B} NT {R,G,B} SA {R,G,B} Q {R,G,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
+      <tr><td>1</td><td class="ltr">WA = red</td><td class="ltr">NT {G,B} SA {G,B} Q {R,G,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
+      <tr><td>2</td><td class="ltr">NT = green</td><td class="ltr">SA {B} Q {R,B} NSW {R,G,B} V {R,G,B} T {R,G,B}</td></tr>
+      <tr><td>3</td><td class="ltr">SA = blue</td><td class="ltr">Q {R} NSW {R,G} V {R,G,B} T {R,G,B}</td></tr>
+      <tr><td>4</td><td class="ltr">Q = red</td><td class="ltr">NSW {G} V {R,G,B} T {R,G,B}</td></tr>
+      <tr><td>5</td><td class="ltr">NSW = green</td><td class="ltr">V {R,B} T {R,G,B}</td></tr>
+      <tr><td>6</td><td class="ltr">V = red</td><td class="ltr">T {R,G,B}</td></tr>
+      <tr><td>7</td><td class="ltr">T = red</td><td class="ltr">خلصت</td></tr>
+    </table></div>
+    <p>اقرأ الجدول كده: بعد <code>WA=red</code>، الـ MRV بيبص على أقل domain. NT و SA بقى عندهم <code>{G,B}</code> (2 قيم) والباقي 3، فالتعادل بينهم. NT اتاختارت (زي ترتيب السلايد)، وبعدها SA بقى عندها <code>{B}</code> لوحدها، فالـ MRV بياخدها على طول.</p>
+    <p><span class="pill ok">مفيش backtracking</span> هنا، لأن كل اختيار كان مضبوط. الـ heuristics بتقلل الاحتمال، مش بتمنعه.</p>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ الـ Heuristics</h3>
+    <ul>
+      <li><span class="k">MRV = variable</span>، <span class="k">LCV = value</span>. السؤال اللي بيقلبهم هو أشهر فخ في السكشن ده.</li>
+      <li><span class="k">Most constraining variable</span> مش معناه "المتغير اللي عنده أكبر domain"، بالعكس هو اللي بيقيّد غيره أكتر.</li>
+      <li><span class="k">Forward checking</span> مش بيغيّر ترتيب المتغيرات. هو بيقلل الـ domains وبيوقف الفرع بدري.</li>
+      <li><span class="k">MRV بيقلل الـ branching</span>، لكنه مش بيضمن إن أول حل تلاقيه هو الأمثل في كل المسائل. هو heuristic.</li>
+      <li>الـ heuristics بتضيف شغل في كل خطوة، لكنها بتقلل عدد الـ nodes بكتير. المقايضة دي هي الإجابة لو سألك "ليه نستخدمها".</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="prop">
+  <div class="head"><div class="num">10</div><div><h2>Constraint Propagation و Local Search</h2><div class="en">اللي السلايد بيسميهم من غير تفصيل</div></div></div>
+
+  <div class="card search">
+    <h3>Constraint propagation (arc consistency)</h3>
+    <p>الفكرة: قلّل الـ domains <span class="k">قبل</span> ما تبحث، بحيث كل قيمة فاضلة عند متغير يبقى ليها <span class="k">دعم</span> عند جيرانه.</p>
+    <p><span class="k">Arc consistency</span> بين X و Y: كل قيمة في <code>D(X)</code> لازم يكون ليها قيمة متوافقة في <code>D(Y)</code>. لو مفيش، امسحها من <code>D(X)</code>.</p>
+    <ol class="steps">
+      <li>حط كل الأقواس (X, Y) في queue.</li>
+      <li>اسحب قوس (X, Y) واعمل <span class="k">Revise</span>: امسح من <code>D(X)</code> أي قيمة ملهاش دعم في <code>D(Y)</code>.</li>
+      <li>لو <code>D(X)</code> بقى <span class="k">فاضي</span> → المسألة فشلت، ارجع (backtrack).</li>
+      <li>لو <code>D(X)</code> اتغيّر وباقي فيه قيم → حط أقواس (C, X) في الـ queue تاني.</li>
+      <li>كرّر لحد ما الـ queue تفضى.</li>
+    </ol>
+    <p class="note">ده الـ AC-3. الفرق عن forward checking: forward checking بيبص على جيران المتغير اللي لسه اتخصّص بس، والـ propagation بيشتغل على القيود كلها لحد ما تستقر.</p>
+  </div>
+
+  <div class="card search">
+    <h3>Local search (min-conflicts)</h3>
+    <p>بدل ما تبني الحل خطوة خطوة، ابدأ بـ <span class="k">تخصيص كامل</span> (حتى لو غلط)، وبعدين عدّل.</p>
+    <ol class="steps">
+      <li>ابدأ بتخصيص كامل لكل المتغيرات (random).</li>
+      <li>لاقي المتغيرات اللي في <span class="k">تعارض</span>.</li>
+      <li>اختار واحد منهم، وحدّد القيمة اللي بتكسر <span class="k">أقل عدد</span> قيود (min-conflicts).</li>
+      <li>كرّر لحد ما مفيش تعارض = solution، أو توصل لحد أقصى من الخطوات.</li>
+    </ol>
+    <p>بيشتغل كويس جداً مع n-queens بأحجام كبيرة، لكنه <span class="k">incomplete</span>: مش مضمون يلاقي حل، ومش مضمون يكون الأمثل.</p>
+  </div>
+
+  <div class="card search">
+    <h3>مقارنة سريعة (سؤال "قارن")</h3>
+    <div class="tbl"><table>
+      <tr><th>الطريقة</th><th>بتبدأ إزاي</th><th>بتضمن الحل؟</th></tr>
+      <tr><td class="k">Backtracking</td><td>تخصيص متغير واحد في المرة، DFS</td><td>أيوه (بتلاقي حل لو موجود، بس ممكن تبطأ)</td></tr>
+      <tr><td class="k">Backtracking + heuristics</td><td>نفسه + ترتيب أذكى للمتغيرات والقيم</td><td>أيوه، وأسرع بكتير عملياً</td></tr>
+      <tr><td class="k">Constraint propagation</td><td>تقليل الـ domains بالقيود</td><td>بيكشف الفشل بدري، وبيتدمج مع البحث</td></tr>
+      <tr><td class="k">Local search</td><td>تخصيص كامل وبعدين تعديل</td><td>لأ، incomplete</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card trap">
+    <h3>فخاخ القسم ده</h3>
+    <ul>
+      <li><span class="k">Local search ≠ search على شجرة</span>: مفيش fringe ولا backtracking، بيعدّل في حل كامل.</li>
+      <li><span class="k">min-conflicts</span> بتختار القيمة اللي بتكسر أقل قيود، مش القيمة اللي بتصلح كل حاجة.</li>
+      <li><span class="k">Arc consistency مش بتحل المسألة لوحدها</span> في العادة، بتقلل المساحة والبحث بيكمّل.</li>
+      <li>السلايد بيسمي forward checking "heuristic" رابع. لو السؤال قال "اذكر الـ heuristics" اكتب الأربعة زي ما هما: MRV، most constraining variable، LCV، forward checking.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="traps" class="pagebreak">
+  <div class="head"><div class="num">11</div><div><h2>الفخاخ كلها في صفحة واحدة</h2><div class="en">اقراها قبل ما تدخل</div></div></div>
+
+  <div class="card trap">
+    <h3>Planning و STRIPS</h3>
+    <ul>
+      <li>خطة صحيحة = كل أكشن <span class="k">applicable في لحظته</span> + الـ goal اتحقق. الاتنين مع بعض.</li>
+      <li>كل الـ preconditions بـ <span class="k">AND</span>. واحدة ناقصة = الأكشن مش applicable.</li>
+      <li>الـ <code>not</code> في الـ postcondition = <span class="k">delete</span>. لو نسيته، الحالة بتتناقض.</li>
+      <li>Monkey: الصندوق يوصل B <span class="k">قبل</span> ClimbUp. الـ plan 4 أكشنز: Move، MoveBox، ClimbUp، TakeBananas.</li>
+      <li>Hanoi: الحد الأدنى <span class="k">2<sup>n</sup> − 1</span>. لـ 3 أقراص = 7.</li>
+      <li>السلايد فيه <code>ClimbUp</code> مكتوب مرتين، والتاني بـ <code>BananasAt</code>. ده خطأ مطبعي، الصح <code>BoxAt</code>.</li>
+    </ul>
+  </div>
+
+  <div class="card trap">
+    <h3>CSP</h3>
+    <ul>
+      <li>التعريف: <span class="k">(X, D, C)</span>. وكل constraint <span class="k">(t, R)</span>.</li>
+      <li>الـ solution = <span class="k">evaluation</span> بتحقق <span class="k">كل</span> الـ constraints. واحد مكسور = مفيش حل.</li>
+      <li>الـ relation بتاعة <code>≠</code> على 3 ألوان = <span class="k">6 tuples</span> (السلايد كتب 5 وناسي <code>(green,red)</code>).</li>
+      <li><span class="k">T جزيرة</span>، ملهاش قيود. متخترعش قيد <code>V ≠ T</code>.</li>
+      <li>Backtracking = <span class="k">DFS</span>، والـ branching <span class="k">b = d</span>.</li>
+      <li><span class="k">MRV</span> بيختار المتغير، <span class="k">LCV</span> بتختار القيمة. متقلبهم.</li>
+      <li><span class="k">Most constraining variable</span> = tie-breaker للـ MRV.</li>
+      <li><span class="k">Forward checking</span> بيمسح من domains الجيران ويوقف الفرع بدري.</li>
+      <li><span class="k">Local search</span> incomplete، بيبدأ من حل كامل وبيعدّل بـ min-conflicts.</li>
+      <li>التطبيقات: <span class="k">assignment، timetabling، transportation scheduling، factory scheduling</span>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="quiz">
+  <div class="head"><div class="num">12</div><div><h2>اختبر نفسك</h2><div class="en">اضغط على السؤال تشوف الإجابة</div></div></div>
+
+  <details><summary>إيه الفرق بين الـ precondition والـ postcondition؟</summary>
+    <p>الـ precondition شرط لازم يكون <span class="k">صح قبل</span> الأكشن عشان ينفع يتنفذ. الـ postcondition هو التغيير اللي بيحصل <span class="k">بعده</span> (add list بيضيف، delete list بيمسح).</p></details>
+
+  <details><summary>خطة فيها كل الأكشنز الصح بس بترتيب غلط، تنفع؟</summary>
+    <p>لأ. الـ plan لازم يكون فيه كل أكشن applicable وقت تنفيذه. أكشن preconditions بتاعته مش متحققة = خطة باطلة، حتى لو آخر حالة شكلها صح.</p></details>
+
+  <details><summary>ليه STRIPS مهم؟ اذكر 3 أسباب.</summary>
+    <p>بيرتّب الأكشنز في الترتيب الصح، وبيتحقق إيه اللي لازم يكون صح قبل الأكشن، وبيوصف إزاي الأكشن بيغيّر الحالة. (والرابع: أساس لغات الـ automated planning.)</p></details>
+
+  <details><summary>عرّف CSP بشكلها الرياضي.</summary>
+    <p>Triple <code>(X, D, C)</code>: X مجموعة متغيرات، D الـ domains، C مجموعة constraints. كل constraint زوج <code>(t, R)</code>، و t tuple من المتغيرات و R relation من tuples القيم. الحل = evaluation بتحقق كل القيود.</p></details>
+
+  <details><summary>اكتب الـ relation للقيد WA ≠ NT.</summary>
+    <p class="ltr">{(red,green), (red,blue), (green,red), (green,blue), (blue,red), (blue,green)}</p>
+    <p>6 أزواج، لأن كل زوج لازم يبقى مختلف. (السلايد كتب 5 وناسي (green,red).)</p></details>
+
+  <details><summary>ليه بنقول b = d في الـ backtracking؟</summary>
+    <p>لأننا بنخصّص متغير واحد في كل node، فالفروع هي قيم الـ domain بتاعه، وعددها d. الـ commutative بتاعة التخصيصات هي اللي بتخلينا مش محتاجين نجرّب كل ترتيبات المتغيرات.</p></details>
+
+  <details><summary>MRV ولا LCV؟ وإيه الفرق؟</summary>
+    <p>MRV = most constrained variable: بيختار <span class="k">المتغير</span> اللي عنده أقل قيم قانونية فاضلة. LCV = least constraining value: بتختار <span class="k">القيمة</span> اللي بتقيّد الجيران أقل. الأول لترتيب المتغيرات، والتاني لترتيب القيم.</p></details>
+
+  <details><summary>ليه الـ local search مش مضمون؟</summary>
+    <p>لأنه incomplete: بيعدّل في حل كامل وممكن يفضل يلف أو يقف في حد أقصى من الخطوات من غير ما يلاقي حل. ميزته إنه سريع جداً في مسائل كبيرة زي n-queens.</p></details>
+
+  <details><summary>4 أقراص في Hanoi، كام حركة؟</summary>
+    <p><code>2⁴ − 1 = 15</code> حركة.</p></details>
+
+  <details><summary>إيه اللي بيحصل لو domain متغير بقى فاضي في forward checking؟</summary>
+    <p>معناها إن التخصيص الحالي غلط، فبترجع (backtrack) على طول من غير ما تكمّل باقي المتغيرات. ده فايدة الـ forward checking: كشف الفشل بدري.</p></details>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="ten" class="pagebreak">
+  <div class="head"><div class="num">13</div><div><h2>لو مش فاضل غير 10 دقايق</h2><div class="en">اللي تحفظه وتقف</div></div></div>
+
+  <div class="card sum">
+    <h3>Planning</h3>
+    <ul>
+      <li><span class="k">3 أجزاء</span>: initial state، actions (preconditions + effects)، goal state.</li>
+      <li><span class="k">plan</span> = ترتيب أكشنز بيحوّل الـ initial لحالة بتحقق الـ goal.</li>
+      <li>الخطة صح لو <span class="k">كل أكشن applicable في وقته</span> والـ goal اتحقق.</li>
+    </ul>
+  </div>
+
+  <div class="card sum">
+    <h3>STRIPS</h3>
+    <ul>
+      <li>طريقة automated planning بتمثّل initial/goal/actions بـ preconditions و postconditions.</li>
+      <li>أهميته: ترتيب الأكشنز، التحقق قبل التنفيذ، وصف التغيير، أساس لغات الـ planning.</li>
+      <li>التنفيذ: <span class="k">preconditions كلها صح؟</span> → طبّق الـ effects (add/delete) → لو لأ اتخطى.</li>
+      <li>Monkey: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code> = 4 أكشنز.</li>
+      <li>Hanoi: <code>Unstack(1,2) → Unstack(2,3) → stack(1,2) → move(3) → Unstack(1,2) → stack(2,3) → stack(1,2)</code> = 7.</li>
+      <li>Hanoi عدد الحركات: <span class="k">2<sup>n</sup> − 1</span>. 3 أقراص = 7، 4 = 15.</li>
+    </ul>
+  </div>
+
+  <div class="card sum">
+    <h3>CSP</h3>
+    <ul>
+      <li><span class="k">(X, D, C)</span>، وكل constraint <span class="k">(t, R)</span>، والحل evaluation بتحقق كل القيود.</li>
+      <li>Map coloring: X = {WA,NT,SA,Q,NSW,V,T}، D = {Red,Green,Blue}، C = الجيران بألوان مختلفة. T جزيرة.</li>
+      <li>التطبيقات: <span class="k">assignment، timetabling، transportation، factory scheduling</span>.</li>
+      <li>الحل: backtracking (b = d، DFS، uninformed، n ≈ 25)، constraint propagation، local search.</li>
+      <li>الـ heuristics: <span class="k">MRV</span> (أقل قيم فاضلة)، <span class="k">most constraining variable</span> (tie-breaker)، <span class="k">LCV</span> (أقل تقييد للجيران)، <span class="k">forward checking</span> (امسح من domains الجيران).</li>
+      <li>Local search = min-conflicts، بيبدأ بحل كامل، و<span class="k">incomplete</span>.</li>
+    </ul>
+  </div>
+
+  <div class="card sum">
+    <h3>لو نسيت كل حاجة، افتكر التلاتة دول</h3>
+    <ol>
+      <li>الخطة مش سلسلة حركات، هي حركات <span class="k">applicable</span> بالترتيب.</li>
+      <li>CSP = متغيرات + domains + قيود، والحل بيحققهم <span class="k">كلهم</span>.</li>
+      <li><span class="k">MRV للمتغير، LCV للقيمة</span>.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>اتجمع من ملفاتك: <span class="ltr">01-planning-slides.pdf</span> و<span class="ltr">02-csp.pdf</span> وصور المحاضرة.</p>
+  <p>الجزء اللي مش في السلايد بالتفصيل (add/delete lists، AC-3، min-conflicts) اتأكد من:
+    <a href="https://cs.ru.nl/~peterl/teaching/KeR/actions.pdf">STRIPS operators</a> ·
+    <a href="https://courses.grainger.illinois.edu/cs440/fa2024/lectures/csp.html">AC-3</a> ·
+    <a href="https://inst.eecs.berkeley.edu/~cs188/textbook/csp/local-search.html">Local search</a>
+  </p>
+  <p>كل الأرقام والـ traces اتشغلت واتأكدت، مش مكتوبة من الذاكرة.</p>
+</footer>
+
+</div>
+
+<a class="top" href="#">▲ فوق</a>
+
+<script>
+(function(){
+  var chips = document.getElementById('chips');
+  var links = Array.prototype.slice.call(chips.querySelectorAll('a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function setActive(i){
+    links.forEach(function(a,j){ a.classList.toggle('on', i===j); });
+    if(i>=0){
+      var a=links[i];
+      var r=a.getBoundingClientRect(), cr=chips.getBoundingClientRect();
+      if(r.left < cr.left || r.right > cr.right){
+        a.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+      }
+    }
+  }
+  function onScroll(){
+    var best=-1, bestTop=-1e9;
+    for(var i=0;i<secs.length;i++){
+      if(!secs[i]) continue;
+      var top = secs[i].getBoundingClientRect().top - 80;
+      if(top <= 0 && top > bestTop){ bestTop = top; best = i; }
+    }
+    setActive(best);
+  }
+  links.forEach(function(a,i){
+    a.addEventListener('click', function(){ setActive(i); });
+  });
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+<script>
+(function(){
+  function run(){
+    try{
+      if(!window.matchMedia||!window.matchMedia('(max-width:560px)').matches) return;
+      var ws=document.querySelectorAll('.tbl');
+      for(var i=0;i<ws.length;i++){
+        var w=ws[i], t=w.querySelector('table');
+        if(!t||t.classList.contains('stack')) continue;
+        var pw=t.style.width, pws=t.style.whiteSpace;
+        t.style.whiteSpace='nowrap'; t.style.width='max-content';
+        var nat=t.getBoundingClientRect().width;
+        t.style.width=pw; t.style.whiteSpace=pws;
+        if(nat<=w.clientWidth*1.08) continue;
+        var rows=t.rows, head=rows[0];
+        head.classList.add('hrow');
+        for(var r=1;r<rows.length;r++){
+          for(var c=0;c<rows[r].cells.length;c++){
+            var lbl=head.cells[c]?head.cells[c].textContent.trim():'';
+            if(lbl==='#'||lbl==='No'||lbl==='no') lbl='خطوة';
+            if(lbl) rows[r].cells[c].setAttribute('data-label',lbl);
+          }
+        }
+        t.classList.add('stack'); w.classList.add('stacked');
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
+})();
+</script>
+</body>
+</html>
