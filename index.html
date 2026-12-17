@@ -390,6 +390,7 @@ bdi{unicode-bidi:isolate}
     <section class="panel" id="p-strips" data-key="strips">
       <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">02</bdi></span>
       <h2>STRIPS — تمارين</h2>
+      <div class="dec" style="border-color:#8d3444"><div class="dt">خطأ في سلايد المحاضرة</div><div class="dm">جدول الـ actions في <b>Presentation</b> فيه صف <b>ClimbUp</b> مكرر مرتين، والتاني فيه شرط <code>BananasAt(Location)</code>. ده <b>typo</b> مش operator حقيقي: اللي بياخد الموز هو <b>TakeBananas</b>، وClimbUp شروطها <code>At(L) · BoxAt(L) · Level(low)</code> وبس.</div></div>
       <p class="sub">الأكشنز هنا هي تمارين AIMA للـ monkey and bananas: <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
 
       <div class="levelbar" id="stripsLv"></div>
@@ -449,11 +450,30 @@ bdi{unicode-bidi:isolate}
       <h2>Towers of Hanoi</h2>
       <p class="sub">دوس على عمود تاخد القرص اللي فوقه، ودوس على عمود تاني تحطه. قرص كبير فوق أصغر = مرفوض.</p>
 
+      <div class="statebox">
+        <div class="slabel">نفس الحالة، مكتوبة بطريقتين — prefix و infix</div>
+        <div class="logline"><b>S12</b> · prefix: <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
+        <div class="logline"><b>Presentation</b> · infix: <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
+        <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. نفس المعنى، والـ pre/post في السلايد مكتوبة بنفس أسلوب الـ prefix (قائمة الشروط قبل الحركة، والقائمة اللي بتتغيّر بعدها).</p>
+      </div>
+
       <div class="levelbar" id="hanoiLv"></div>
       <div class="gameline" id="hanoiMeta"></div>
 
       <div class="hanoi" id="hanoi"></div>
       <div class="predstrip" id="hanoiPreds"></div>
+      <div class="predstrip" id="hanoiInfix"></div>
+
+      <div class="statebox">
+        <div class="slabel">تراس السلايد (Presentation · سلايد 09) — 7 حركات بالترتيب</div>
+        <div class="levelbar" id="hanoiGuide"></div>
+        <div class="btnrow">
+          <button class="ghost" id="hanoiBack">إعادة</button>
+          <button class="ghost" id="hanoiStep">خطوة ›</button>
+          <button class="primary" id="hanoiPlay">شغّل الـ7</button>
+        </div>
+        <p class="cap" id="hanoiGuideCap">كل ضغطة = حركة واحدة بس، والقرص بيتشال لفوق الأول وبعدين بيتحرك وينزل — مفيش قفز ولا طيران.</p>
+      </div>
       <div class="fb" id="hanoiFb"></div>
       <div class="btnrow">
         <button class="ghost" id="hanoiSolve">شوف الحل</button>
@@ -474,7 +494,7 @@ bdi{unicode-bidi:isolate}
       <div class="statebox">
         <div class="slabel">الـ constraint كزوج (t, R): WA ≠ NT</div>
         <div class="predstrip" id="cspTuples"></div>
-        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. السلايد كتبت 5، والصح 6 (الستة كلهم تحت).</p>
+        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. السلايد كتبت 5، والصح 6 (الستة كلهم تحت) — الناقص هو <b>(Green, Red)</b>.</p>
       </div>
       <p class="cap"><b>ليه CSP أحسن من search عادي؟</b> الـ state بيتبني من assignments والقيود بتحكم قبل ما تكمّل — فالـ branching بيقل جداً.</p>
       <div class="quiz" data-step="5"></div>
@@ -1006,7 +1026,7 @@ const MonkeyGame = (() => {
       goalTxt: '<code>Have(Bananas)</code>',
       acts: [['Move', 'A', 'C'], ['MoveBox', 'C', 'B'], ['ClimbUp', 'B'], ['TakeBananas', 'B']],
       sol: [['Move', 'A', 'C'], ['MoveBox', 'C', 'B'], ['ClimbUp', 'B'], ['TakeBananas', 'B']],
-      cap: 'الحل زي السكشن: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code>.'
+      cap: 'الحل بالحرف: <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code> — والـ MoveBox بتحرّك الصندوق <b>والقرد</b> مع بعض. الحالة النهائية: <code>At(B) · BoxAt(B) · Level(high) · Have(Bananas)</code>.'
     },
     {
       id: 2, name: '2 · من غير مساعدة', hint: false,
@@ -1324,7 +1344,7 @@ const MonkeyGame = (() => {
     t += 0.016;
     const azz = az + (userMoved ? 0 : Math.sin(t * 0.18) * 0.05);
     const tx = monkey ? monkey.position.x : 0;
-    lookX += (tx - lookX) * 0.07;
+    if (!(monkey && monkey.userData.moving)) lookX += (tx - lookX) * 0.12;
     camera.position.set(lookX + Math.sin(azz) * Math.cos(el) * dist, 0.95 + Math.sin(el) * dist, Math.cos(azz) * Math.cos(el) * dist);
     camera.lookAt(lookX, 0.90, 0);
     fpsTick();
@@ -1383,8 +1403,9 @@ const MonkeyGame = (() => {
 
   async function walk(fromX, toX, dur) {
     monkey.userData.moving = true;
+    lookX = (fromX + toX) / 2;
     monkey.rotation.y = toX < fromX ? Math.PI / 2 : -Math.PI / 2;
-    await tween(dur, p => { monkey.position.x = fromX + (toX - fromX) * p; monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.10; });
+    await tween(dur, p => { monkey.position.x = fromX + (toX - fromX) * p; monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.03; });
     monkey.userData.moving = false;
     monkey.rotation.y = 0;
     monkey.position.y = 0;
@@ -1395,14 +1416,17 @@ const MonkeyGame = (() => {
     else if (schema === 'MoveBox') {
       const b0 = POS[f.box], b1 = POS[tt.box];
       monkey.userData.moving = true;
+      lookX = (POS[f.at] + POS[tt.at]) / 2;
       monkey.rotation.y = b1 < b0 ? Math.PI / 2 : -Math.PI / 2;
       await tween(1000, p => {
         box.position.x = b0 + (b1 - b0) * p;
         monkey.position.x = POS[f.at] + (POS[tt.at] - POS[f.at]) * p;
-        monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.1;
+        monkey.position.z = MZ + 0.65 * Math.min(1, p * 4);
+        monkey.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.03;
       });
+      await tween(300, p => { monkey.position.z = MZ + 0.65 * (1 - p); });
       monkey.userData.moving = false; monkey.rotation.y = 0;
-      monkey.position.y = 0;
+      monkey.position.y = 0; monkey.position.z = MZ;
     }
     else if (schema === 'ClimbUp') await tween(700, p => { monkey.position.y = BOX_TOP * p; monkey.position.z = MZ * (1 - p); });
     else if (schema === 'ClimbDown') await tween(700, p => { monkey.position.y = BOX_TOP * (1 - p); monkey.position.z = MZ * p; });
@@ -1560,6 +1584,58 @@ const HanoiGame = (() => {
       });
     });
   }
+  function infix() {
+    const out = [];
+    RODS.forEach(r => {
+      const p = pegs[r];
+      if (!p.length) { out.push(`Empty(${r})`); return; }
+      out.push(`On(${r}, ${p[0]})`);
+      for (let i = 1; i < p.length; i++) out.push(`On(${p[i - 1]}, ${p[i]})`);
+      out.push(`Clear(${p[p.length - 1]})`);
+    });
+    return out;
+  }
+  const GUIDE = [['A', 'C'], ['A', 'B'], ['C', 'B'], ['A', 'C'], ['B', 'A'], ['B', 'C'], ['A', 'C']];
+  let gIdx = 0;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const SP = () => (window.__hanoiSlow || 1);
+  async function animateMove(from, to) {
+    const lbl = moveLabel(from, to);
+    const d = pegs[from][pegs[from].length - 1];
+    const el = host.querySelector(`.disk[data-disk="${d}"]`);
+    const lift = 34 + (N + 1) * 24;
+    if (el) { el.style.bottom = lift + 'px'; await sleep(170 * SP()); el.style.left = PCT[to] + '%'; await sleep(280 * SP()); }
+    pegs[from].pop(); pegs[to].push(d);
+    moves++; sel = null; log.push(lbl.text);
+    render();
+    await sleep(220 * SP());
+  }
+  function renderGuide() {
+    const host2 = $('#hanoiGuide');
+    if (!host2) return;
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const [f, t] = GUIDE[i];
+      const done = i < gIdx;
+      html += '<button class="lvl ' + (done ? 'on' : '') + '" data-g="' + i + '">' + (i + 1) + ' · ' + (f + '→' + t) + '</button>';
+    }
+    host2.innerHTML = html;
+    host2.querySelectorAll('button[data-g]').forEach(b => b.addEventListener('click', async () => {
+      if (busy) return;
+      await runTo(+b.dataset.g + 1);
+    }));
+  }
+  async function runTo(k) {
+    if (busy) return;
+    if (N !== 3) { setLevel(3); await sleep(60); }
+    busy = true;
+    reset();
+    for (let i = 0; i < k; i++) {
+      await animateMove(GUIDE[i][0], GUIDE[i][1]);
+      gIdx = i + 1; renderGuide();
+    }
+    busy = false;
+  }
   function preds() {
     const out = [];
     RODS.forEach(r => {
@@ -1584,7 +1660,9 @@ const HanoiGame = (() => {
   }
   function render() {
     layout();
-    $('#hanoiPreds').innerHTML = preds().map(p => `<span class="pred on">${p}</span>`).join('');
+    $('#hanoiPreds').innerHTML = '<span class="pred on" style="opacity:.6">S12 · prefix</span>' + preds().map(p => `<span class="pred on">${p}</span>`).join('');
+    if ($('#hanoiInfix')) $('#hanoiInfix').innerHTML = '<span class="pred on" style="opacity:.6">Presentation · infix</span>' + infix().map(p => `<span class="pred on">${p}</span>`).join('');
+    renderGuide();
     const solvedNow = pegs.C.length === N;
     $('#hanoiMeta').innerHTML = `<span>أقراص: <b>${N}</b></span><span>حركاتك: <b>${moves}</b></span><span>الأقل: <b>${optimal()}</b> <code>2^${N}−1</code></span>${log.length ? '<span>آخر حركة: <code>' + log[log.length - 1] + '</code></span>' : ''}`;
     $('#hanoiCap').innerHTML = `<b>عدد الحركات = 2ⁿ − 1.</b> ${N} أقراص = ${optimal()}. أسماء الحركات زي السكشن: <code>Unstack</code> / <code>stack</code> / <code>move</code>.`;
@@ -1599,14 +1677,18 @@ const HanoiGame = (() => {
     if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     showFb('hanoiFb', '✕ ' + text, 'bad');
   }
-  function tryMove(from, to) {
+  function canMove(from, to) {
     const d = pegs[from][pegs[from].length - 1];
     const top = pegs[to][pegs[to].length - 1];
     if (top && top < d) { fail(`القرص ${d} أكبر من القرص ${top}. قرص كبير مينفعش يتحط فوق أصغر.`, d); return false; }
-    const lbl = moveLabel(from, to);
-    pegs[from].pop(); pegs[to].push(d);
-    moves++; sel = null; log.push(lbl.text);
     hideFb('hanoiFb');
+    return true;
+  }
+  function tryMove(from, to) {
+    if (!canMove(from, to)) return false;
+    const d = pegs[from][pegs[from].length - 1];
+    pegs[from].pop(); pegs[to].push(d);
+    moves++; sel = null; log.push(moveLabel(from, to).text);
     render();
     return true;
   }
@@ -1619,7 +1701,7 @@ const HanoiGame = (() => {
       if (!pegs[r].length) { showFb('hanoiFb', `rod_${r} فاضي.`, ''); return; }
       sel = r; render();
     } else if (sel === r) { sel = null; render(); }
-    else { const from = sel; if (!tryMove(from, r)) { sel = null; layout(); } }
+    else { const from = sel; if (!canMove(from, r)) { sel = null; layout(); return; } busy = true; animateMove(from, r).then(() => { busy = false; }); }
   });
   function solution(n, from, to, via, out) {
     if (n === 0) return out;
@@ -1631,7 +1713,7 @@ const HanoiGame = (() => {
   function reset() {
     pegs = { A: [], B: [], C: [] };
     for (let d = N; d >= 1; d--) pegs.A.push(d);
-    moves = 0; sel = null; busy = false; log = [];
+    moves = 0; sel = null; busy = false; log = []; gIdx = 0;
     hideFb('hanoiFb');
     rebuild(); render();
   }
@@ -1657,6 +1739,9 @@ const HanoiGame = (() => {
   levelBar('hanoiLv', 'hanoi', LEVELS, 2, setLevel);
   $('#hanoiSolve').addEventListener('click', solve);
   $('#hanoiReset').addEventListener('click', () => { if (!busy) reset(); });
+  $('#hanoiStep').addEventListener('click', () => { if (busy) return; if (N !== 3) setLevel(3); if (gIdx >= 7) { reset(); return; } busy = true; animateMove(GUIDE[gIdx][0], GUIDE[gIdx][1]).then(() => { gIdx++; renderGuide(); busy = false; }); });
+  $('#hanoiPlay').addEventListener('click', () => { runTo(7); });
+  $('#hanoiBack').addEventListener('click', () => { if (busy) return; reset(); renderGuide(); });
   window.addEventListener('resize', () => layout());
   document.addEventListener('panel:show', e => { if (e.detail === 'hanoi') setTimeout(layout, 60); });
   setLevel(2);
@@ -2033,7 +2118,7 @@ function renderSlideView(host) {
   });
   h += '<div class="dec"><div class="dt">الخلاصة</div><div class="dm">الاتنين تلوين صحيح بيحقق كل القيود: ' +
     SLIDE_SEQ.map(p => '<b>' + p[0] + '</b>=' + COLNAME[p[1]]).join(' · ') +
-    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span></div></div>';
+    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span><br><span style="color:#ffc2c8">تصحيح للسلايد: مكتوب إن SA عندها 4 حدود — الصح <b>5</b> (WA, NT, Q, NSW, V).</span></div></div>';
   host.innerHTML = h;
 }
 function renderMrv() {
