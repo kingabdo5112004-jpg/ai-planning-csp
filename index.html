@@ -397,7 +397,35 @@ details.guided[open] summary{margin-bottom:8px}
     <section class="panel" id="p-strips" data-key="strips">
       <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">02</bdi></span>
       <h2>STRIPS — تمارين</h2>
-      <div class="dec" style="border-color:#8d3444"><div class="dt">خطأ في سلايد المحاضرة</div><div class="dm">جدول الـ actions في <b>Presentation</b> فيه صف <b>ClimbUp</b> مكرر مرتين، والتاني فيه شرط <code>BananasAt(Location)</code>. ده <b>typo</b> مش operator حقيقي: اللي بياخد الموز هو <b>TakeBananas</b>، وClimbUp شروطها <code>At(L) · BoxAt(L) · Level(low)</code> وبس.</div></div>
+      <div class="statebox" id="stripsAlgoBox">
+        <div class="slabel">الخوارزمية نفسها — Lecture 6 · سلايد 12 (ونفس النص في الكتاب ص.198)</div>
+        <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.72rem;line-height:1.55;margin:8px 0 0;color:#dbe9f5">STRIPS(initstate, goals, ops)
+  Let currentstate be initstate;
+  For each goal in goals do
+     If goal cannot be proven in current state
+        Pick an operator instance, op, s.t. goal ∈ adds(op);
+        /* Solve preconditions */
+        STRIPS(currentstate, preconds(op), ops);
+        /* Apply operator */
+        currentstate := currentstate + adds(op) − dels(ops);
+  /* Patch any clobbered goals */
+  Let rgoals be anyrandum goals which are not provable in currentstate;
+  STRIPS(currentstate, rgoals, ops).</pre>
+        <p class="cap" style="margin-top:8px">مكتوبة بالحرف زي السلايد. كلمة <code>anyrandum</code> غلطة إملائية في الأصل (المقصود any random) — سايبينها زي ما هي عشان تعرفها لو شفتها في الامتحان.</p>
+      </div>
+
+      <div class="statebox">
+        <div class="slabel">نفس الخوارزمية شغّالة على مسألة القرد — خطوة خطوة</div>
+        <div class="gameline" id="stripsStepMeta"></div>
+        <div id="stripsStepBody"></div>
+        <div class="btnrow">
+          <button class="ghost" id="stripsPrev">‹ خطوة</button>
+          <button class="primary" id="stripsNext">خطوة ›</button>
+          <button class="ghost" id="stripsPlay">شغّل</button>
+        </div>
+      </div>
+
+      <div class="dec" style="border-color:#8d3444"><div class="dt">غلطة في الكتاب (مش في السلايد)</div><div class="dm">الكتاب ص.199 فيه صف <b>ClimbUp</b> زيادة بشرط <code>BananasAt(Location)</code>. ده <b>typo</b> في الكتاب: سلايدات Lecture 6 (13 و14) بتطبع ClimbUp مرة واحدة بشروط <code>At(L), BoxAt(L), Level(low)</code>، والـ operator اللي بياخد الموز هو <b>TakeBananas</b>.</div></div>
       <p class="sub">الأكشنز هنا هي تمارين AIMA للـ <bdi dir="ltr">monkey and bananas:</bdi> <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
 
       <div class="levelbar" id="stripsLv"></div>
@@ -477,10 +505,12 @@ details.guided[open] summary{margin-bottom:8px}
       <p class="sub">دوس على عمود تاخد القرص اللي فوقه، ودوس على عمود تاني تحطه. قرص كبير فوق أصغر = مرفوض.</p>
 
       <div class="statebox">
-        <div class="slabel">نفس الحالة، مكتوبة بطريقتين — prefix و infix</div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>S12</b> · prefix:</bdi> <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
-        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>Presentation</b> · infix:</bdi> <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
-        <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. نفس المعنى، والـ pre/post في السلايد مكتوبة بنفس أسلوب الـ prefix (قائمة الشروط قبل الحركة، والقائمة اللي بتتغيّر بعدها).</p>
+        <div class="slabel">نفس الحالة، مكتوبة بطريقتين — وكل شكل مصدره فين</div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Lecture 6 والتطبيق:</bdi> <code>At(A), On(disk1, rod1), Clear(rod3)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · سلايد 15 blocks-world:</bdi> <code>(on-table A) (on C A) (on-table B) (clear B) (clear C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>prefix</b> · هاندأوت S12 (Hanoi):</bdi> <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>infix</b> · Presentation (Hanoi):</bdi> <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
+        <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. الدكتور بيكتب <b>infix</b> في السلايدات والامتحان؛ الـ <b>prefix</b> بيظهر بس في مثال الـ blocks-world (سلايد 15) وفي هاندأوت S12.</p>
       </div>
 
       <div class="levelbar" id="hanoiLv"></div>
@@ -500,6 +530,22 @@ details.guided[open] summary{margin-bottom:8px}
         </div>
         <p class="cap" id="hanoiGuideCap">كل ضغطة = حركة واحدة بس، والقرص بيتشال لفوق الأول وبعدين بيتحرك وينزل — مفيش قفز ولا طيران.</p>
       </div>
+      <div class="statebox" id="hanoiTraceBox">
+        <div class="slabel">الخطة بالصيغة اللي الامتحان بيطلبها — Action + Preconditions + Postconditions</div>
+        <pre dir="ltr" class="mono" id="hanoiTrace" style="white-space:pre-wrap;font-size:.72rem;line-height:1.6;margin:8px 0 0;color:#dbe9f5"></pre>
+        <p class="cap" style="margin-top:8px">سؤال Revision Sheet #6 (الكتاب ص.204، Assignment 16) بيقول بالحرف: "(Hint: each step in your plan, must include preconditions, postconditions and action)". الجواب <b>7 خطوات</b> = <code>2³ − 1</code>. الـ schema من سلايد 26: <code>Move(disk_i, rod_from, rod_to)</code> · Pre: <code>On(disk_i, rod_from), Clear(disk_i), Clear(rod_to)</code> · Post: <code>On(disk_i, rod_to), Clear(rod_from)</code>.</p>
+      </div>
+
+      <div class="statebox">
+        <div class="slabel">قاعدة الحل بالإيد — سلايد 22 (والكتاب ص.202، "Simple Solution")</div>
+        <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.74rem;line-height:1.6;margin:8px 0 0;color:#dbe9f5">1. Alternate moves between the smallest piece and a non-smallest piece.
+2. When moving the smallest piece, always move it in the same direction (either to
+   the left or to the right but be consistent).
+3. If there is no tower in the chosen direction, move it to the opposite end.
+4. When the turn is to move the non-smallest piece, there is only one legal move.</pre>
+        <p class="cap" style="margin-top:8px">جرّبها على الـ7 حركات اللي فوق: القرص 1 بيمشي C → B → A → C (نفس الاتجاه)، والقرص التاني اللي بيتحرك ملوش غير حركة واحدة قانونية كل مرة.</p>
+      </div>
+
       <div class="fb" id="hanoiFb"></div>
       <div class="btnrow">
         <button class="ghost" id="hanoiSolve">شوف الحل</button>
@@ -520,7 +566,7 @@ details.guided[open] summary{margin-bottom:8px}
       <div class="statebox">
         <div class="slabel">الـ constraint كزوج (t, R): WA ≠ NT</div>
         <div class="predstrip" id="cspTuples"></div>
-        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. السلايد كتبت 5، والصح 6 (الستة كلهم تحت) — الناقص هو <b>(Green, Red)</b>.</p>
+        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. الستة أزواج من سلايد 91 (والكتاب ص.141) كلهم مكتوبين. النسخة اللي كانت بتكتب 5 دي كانت من ملخص CSP قديم معانا مش من سلايد الدكتور — والناقص فيه كان <b>(Green, Red)</b>.</p>
       </div>
       <p class="cap"><b>ليه CSP أحسن من search عادي؟</b> الـ state بيتبني من assignments والقيود بتحكم قبل ما تكمّل — فالـ branching بيقل جداً.</p>
       <div class="quiz" data-step="5"></div>
@@ -559,9 +605,10 @@ details.guided[open] summary{margin-bottom:8px}
       <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">08</bdi></span>
       <h2>MRV + Degree — القرار في كل خطوة</h2>
       <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.</p>
-      <div class="mrvview" id="mrvViews">
-        <button class="lvl on" data-v="mrv">تراس MRV الحقيقي</button>
-        <button class="lvl" data-v="slide">ترتيب السلايد (WA الأول)</button>
+      <div class="mrvview" id="mrvViews" style="grid-template-columns:1fr 1fr">
+        <button class="lvl" data-v="slide125">MRV · سلايد 125 (WA → NT → SA)</button>
+        <button class="lvl" data-v="mcv126">MCV · سلايد 126 (SA → NT → Q)</button>
+        <button class="lvl on" data-v="mrv" style="grid-column:1 / -1">تراس محسوب (إضافة مننا)</button>
       </div>
       <div class="gameline" id="mrvMeta"></div>
       <div id="mrvBody"></div>
@@ -604,6 +651,7 @@ details.guided[open] summary{margin-bottom:8px}
     <section class="panel" id="p-ac3" data-key="ac3">
       <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">11</bdi></span>
       <h2>AC-3 — خطوة بخطوة</h2>
+      <div class="dec" style="border-color:#7a6a2f"><div class="dt">إضافة مننا — مش من المادة</div><div class="dm">مادة الدكتور بتذكر <b>AC-3</b> بالاسم بس (سلايد 87، والكتاب ص.139) من غير أي procedure أو مثال محلول. المثال والـ trace اللي تحت <b>من إعدادنا</b> لتوضيح الفكرة — مش مطلوب حفظه.</div></div>
       <p class="sub">مثال شغّال على 3 مناطق: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G}</code>، <code>SA ∈ {G}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.</p>
       <div class="statebox">
         <div class="slabel">الـ Queue</div>
@@ -695,6 +743,24 @@ details.guided[open] summary{margin-bottom:8px}
       <div class="quiz" data-step="13"></div>
     </section>
   </main>
+    <section class="panel" id="p-practice" data-key="practice">
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">14</bdi></span>
+      <h2>تمرين CSP من الكتاب</h2>
+      <p class="sub">Assignment #10 (الكتاب ص.159-160) — نوع السؤال اللي بييجي في الامتحان: المتغيرات والـ domains والـ constraint والحل.</p>
+
+      <div class="statebox">
+        <div class="slabel">نص التكليف (منقول بالحرف)</div>
+        <pre dir="ltr" class="mono" style="white-space:pre-wrap;font-size:.74rem;line-height:1.6;margin:8px 0 0;color:#dbe9f5">Given the Domains: {0,1,2,3,4,5,6,7,8,9}
+Constraints: Alldiff(F,T,U,W,R,O)
+find the Variables: F T U W R O X1 X2 X3</pre>
+        <p class="cap" style="margin-top:8px">الحروف الستة F T U W R O هي حروف <code>TWO + TWO = FOUR</code>، و<code>X1 X2 X3</code> هي الـ carries. الكتاب بيشرح في نفس الفصل <code>SEND + MORE = MONEY</code> كمان — الاتنين نفس النوع.</p>
+      </div>
+
+      <div class="btnrow"><button class="primary" id="practiceSolve">شوف الحل</button></div>
+      <div id="practiceBody"></div>
+      <p class="cap">القاعدة: كل عمود بيتحسب لوحده مع الـ carry، والـ <code>Alldiff</code> بيمنع إن حرفين ياخدوا نفس الرقم.</p>
+      <div class="quiz" data-step="14"></div>
+    </section>
   <nav class="rail" id="rail">
     <button class="card ar" data-target="planning"><span class="nidx">01</span><span class="ntxt">Planning Problem</span></button>
     <button class="card" data-target="strips"><span class="nidx">02</span><span class="ntxt">STRIPS</span></button>
@@ -708,6 +774,7 @@ details.guided[open] summary{margin-bottom:8px}
     <button class="card" data-target="bt"><span class="nidx">10</span><span class="ntxt">Backtracking + Forward Checking</span></button>
     <button class="card" data-target="ac3"><span class="nidx">11</span><span class="ntxt">AC-3</span></button>
     <button class="card" data-target="queens"><span class="nidx">12</span><span class="ntxt">n-Queens</span></button>
+    <button class="card" data-target="practice"><span class="nidx">14</span><span class="ntxt">تمرين CSP</span></button>
     <button class="card ar" data-target="traps"><span class="nidx">13</span><span class="ntxt">الفخاخ</span></button>
   </nav>
 </div>
@@ -2083,6 +2150,8 @@ const QUIZ = {
         why: 'Arc consistency لما بتفشل معناها مفيش assignment يحقق القيود — البحث كله ملوش لازمة.' },
   12: { q: 'الـ 4-Queens عندها كام حل؟', o: [['2', 1], ['1', 0], ['4', 0]],
         why: 'حلين بس: [2,4,1,3] و [3,1,4,2]. عشان كده الـ backtracking بيرجع كتير.' },
+  14: { q: 'في Assignment #10، الـ X1 X2 X3 بتمثل إيه؟', o: [['الـ carries بين الأعمدة', 1], ['أرقام عشوائية', 0], ['عدد الحلول', 0]],
+        why: 'كل عمود بيجمع رقمين + carry من اللي على اليمين، ولو الناتج أكبر من 9 بيطلع carry للعمود اللي بعده.' },
   13: { q: 'الـ heuristics زي MRV و LCV بتغيّر إيه؟', o: [['ترتيب الاختيار — مش صحة الحل', 1], ['بتغيّر شكل الحل النهائي', 0], ['بتلغي الحاجة للـ backtracking', 0]],
         why: 'الـ heuristic بتختار من فين تبدأ وأنهي قيمة، فالنتيجة نفسها لسه محتاجة تحقق القيود. أسرع، مش مختلف.' }
 };
@@ -2178,7 +2247,7 @@ const MRV_EV = (function () {
 })();
 let mrvI = 0, mrvView = 'mrv';
 const SLIDE_SEQ = [['WA', 'R'], ['NT', 'G'], ['SA', 'B'], ['Q', 'R'], ['NSW', 'G'], ['V', 'R'], ['T', 'G']];
-function renderSlideView(host) {
+function renderSlideView(host, append) {
   let a = {}, h = '';
   SLIDE_SEQ.forEach(function (pair, k) {
     const v = pair[0], val = pair[1];
@@ -2193,16 +2262,30 @@ function renderSlideView(host) {
   });
   h += '<div class="dec"><div class="dt">الخلاصة</div><div class="dm">الاتنين تلوين صحيح بيحقق كل القيود: ' +
     SLIDE_SEQ.map(p => '<b>' + p[0] + '</b>=' + COLNAME[p[1]]).join(' · ') +
-    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span><br><span style="color:#ffc2c8">تصحيح للسلايد: مكتوب إن SA عندها 4 حدود — الصح <b>5</b> (WA, NT, Q, NSW, V).</span></div></div>';
+    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span><br><span style="color:#ffc2c8">المادة بتناقض نفسها: سلايد 125 (والكتاب ص.154) بتقول "SA, which have 4 borders; has the last legal value"، وسلايد 126 (ونفس الصفحة في جزء MCV) بتقول "SA has 5 borders, assign any color to it". العدد الصح <b>5</b>: WA, NT, Q, NSW, V.</span></div></div>';
   host.innerHTML = h;
+  return h;
 }
 function renderMrv() {
   const host = $('#mrvBody'); if (!host || !MRV_EV.length) return;
   $$('#mrvViews button').forEach(b => b.classList.toggle('on', b.dataset.v === mrvView));
-  if (mrvView === 'slide') { $('#mrvMeta').textContent = '7 خطوات · ترتيب السلايد'; renderSlideView(host); return; }
+  if (mrvView === 'slide125') {
+    $('#mrvMeta').textContent = 'سلايد 125 · MRV — WA ثم NT ثم SA';
+    const head125 = '<div class="dec"><div class="dt">من المادة — سلايد 125 (والكتاب ص.154)</div><div class="dm" dir="ltr" style="text-align:left">"Choose the variable (WA, NT, Q, NSW, V, SA, T) with the fewest legal values"<br>"Initially, assign to WA which have 2 borders; any legal value."<br>"Then NT, which have 3 borders; has 2 left legal values."<br>"SA, which have 4 borders; has the last legal value"</div></div>';
+    renderSlideView(host);
+    host.innerHTML = head125 + host.innerHTML;
+    return;
+  }
+  if (mrvView === 'mcv126') {
+    $('#mrvMeta').textContent = 'سلايد 126 · MCV — SA ثم NT ثم Q';
+    host.innerHTML = '<div class="dec"><div class="dt">من المادة — سلايد 126 (والكتاب ص.154، جزء Most constraining variable)</div>' +
+      '<div class="dm" dir="ltr" style="text-align:left">"Choose the variable with the most constraints on remaining variables"<br>"SA has 5 borders, assign any color to it."<br>"NT, which have 3 borders; can have 2 choices"<br>"Q, which have 3 borders; can have only one choice left.etc."</div></div>' +
+      '<div class="dec"><div class="dt">يعني إيه؟</div><div class="dm">لما أكتر من متغير عندهم نفس عدد القيم القانونية (تعادل MRV)، اختار اللي عنده <b>أكتر جيران</b>: SA عندها 5 ⇒ أول واحد، بعدها NT و Q عندهم 3 ⇒ السلايد بيمشي NT بعدين Q.</div></div>';
+    return;
+  }
   mrvI = Math.max(0, Math.min(mrvI, MRV_EV.length - 1));
   const e = MRV_EV[mrvI];
-  $('#mrvMeta').textContent = 'الخطوة ' + (mrvI + 1) + ' من ' + MRV_EV.length;
+  $('#mrvMeta').textContent = 'تراس محسوب (إضافة مننا) · الخطوة ' + (mrvI + 1) + ' من ' + MRV_EV.length;
   let h = '';
   const cand = e.cand.map(c => '<span class="domx' + (c.v === e.v ? ' win' : '') + '">' + c.v + ' · |D|=' + c.size + ' · deg=' + c.deg + '</span>').join('');
   if (e.t === 'assign') {
@@ -2399,6 +2482,104 @@ renderAc3();
 const startKey = (location.hash || '').replace('#', '');
 showPanel(STEPS.some(s => s.key === startKey) ? startKey : 'planning', false);
 syncStep(currentPanel);
+
+
+/* ================= STRIPS algorithm step-through ================= */
+(function () {
+  const ST = [
+    { t: 'البداية', stack: [], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+      note: 'currentstate = initstate. الـ goals = [Have(Bananas)]. الـ stack فاضي.' },
+    { t: 'الـ goal مش محقق', stack: ['Have(Bananas)'],
+      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+      note: 'Have(Bananas) مش موجود في currentstate ⇒ نختار operator بيضيفه: TakeBananas(B). وبعدين نحل الـ preconditions بتاعته: At(B), BananasAt(B), Level(high).' },
+    { t: 'حل شرط At(B)', stack: ['TakeBananas(B)', 'At(B)', 'BananasAt(B)', 'Level(high)'],
+      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+      note: 'At(B) مش موجود ⇒ operator بيضيفه: MoveBox(C,B) (بيضيف At(B) و BoxAt(B)). preconditions: At(C), BoxAt(C), Level(low).' },
+    { t: 'حل شرط At(C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)', 'BoxAt(C)', 'Level(low)'],
+      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+      note: 'At(C) مش موجود ⇒ operator بيضيفه: Move(A,C). preconditions: At(A), Level(low) — الاتنين موجودين ⇒ ننفّذ.' },
+    { t: 'تطبيق Move(A,C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)'],
+      state: 'At(C), Level(low), BoxAt(C), BananasAt(B)',
+      note: 'currentstate := currentstate + adds − dels ⇒ +At(C) −At(A). الـ stack اتشال منه At(C).' },
+    { t: 'تطبيق MoveBox(C,B)', stack: ['TakeBananas(B)', 'At(B)'],
+      state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
+      note: 'pre: At(C) ✓ BoxAt(C) ✓ Level(low) ✓ ⇒ +At(B) +BoxAt(B) −At(C) −BoxAt(C).' },
+    { t: 'حل شرط Level(high)', stack: ['TakeBananas(B)', 'Level(high)'],
+      state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
+      note: 'Level(high) مش موجود ⇒ ClimbUp(B). pre: At(B) ✓ BoxAt(B) ✓ Level(low) ✓ ⇒ +Level(high) −Level(low).' },
+    { t: 'تطبيق TakeBananas(B)', stack: [],
+      state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
+      note: 'pre: At(B) ✓ BananasAt(B) ✓ Level(high) ✓ ⇒ +Have(Bananas). الـ goal اتحقق.' },
+    { t: 'Patch any clobbered goals', stack: [],
+      state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
+      note: 'rgoals = الـ goals اللي بقت مش محققة بعد التطبيق = ∅ ⇒ مفيش حاجة تتصلّح، والخوارزمية خلصت.' }
+  ];
+  let i = 0;
+  function render() {
+    const host = document.getElementById('stripsStepBody');
+    if (!host) return;
+    i = Math.max(0, Math.min(i, ST.length - 1));
+    const e = ST[i];
+    document.getElementById('stripsStepMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + ST.length;
+    host.innerHTML = '<div class="dec"><div class="dt">' + e.t + '</div>' +
+      '<div class="doms">' + (e.stack.length ? e.stack.map(function (x, k) { return '<span class="domx' + (k === 0 ? ' win' : '') + '">' + x + '</span>'; }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
+      '<div class="dm" style="margin-top:8px">currentstate = <code>' + e.state + '</code></div>' +
+      '<div class="dm" style="margin-top:6px;color:#9fb0c4">' + e.note + '</div></div>';
+  }
+  ['stripsPrev', 'stripsNext', 'stripsPlay'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener('click', function () {
+      if (id === 'stripsPrev') { i--; render(); }
+      else if (id === 'stripsNext') { i++; render(); }
+      else {
+        i = 0; render();
+        const tm = setInterval(function () { i++; render(); if (i >= ST.length - 1) clearInterval(tm); }, 1100);
+      }
+    });
+  });
+  render();
+})();
+
+/* ================= Hanoi exam-format trace ================= */
+(function () {
+  const host = document.getElementById('hanoiTrace');
+  if (!host) return;
+  const SEQ = [['A', 'C'], ['A', 'B'], ['C', 'B'], ['A', 'C'], ['B', 'A'], ['B', 'C'], ['A', 'C']];
+  const pegs = { A: [3, 2, 1], B: [], C: [] };  // bottom → top
+  const lines = [];
+  SEQ.forEach(function (mv, k) {
+    const from = mv[0], to = mv[1];
+    const disk = pegs[from][pegs[from].length - 1];
+    const topTo = pegs[to].length ? pegs[to][pegs[to].length - 1] : null;
+    lines.push((k + 1) + '. Move(ring' + disk + ', ' + from + ', ' + to + ')');
+    lines.push('   Pre:  On(ring' + disk + ', ' + from + '), Clear(ring' + disk + '), ' + (topTo === null ? 'Clear(' + to + ')' : 'Clear(ring' + topTo + ')'));
+    lines.push('   Post: On(ring' + disk + ', ' + to + '), Clear(' + from + ')');
+    pegs[from].pop(); pegs[to].push(disk);
+    lines.push('');
+  });
+  host.textContent = lines.join('\n');
+})();
+
+
+/* ================= Assignment #10 practice ================= */
+(function () {
+  const btn = document.getElementById('practiceSolve');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    const host = document.getElementById('practiceBody');
+    host.innerHTML =
+      '<div class="dec"><div class="dt">الحل — TWO + TWO = FOUR</div>' +
+      '<div class="dm mono" dir="ltr" style="text-align:left;font-size:.9rem">  T W O<br>+ T W O<br>-------<br>F O U R</div>' +
+      '<div class="dm" style="margin-top:8px">العمود الأول: <code>O+O = R</code> &rArr; 4+4=8 &rArr; <b>R=8</b> و <b>X1=0</b><br>' +
+      'التاني: <code>W+W+X1 = U</code> &rArr; 3+3+0=6 &rArr; <b>U=6</b> و <b>X2=0</b><br>' +
+      'التالت: <code>T+T+X2 = O</code> &rArr; 7+7+0=14 &rArr; <b>O=4</b> و <b>X3=1</b><br>' +
+      'الرابع: <b>F = X3 = 1</b></div>' +
+      '<div class="doms" style="margin-top:8px"><span class="domx win">F=1</span><span class="domx win">T=7</span><span class="domx win">U=6</span><span class="domx win">W=3</span><span class="domx win">R=8</span><span class="domx win">O=4</span><span class="domx">X1=0</span><span class="domx">X2=0</span><span class="domx">X3=1</span></div>' +
+      '<div class="dm" style="margin-top:8px;color:#9fb0c4">734 + 734 = 1468 &#10003; وكل الحروف مختلفة (Alldiff).</div></div>' +
+      '<div class="dec"><div class="dt">ولو السؤال SEND + MORE = MONEY</div><div class="dm" dir="ltr" style="text-align:left"><code>9567 + 1085 = 10652</code> &rArr; S=9, E=5, N=6, D=7, M=1, O=0, R=8, Y=2</div></div>';
+  });
+})();
 
 </script>
 </body>
