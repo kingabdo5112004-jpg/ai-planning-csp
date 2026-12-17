@@ -264,6 +264,9 @@ details li b{color:var(--txt)}
 .solvedtag{display:inline-block;font-size:.7rem;padding:3px 8px;border-radius:8px;background:rgba(87,217,138,.14);color:var(--green);border:1px solid #2f6d4f}
 .hstat{display:flex;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--dim2);margin:8px 0 0}
 .hstat span{background:#0b1219;border:1px solid var(--line);border-radius:9px;padding:4px 9px}
+.abtmap{background:#0a1219;border:1px solid var(--line);border-radius:14px;padding:8px;max-width:340px;margin:0 auto 10px}
+.abtmap svg{display:block;width:100%;height:auto}
+.trow .tdel{font-family:"JetBrains Mono",monospace;font-size:.71rem;color:#ffc2c8}
 .qgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;background:#0a1219;border:1px solid var(--line);border-radius:14px;padding:8px;width:100%;max-width:340px;margin:0 auto}
 .qcell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;transition:background .15s}
 .qcell.light{background:#16222e}.qcell.dark{background:#0d161f}
@@ -659,37 +662,36 @@ details.guided[open] summary{margin-bottom:8px}
             <div class="rline" dir="ltr"><span>&ne;</span> WA&ne;NT &#183; WA&ne;SA &#183; NT&ne;Q &#183; NT&ne;SA &#183; Q&ne;NSW &#183; Q&ne;SA &#183; NSW&ne;V &#183; NSW&ne;SA &#183; V&ne;SA</div>
             <div class="rline" dir="ltr"><span>T</span> island: no neighbours, no constraints</div></div>
         </div>
-        <p class="cap" style="margin-top:9px">SA عندها 5 جيران (أعلى degree)، وT ملهاش ولا جار — نفس اللي في سلايد 125 و 126.</p>
+        <p class="cap" style="margin-top:9px">SA عندها 5 جيران (أعلى degree)، وT ملهاش ولا جار — نفس اللي في سلايد 111 و 112.</p>
       </div>
     </section>
     <section class="panel" id="p-map-sol" data-key="map-sol">
       <h2>Map Coloring — Solution explained</h2>
       <p class="sub">إزاي بنوصل للحل: search مع forward checking، وبعده الـ heuristics، وفي الآخر AC-3.</p>
       <div class="player">
-        <div class="phead"><b>01</b><span>/ Solution explained</span><em>Backtracking + Forward Checking</em></div>
-      <p class="sub">4-Queens بالـ search نفسه: كل خطوة بتشوف الـ domains بعد الـ forward checking، ولما توصل لطريق مسدود بيرجع (backtrack). امشي خطوة خطوة.</p>
-      <div class="gameline" id="btMeta"></div>
-      <div class="qwrap">
-        <div><div class="qgrid" id="btBoard"></div></div>
-        <div><div class="domains" id="btDomains"></div></div>
-      </div>
-      <div class="searchlog" id="btLog"></div>
+        <div class="phead"><b>01</b><span>/ Solution explained</span><em>Australia · Backtracking + Forward Checking</em></div>
+      <p class="sub">ده الـ search على خريطة أستراليا نفسها: ترتيب المتغيرات ثابت زي ما بنحل بالإيد (WA → NT → SA → Q → NSW → V → T)، وكل ما نحدد لون بنشيله من domains الجيران (forward checking). لو domain فضى ⇒ بنرجع (backtrack). مفيش heuristic هنا — دي الخطوة اللي قبل MRV.<br><b>نتيجة التشغيل:</b> الخريطة دي بتتحل بـ 7 تعيينات <b>من غير ولا رجوع</b>، لأن 3 ألوان كفاية والـ forward checking قصّر الشجرة. الرجوع بيظهر في 4-Queens (الـ player 05 تحت) — دي نفس الفكرة على مسألة أصعب.</p>
+      <div class="gameline" id="abtMeta"></div>
+      <div class="abtmap"><svg id="abtSvg" viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="domains" id="abtDoms"></div>
+      <div class="searchlog" id="abtLog"></div>
       <div class="btnrow">
-        <button class="ghost" id="btPrev">‹ خطوة</button>
-        <button class="primary" id="btNext">خطوة ›</button>
-        <button class="ghost" id="btPlay">شغّل</button>
-        <button class="ghost" id="btReset">إعادة</button>
-        <select class="speed" id="btSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+        <button class="ghost" id="abtPrev">‹ خطوة</button>
+        <button class="primary" id="abtNext">خطوة ›</button>
+        <button class="ghost" id="abtPlay">شغّل</button>
+        <button class="ghost" id="abtReset">إعادة</button>
+        <select class="speed" id="abtSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
       </div>
-      <p class="cap">الـ forward checking بيشيل من domains الجيران أي قيمة بقت مكسورة. لو domain فضى ⇒ فشل فوراً، مش بعد ما نكمّل.</p>
+      <p class="cap">الـ forward checking بيشيل من domains الجيران أي قيمة بقت مكسورة. لو domain فضى ⇒ فشل فوراً، مش بعد ما نكمّل. الـ domains اللي تحت محسوبة من التشغيل مش مكتوبة بالإيد.</p>
+      <p class="cap" style="color:#ffd08a">ملاحظة مهمة للامتحان: الخريطة دي مفيش فيها ولا backtracking بالترتيب ده — عشان كده الـ «backtracking» بيتشال في مثال 4-Queens. لو الدكتور سأل «امتى بنرجع؟» الإجابة من 4-Queens مش من الخريطة.</p>
       <div class="quiz" data-step="10"></div>
       </div>
       <div class="player">
         <div class="phead"><b>02</b><span>/ Solution explained</span><em>MRV + Degree</em></div>
-      <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.</p>
+      <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.<br><b>خد بالك:</b> تاب «ترتيب السلايد» مش ناتج MRV — ده الترتيب الثابت اللي السلايد بيمشي بيه بالإيد (WA → NT → SA → Q → NSW → V → T)، وحاطينه جنب التراس المحسوب للمقارنة بس.</p>
       <div class="mrvview" id="mrvViews" style="grid-template-columns:1fr 1fr">
-        <button class="lvl" data-v="slide125">MRV · سلايد 125 (WA → NT → SA)</button>
-        <button class="lvl" data-v="mcv126">MCV · سلايد 126 (SA → NT → Q)</button>
+        <button class="lvl" data-v="slide125">ترتيب السلايد · 111 (WA → NT → SA)</button>
+        <button class="lvl" data-v="mcv126">MCV · سلايد 112 (SA → NT → Q)</button>
         <button class="lvl on" data-v="mrv" style="grid-column:1 / -1">تراس محسوب (إضافة مننا)</button>
       </div>
       <div class="gameline" id="mrvMeta"></div>
@@ -712,8 +714,8 @@ details.guided[open] summary{margin-bottom:8px}
       </div>
       <div class="player">
         <div class="phead"><b>04</b><span>/ Solution explained</span><em>AC-3</em></div>
-      <div class="dec" style="border-color:#7a6a2f"><div class="dt">إضافة مننا — مش من المادة</div><div class="dm">مادة الدكتور بتذكر <b>AC-3</b> بالاسم بس (سلايد 87، والكتاب ص.139) من غير أي procedure أو مثال محلول. المثال والـ trace اللي تحت <b>من إعدادنا</b> لتوضيح الفكرة — مش مطلوب حفظه.</div></div>
-      <p class="sub">مثال شغّال على 3 مناطق: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G}</code>، <code>SA ∈ {G}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.</p>
+      <div class="dec" style="border-color:#7a6a2f"><div class="dt">إضافة مننا — مش من المادة</div><div class="dm"><b>AC-3 مش في السلايدات خالص</b>، وفي الكتاب اسمه بس (ص.139) من غير أي procedure أو مثال محلول. الـ player ده <b>من إعدادنا</b> — مش مطلوب حفظه، ومش عليه سؤال في السكشن.</div></div>
+      <p class="sub">مثال شغّال على 3 مناطق، وكل الـ domains كاملة زي ما المادة بتكتبها: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G,B}</code>، <code>SA ∈ {R,G,B}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.<br><b>لاحظ النتيجة:</b> مفيش قيمة اتشالت — لأن مع 3 ألوان كل قيمة عندها support في قيد ≠. يعني AC-3 لوحده مش بيحل المسألة؛ اللي بيحلها هو البحث (backtracking). ده الفرق اللي بيتسأل عليه.</p>
       <div class="statebox">
         <div class="slabel">الـ Queue</div>
         <div class="predstrip" id="ac3Queue"></div>
@@ -730,6 +732,25 @@ details.guided[open] summary{margin-bottom:8px}
       </div>
       <p class="cap">AC-3 = arc consistency مضمونة لكل القيود. لو domain فضى في النص ⇒ مفيش حل من البداية، مش محتاج تبحث.</p>
       <div class="quiz" data-step="11"></div>
+      </div>
+      <div class="player">
+        <div class="phead"><b>05</b><span>/ Solution explained</span><em>4-Queens · Backtracking + Forward Checking</em></div>
+      <p class="sub"><b>ده مثال 4-Queens مش الخريطة</b> — حطيناه هنا عشان تقارن: نفس الـ backtracking + forward checking بس على رقعة شطرنج. بالـ search نفسه: كل خطوة بتشوف الـ domains بعد الـ forward checking، ولما توصل لطريق مسدود بيرجع (backtrack). امشي خطوة خطوة.</p>
+      <div class="gameline" id="btMeta"></div>
+      <div class="qwrap">
+        <div><div class="qgrid" id="btBoard"></div></div>
+        <div><div class="domains" id="btDomains"></div></div>
+      </div>
+      <div class="searchlog" id="btLog"></div>
+      <div class="btnrow">
+        <button class="ghost" id="btPrev">‹ خطوة</button>
+        <button class="primary" id="btNext">خطوة ›</button>
+        <button class="ghost" id="btPlay">شغّل</button>
+        <button class="ghost" id="btReset">إعادة</button>
+        <select class="speed" id="btSpeed"><option value="0.5">0.5&#215;</option><option value="1" selected>1&#215;</option><option value="2">2&#215;</option></select>
+      </div>
+      <p class="cap">الـ forward checking بيشيل من domains الجيران أي قيمة بقت مكسورة. لو domain فضى ⇒ فشل فوراً، مش بعد ما نكمّل.</p>
+      <div class="quiz" data-step="10"></div>
       </div>
     </section>
     <section class="panel" id="p-hanoi" data-key="hanoi">
@@ -916,15 +937,17 @@ details.guided[open] summary{margin-bottom:8px}
       <div class="quiz" data-step="12"></div>
     </section>
     <section class="panel" id="p-traps" data-key="traps">
-      <h2>الفخاخ + 3 أخطاء في المادة</h2>
+      <h2>الفخاخ + أخطاء في المادة</h2>
       <p class="sub">اقراها قبل الامتحان. كلها من نفس الملفات اللي الموقع مبني عليها.</p>
 
       <details open>
-        <summary>3 أخطاء في المادة (اتأكدت منها في الـ PDF)</summary>
+        <summary>أخطاء في المادة — دي اللي موجودة فعلاً في ملفات الكورس</summary>
         <ul>
-          <li><b>1 · <code>ClimbUp</code> مكرر مرتين:</b> في سلايد الـ Monkey مكتوب تاني بشرط <code>BananasAt(Location), Level(Low)</code>. الصح <code>At(L), BoxAt(L), Level(low)</code>، والـ <code>BananasAt</code> مكانها في <code>TakeBananas</code>.</li>
-          <li><b>2 · relation الـ ≠ ناقصة <bdi dir="ltr">tuple:</bdi></b> السلايد كتب 5 أزواج لـ <code>WA ≠ NT</code> وناسي <code>(green,red)</code>. الصح 6.</li>
-          <li><b>3 · آخر سطر في جدول Hanoi مقطوع:</b> الجدول بيقف عند <code>emp</code>، والباقي <code>empty(A) empty(B)</code>.</li>
+          <li><b>1 · سلايد 111 بتناقض نفسها ومع سلايد 112:</b> بتقول عن SA «which have 4 borders»، وSA عندها <b>5</b> جيران (WA, NT, Q, NSW, V). ونفس السلايد بتبدأ بـ WA، بينما سلايد 112 بتبدأ بـ SA.</li>
+          <li><b>2 · سلايد 102 (الـ carries في <code>TWO + TWO = FOUR</code>):</b> بعد <code>X1=1</code> و<code>X2=3</code> مكتوب <code>X4{2,3}</code> — والـ domain الصح <code>{2}</code> بس، لأن 3 اتشالت بالـ carry والـ Alldiff.</li>
+          <li><b>3 · سلايد 26 (Hanoi Postconditions):</b> بعد ما القرص 1 يسيب rod1، الـ postcondition بتطبع <code>Clear(rod1)</code> — والقرص 2 والقرص 3 لسه على rod1. الصح إن rod1 مش clear.</li>
+          <li><b>4 · الكتاب ص.199 (STRIPS):</b> سطر شروط <code>ClimbUp</code> مكرر مرتين ورا بعض.</li>
+          <li><b>5 · الكتاب ص.198 (STRIPS):</b> مكتوب <code dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) dels(ops)</code> — ناقصة علامة الطرح (المفروض <code dir="ltr" style="unicode-bidi:isolate">− dels(op)</code>)، ومكتوب <code dir="ltr" style="unicode-bidi:isolate">anyrandum</code> بدل <code dir="ltr" style="unicode-bidi:isolate">any random</code>.</li>
         </ul>
       </details>
 
@@ -2292,7 +2315,7 @@ function renderSlideView(host, append) {
   });
   h += '<div class="dec"><div class="dt">الخلاصة</div><div class="dm">الاتنين تلوين صحيح بيحقق كل القيود: ' +
     SLIDE_SEQ.map(p => '<b>' + p[0] + '</b>=' + COLNAME[p[1]]).join(' · ') +
-    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span><br><span style="color:#ffc2c8">المادة بتناقض نفسها: سلايد 125 (والكتاب ص.154) بتقول "SA, which have 4 borders; has the last legal value"، وسلايد 126 (ونفس الصفحة في جزء MCV) بتقول "SA has 5 borders, assign any color to it". العدد الصح <b>5</b>: WA, NT, Q, NSW, V.</span></div></div>';
+    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span><br><span style="color:#ffc2c8">المادة بتناقض نفسها: سلايد 111 (والكتاب ص.154) بتقول "SA, which have 4 borders; has the last legal value"، وسلايد 112 (ونفس الصفحة في جزء MCV) بتقول "SA has 5 borders, assign any color to it". العدد الصح <b>5</b>: WA, NT, Q, NSW, V.</span></div></div>';
   host.innerHTML = h;
   return h;
 }
@@ -2300,15 +2323,15 @@ function renderMrv() {
   const host = $('#mrvBody'); if (!host || !MRV_EV.length) return;
   $$('#mrvViews button').forEach(b => b.classList.toggle('on', b.dataset.v === mrvView));
   if (mrvView === 'slide125') {
-    $('#mrvMeta').textContent = 'سلايد 125 · MRV — WA ثم NT ثم SA';
-    const head125 = '<div class="dec"><div class="dt">من المادة — سلايد 125 (والكتاب ص.154)</div><div class="dm" dir="ltr" style="text-align:left">"Choose the variable (WA, NT, Q, NSW, V, SA, T) with the fewest legal values"<br>"Initially, assign to WA which have 2 borders; any legal value."<br>"Then NT, which have 3 borders; has 2 left legal values."<br>"SA, which have 4 borders; has the last legal value"</div></div>';
+    $('#mrvMeta').textContent = 'ترتيب السلايد الثابت · 111 — WA ثم NT ثم SA (مش ناتج MRV)';
+    const head125 = '<div class="dec"><div class="dt">من المادة — سلايد 111 (والكتاب ص.154)</div><div class="dm" dir="ltr" style="text-align:left">"Choose the variable (WA, NT, Q, NSW, V, SA, T) with the fewest legal values"<br>"Initially, assign to WA which have 2 borders; any legal value."<br>"Then NT, which have 3 borders; has 2 left legal values."<br>"SA, which have 4 borders; has the last legal value"</div></div>';
     renderSlideView(host);
     host.innerHTML = head125 + host.innerHTML;
     return;
   }
   if (mrvView === 'mcv126') {
-    $('#mrvMeta').textContent = 'سلايد 126 · MCV — SA ثم NT ثم Q';
-    host.innerHTML = '<div class="dec"><div class="dt">من المادة — سلايد 126 (والكتاب ص.154، جزء Most constraining variable)</div>' +
+    $('#mrvMeta').textContent = 'سلايد 112 · MCV — SA ثم NT ثم Q';
+    host.innerHTML = '<div class="dec"><div class="dt">من المادة — سلايد 112 (والكتاب ص.154، جزء Most constraining variable)</div>' +
       '<div class="dm" dir="ltr" style="text-align:left">"Choose the variable with the most constraints on remaining variables"<br>"SA has 5 borders, assign any color to it."<br>"NT, which have 3 borders; can have 2 choices"<br>"Q, which have 3 borders; can have only one choice left.etc."</div></div>' +
       '<div class="dec"><div class="dt">يعني إيه؟</div><div class="dm">لما أكتر من متغير عندهم نفس عدد القيم القانونية (تعادل MRV)، اختار اللي عنده <b>أكتر جيران</b>: SA عندها 5 ⇒ أول واحد، بعدها NT و Q عندهم 3 ⇒ السلايد بيمشي NT بعدين Q.</div></div>';
     return;
@@ -2438,7 +2461,7 @@ function renderBt() {
   const start = Math.max(0, btI - 6);
   log.innerHTML = BT_EV.slice(start, btI + 1).map((x, k) => {
     const tag = x.t === 'assign' ? 'ضع' : x.t === 'reject' ? 'رفض' : 'رجوع';
-    return '<div class="logline ' + (x.t === 'assign' ? 'good' : x.t === 'reject' ? 'bad' : '') + '">' + (start + k + 1) + '. ' + tag + ' c' + (x.c + 1) + ' = ' + (x.row + 1) + '</div>';
+    return '<div class="logline ' + (x.t === 'assign' ? 'good' : x.t === 'reject' ? 'bad' : '') + '">' + tag + ' <bdi dir="ltr">c' + (x.c + 1) + ' = ' + (x.row + 1) + '</bdi><span style="opacity:.45"> · ' + (start + k + 1) + '</span></div>';
   }).join('');
 }
 ['btPrev', 'btNext', 'btReset', 'btPlay'].forEach(id => {
@@ -2463,7 +2486,7 @@ const AC3_EV = (function () {
   const V = ['WA', 'NT', 'SA'];
   const C = [['WA', 'NT'], ['NT', 'SA'], ['WA', 'SA']];
   const NB = { WA: ['NT', 'SA'], NT: ['WA', 'SA'], SA: ['WA', 'NT'] };
-  let dom = { WA: ['R', 'G', 'B'], NT: ['R', 'G'], SA: ['G'] };
+  let dom = { WA: ['R', 'G', 'B'], NT: ['R', 'G', 'B'], SA: ['R', 'G', 'B'] };
   let queue = [];
   C.forEach(p => { queue.push([p[0], p[1]]); queue.push([p[1], p[0]]); });
   const ev = [];
@@ -2522,6 +2545,93 @@ let ac3Tm = null;
 });
 renderAc3();
 
+/* ================= Australia: backtracking + forward checking (computed) ================= */
+const ABT_EV = (function () {
+  const V = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T'];
+  const ev = [];
+  const clone = d => { const o = {}; V.forEach(v => o[v] = d[v].slice()); return o; };
+  function fwd(dom, v, val) {
+    const d = clone(dom); d[v] = [val];
+    for (const nb of ADJ[v]) { d[nb] = d[nb].filter(c => c !== val); if (!d[nb].length) return null; }
+    return d;
+  }
+  function rec(assign, dom) {
+    const un = V.filter(v => !assign[v]);
+    if (!un.length) return true;
+    const v = un[0];
+    for (const val of dom[v]) {
+      const nd = fwd(dom, v, val);
+      if (!nd) { ev.push({ t: 'reject', v: v, val: val, assign: Object.assign({}, assign), dom: clone(dom) }); continue; }
+      const a = Object.assign({}, assign); a[v] = val;
+      ev.push({ t: 'assign', v: v, val: val, assign: a, dom: nd });
+      if (rec(a, nd)) return true;
+      ev.push({ t: 'back', v: v, val: val, assign: Object.assign({}, assign), dom: clone(dom) });
+    }
+    return false;
+  }
+  const d0 = {}; V.forEach(v => d0[v] = MCOLS.slice());
+  rec({}, d0);
+  return ev;
+})();
+(function () {
+  const svg = document.getElementById('abtSvg');
+  const domHost = document.getElementById('abtDoms');
+  if (!svg || !domHost) return;
+  const ABT_COLS = { R: '#ff2d2d', G: '#21d94f', B: '#2f6bff' };
+  const P = {
+    WA: 'M14,26 L118,26 L110,120 L118,206 L14,206 Z', NT: 'M124,26 L246,26 L246,100 L124,108 Z',
+    SA: 'M124,114 L246,106 L246,206 L118,206 L110,120 Z', Q: 'M252,26 L386,26 L386,152 L252,146 Z',
+    NSW: 'M252,154 L386,158 L386,232 L252,228 Z', V: 'M258,236 L336,240 L318,292 L264,292 Z',
+    T: 'M298,302 L346,302 L346,324 L298,324 Z'
+  };
+  const LB = { WA: [64, 122], NT: [185, 74], SA: [183, 168], Q: [320, 92], NSW: [320, 200], V: [296, 270], T: [322, 318] };
+  const VV = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T'];
+  let i = 0, tm = null;
+  function render() {
+    if (!ABT_EV.length) return;
+    i = Math.max(0, Math.min(i, ABT_EV.length - 1));
+    const e = ABT_EV[i];
+    document.getElementById('abtMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + ABT_EV.length;
+    svg.innerHTML = VV.map(function (v) {
+      const fill = e.assign[v] ? ABT_COLS[e.assign[v]] : '#16232f';
+      const stroke = (v === e.v) ? '#8fe9d8' : '#2b3f52';
+      return '<path d="' + P[v] + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (v === e.v ? 3.5 : 1.6) + '"/>';
+    }).join('') + VV.map(function (v) {
+      const dark = !!e.assign[v];
+      return '<text x="' + LB[v][0] + '" y="' + LB[v][1] + '" fill="' + (dark ? '#08131c' : '#9fb4c8') + '" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">' + v + '</text>';
+    }).join('');
+    domHost.innerHTML = VV.map(function (v) {
+      const asg = e.assign[v];
+      const d = e.dom[v];
+      return '<span class="tag"' + (asg ? ' style="border-color:' + ABT_COLS[asg] + '"' : '') + '>' + v + ' = {' + (d.map(c => COLNAME[c]).join(', ') || '∅') + '}</span>';
+    }).join('');
+    const from = Math.max(0, i - 6);
+    document.getElementById('abtLog').innerHTML = ABT_EV.slice(from, i + 1).map(function (x, k) {
+      const tag = x.t === 'assign' ? 'حدد' : x.t === 'reject' ? 'رفض' : 'رجوع';
+      const cls = x.t === 'assign' ? 'good' : x.t === 'reject' ? 'bad' : '';
+      return '<div class="logline ' + cls + '">' + tag + ' <bdi dir="ltr">' + x.v + ' = ' + COLNAME[x.val] + '</bdi><span style="opacity:.45"> · ' + (from + k + 1) + '</span></div>';
+    }).join('');
+  }
+  function stop() { if (tm) { clearInterval(tm); tm = null; } }
+  ['abtPrev', 'abtNext', 'abtPlay', 'abtReset'].forEach(function (id) {
+    const b = document.getElementById(id); if (!b) return;
+    b.addEventListener('click', function () {
+      stop();
+      if (id === 'abtPrev') { i--; render(); }
+      else if (id === 'abtNext') { i++; render(); }
+      else if (id === 'abtReset') { i = 0; render(); }
+      else {
+        i = 0; render();
+        tm = setInterval(function () {
+          if (i >= ABT_EV.length - 1) { stop(); return; }
+          i++; render();
+        }, 1000 / pSpeed('#abtSpeed', 1));
+      }
+    });
+  });
+  render();
+})();
+
 /* ================= monkey guided plan player ================= */
 (function () {
   const step = document.getElementById('mgsStep');
@@ -2555,7 +2665,7 @@ const startKey = (location.hash || '').replace('#', '');
 showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
 
 
-/* ================= STRIPS algorithm step-through (computed by running the algorithm) ================= */
+/* ================= STRIPS — سلايد 12 بالحرف (trace محسوب) ================= */
 (function () {
   const host = document.getElementById('stripsStepBody');
   if (!host) return;
@@ -2574,7 +2684,6 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
   });
   const label = a => a.name + '(' + a.args.join(',') + ')';
   const pre = a => SCH[a.name].pre(a.args), add = a => SCH[a.name].add(a.args), del = a => SCH[a.name].del(a.args);
-  const keyOf = st => Array.from(st).sort().join('|');
   const INIT = ['At(A)', 'Level(low)', 'BoxAt(C)', 'BananasAt(B)'];
   const GOALS = ['Have(Bananas)'];
   const ORDER = ['At', 'Level', 'BoxAt', 'BananasAt', 'Have'];
@@ -2590,67 +2699,68 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     add(a).forEach(function (f) { s.add(f); });
     return s;
   }
-  /* ---- 1) أقصر خطة: BFS فعلي على الأوبريتورز الأرضية ---- */
-  const PLAN = (function () {
-    const start = new Set(INIT), seen = {}; seen[keyOf(start)] = 1;
-    let frontier = [{ st: start, plan: [] }];
-    for (let d = 0; d < 8 && frontier.length; d++) {
-      const nxt = [];
-      for (let i = 0; i < frontier.length; i++) {
-        const node = frontier[i];
-        if (GOALS.every(function (g) { return node.st.has(g); })) return node.plan;
-        for (let j = 0; j < ALL.length; j++) {
-          const a = ALL[j];
-          if (!pre(a).every(function (p) { return node.st.has(p); })) continue;
-          const ns = apply(node.st, a), k = keyOf(ns);
-          if (seen[k]) continue;
-          seen[k] = 1;
-          nxt.push({ st: ns, plan: node.plan.concat([a]) });
-        }
-      }
-      frontier = nxt;
-    }
-    return [];
-  })();
-  /* ---- 2) تراس STRIPS: الـ stack بيحل شروط الخطة اللي الـ BFS طلّعها ---- */
+  function producible(f) { return ALL.some(function (b) { return add(b).indexOf(f) >= 0; }); }
+  function cands(fact, st) {
+    const m = /^At\((\w)\)$/.exec(fact);
+    const wantBox = !!m && !st.has('BoxAt(' + m[1] + ')');
+    const out = [];
+    ALL.forEach(function (a, idx) {
+      if (add(a).indexOf(fact) < 0) return;
+      const unsat = pre(a).filter(function (p) { return !st.has(p); });
+      out.push({
+        a: a, idx: idx,
+        unpro: unsat.filter(function (p) { return !producible(p); }).length,
+        boxFirst: (wantBox && a.name === 'MoveBox') ? 0 : 1,
+        unsat: unsat.length,
+        boxUnsat: unsat.filter(function (p) { return p.indexOf('BoxAt(') === 0; }).length
+      });
+    });
+    out.sort(function (x, y) {
+      return (x.unpro - y.unpro) || (x.boxFirst - y.boxFirst) || (x.unsat - y.unsat) || (x.boxUnsat - y.boxUnsat) || (x.idx - y.idx);
+    });
+    return out.map(function (c) { return c.a; });
+  }
   const EV = [];
-  let next = 0;
-  function solve(fact, st, stack, depth) {
+  const PLAN = [];
+  let guard = 0;
+  function achieve(fact, st, stack, depth) {
     EV.push({ t: 'goal', fact: fact, st: st, stack: stack });
     if (st.has(fact)) { EV.push({ t: 'sat', fact: fact, st: st, stack: stack }); return st; }
-    let idx = -1;
-    for (let i = next; i < PLAN.length; i++) { if (add(PLAN[i]).indexOf(fact) >= 0) { idx = i; break; } }
-    if (idx < 0 || depth > 12) { EV.push({ t: 'fail', fact: fact, st: st, stack: stack }); return null; }
-    const a = PLAN[idx];
-    EV.push({ t: 'op', fact: fact, act: a, st: st, stack: stack });
-    const stk2 = stack.concat([label(a)]);
-    let cur = st, guard = 0;
-    while (!pre(a).every(function (p) { return cur.has(p); }) && guard++ < 4) {
-      const ps = pre(a);
-      for (let i = 0; i < ps.length; i++) {
-        if (cur.has(ps[i])) continue;
-        cur = solve(ps[i], cur, stk2, depth + 1);
-        if (!cur) return null;
+    if (depth > 12 || guard++ > 60) { EV.push({ t: 'fail', fact: fact, st: st, stack: stack }); return null; }
+    const list = cands(fact, st);
+    for (let ci = 0; ci < list.length; ci++) {
+      const a = list[ci];
+      EV.push({ t: 'op', fact: fact, act: a, st: st, stack: stack });
+      const stk2 = stack.concat([label(a)]);
+      let cur = st, ok = true, g2 = 0;
+      while (!pre(a).every(function (p) { return cur.has(p); }) && g2++ < 4) {
+        const ps = pre(a);
+        for (let i = 0; i < ps.length; i++) {
+          if (cur.has(ps[i])) continue;
+          const r = achieve(ps[i], cur, stk2, depth + 1);
+          if (!r) { ok = false; break; }
+          cur = r;
+        }
+        if (!ok) break;
       }
+      if (!ok) { EV.push({ t: 'back', act: a, st: st, stack: stack }); continue; }
+      const after = apply(cur, a);
+      PLAN.push(label(a));
+      EV.push({ t: 'apply', act: a, before: cur, after: after, stack: stack });
+      return after;
     }
-    const after = apply(cur, a);
-    next = Math.max(next, idx + 1);
-    EV.push({ t: 'apply', act: a, before: cur, after: after, stack: stack });
-    return after;
+    EV.push({ t: 'dead', fact: fact, st: st, stack: stack });
+    return null;
   }
-  const fin = solve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
+  const fin = achieve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
   const clob = GOALS.filter(function (g) { return !fin || !fin.has(g); });
   EV.push({ t: 'done', st: fin || new Set(INIT), clob: clob, stack: [] });
 
-  const PLAN_TXT = PLAN.map(label).join(' → ');
   let i = 0;
-  function chip(x, top) {
-    return '<span class="domx' + (top ? ' win' : '') + '">' + (top ? '▸ ' : '') + x + '</span>';
-  }
-  function line(label2, val, col) {
+  function line(lb, val, col) {
     if (!val || !val.length) return '';
     return '<div style="display:block;margin-top:7px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr">' +
-      '<span class="mono" style="font-size:.76rem;color:' + col + '"><span style="color:#7d8fa3">' + label2 + ':</span> ' + (Array.isArray(val) ? val.join(', ') : val) + '</span></div>';
+      '<span class="mono" style="font-size:.76rem;color:' + col + '"><span style="color:#7d8fa3">' + lb + ':</span> ' + (Array.isArray(val) ? val.join(', ') : val) + '</span></div>';
   }
   function render() {
     i = Math.max(0, Math.min(i, EV.length - 1));
@@ -2659,26 +2769,32 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     let title = '', note = '', extra = '';
     if (e.t === 'goal') {
       title = 'بنفحص شرط · ' + e.fact;
-      note = 'الـ stack فيه الشروط والـ operators. لو الشرط موجود في الـ currentstate بنشيله؛ لو مش موجود بنجيب operator بيضيفه ونحل شروطه.';
+      note = 'سلايد 12: لو الشرط مش في الـ currentstate، اختار operator instance بيضيفه، وحل شروطه الأول.';
     } else if (e.t === 'sat') {
       title = 'الشرط متحقق · ' + e.fact;
       note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack، مفيش شغل عليه.';
     } else if (e.t === 'op') {
       title = 'اختيار operator · ' + label(e.act);
-      note = 'أول operator في الخطة بيضيف ' + e.fact + ' ⇒ بيتحط هو وشروطه في الـ stack، والشروط بتتحل الأول.';
+      note = 'الـ operator ده بيضيف ' + e.fact + ' ⇒ بيتحط هو وشروطه في الـ stack، والشروط بتتحل قبله.';
+    } else if (e.t === 'back') {
+      title = 'الطريق ده مسدود · ' + label(e.act);
+      note = 'شروطه مش قابلة للتحقيق من الحالة دي ⇒ بنرجّع ونختار operator تاني بيضيف نفس الشرط.';
     } else if (e.t === 'apply') {
       title = 'تطبيق · ' + label(e.act);
-      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := (currentstate − delete list) ∪ add list</span> — وكل الشروط كانت متحققة قبل التطبيق.';
+      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := currentstate + adds(op) − dels(op)</span> — وكل الشروط كانت متحققة قبل التطبيق.';
       extra = '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">before:</span> ' + show(e.before) + '</span></div>' +
         '<div style="display:block;margin-top:4px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">after :</span> ' + show(e.after) + '</span></div>';
     } else if (e.t === 'done') {
       title = 'الـ goal اتحقق ✓';
       note = e.clob.length
         ? 'الـ goals اللي بقت مش محققة بعد التطبيق (rgoals) = ' + e.clob.join(', ') + ' ⇒ لازم تتصلّح.'
-        : 'rgoals = ∅ ⇒ مفيش goal اتكسر، والخوارزمية خلصت. الخطة كلها كانت applicable في لحظتها.';
+        : 'rgoals = ∅ ⇒ مفيش goal اتكسر، والخوارزمية خلصت.';
+    } else if (e.t === 'dead') {
+      title = 'مفيش operator يوصل للشرط ده · ' + e.fact;
+      note = 'الـ stack بيقفل على طريق مسدود، فبيرجع خطوة لورا.';
     } else {
-      title = 'مفيش operator يحقق · ' + e.fact;
-      note = 'الـ stack بيقفل على طريق مسدود.';
+      title = 'فشل';
+      note = '';
     }
     let rows = '';
     if (e.act) {
@@ -2687,13 +2803,14 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       rows += line('deletes', del(e.act), '#ffc2c8');
     }
     const stack = (e.stack || []).slice().reverse();
+    const planTxt = PLAN.length ? PLAN.join(' → ') : '—';
     host.innerHTML = '<div class="dec"><div class="dt">' + title + '</div>' +
-      '<div class="doms">' + (stack.length ? stack.map(function (x, k) { return chip(x, k === 0); }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
+      '<div class="doms">' + (stack.length ? stack.map(function (x, k) { return '<span class="domx' + (k === 0 ? ' win' : '') + '">' + (k === 0 ? '▸ ' : '') + x + '</span>'; }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
       (stack.length ? '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-top:4px">السهم ▸ بيعلّم راس الـ stack</div>' : '') +
       '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + show(e.st || e.before) + '</span></div>' +
       rows + extra +
       '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + note + '</div>' +
-      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة (أقصر خطة من BFS على الأوبريتورز — 4 خطوات): <span class="mono" dir="ltr">' + PLAN_TXT + '</span></div></div>';
+      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة اللي الخوارزمية طلّعتها (بالترتيب): <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
   }
   let playTm = null;
   ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
@@ -2733,7 +2850,9 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       '<div class="tact">Move(ring' + disk + ', ' + from + ', ' + to + ')</div>' +
       '<div class="tpre">Pre: On(ring' + disk + ', ' + from + '), Clear(ring' + disk + '), ' +
         (topTo === null ? 'Empty(' + to + ')' : 'Clear(ring' + topTo + ')') + '</div>' +
-      '<div class="tpost">Post: On(ring' + disk + ', ' + to + '), Clear(ring' + disk + '), ' +
+      '<div class="tdel">Del: On(ring' + disk + ', ' + from + '), ' +
+        (topTo === null ? 'Empty(' + to + ')' : 'Clear(ring' + topTo + ')') + '</div>' +
+      '<div class="tpost">Post: On(ring' + disk + ', ' + to + '), ' +
         (below === null ? 'Empty(' + from + ')' : 'Clear(ring' + below + ')') + '</div></div>');
     pegs[from].pop(); pegs[to].push(disk);
   });
@@ -2814,16 +2933,23 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     }
     const s0 = sols[0];
     const ltr = Array.from(new Set((addends.join('') + result).split('')));
-    h += '<div class="dm" style="margin-top:8px">الحل الأول: <span dir="ltr" style="unicode-bidi:isolate">' + ltr.map(function (L) { return '<code>' + L + '=' + s0.a[L] + '</code>'; }).join(' · ') + '</span>' +
+    const varOrder = ['F', 'T', 'U', 'W', 'R', 'O', 'X1', 'X2', 'X3'];
+    const x1 = (s0.a.O + s0.a.O) >= 10 ? 1 : 0, x2 = (s0.a.W + s0.a.W + x1) >= 10 ? 1 : 0, x3 = (s0.a.T + s0.a.T + x2) >= 10 ? 1 : 0;
+    const carryVals = { X1: x1, X2: x2, X3: x3 };
+    h += '<div class="dm" style="margin-top:8px">المتغيرات زي ما التكليف كاتبها: <span dir="ltr" style="unicode-bidi:isolate"><code>F T U W R O X1 X2 X3</code></span> = <span dir="ltr" style="unicode-bidi:isolate">' +
+      varOrder.map(function (L) { return L + '=' + (carryVals[L] !== undefined ? carryVals[L] : s0.a[L]); }).join(' ') + '</span></div>';
+    h += '<div class="dm" style="margin-top:6px">الحل الأول: <span dir="ltr" style="unicode-bidi:isolate">' + ltr.map(function (L) { return '<code>' + L + '=' + s0.a[L] + '</code>'; }).join(' · ') + '</span>' +
       '<br>التحقق: <span class="mono" dir="ltr">' + num(addends[0], s0.a) + ' + ' + num(addends[1], s0.a) + ' = ' + (num(addends[0], s0.a) + num(addends[1], s0.a)) + '</span></div>';
     h += '<div class="dec" style="margin-top:10px"><div class="dt">إزاي طلع — عمود عمود بالـ carries</div>';
     s0.cols.forEach(function (c, k) {
       const names = ['الآحاد', 'العشرات', 'المئات', 'الآلاف'];
       const parts = c.la.map(function (L) { return L + '(' + s0.a[L] + ')'; });
-      if (c.carry) parts.push('carry(' + c.carry + ')');
+      const cin = k === 0 ? null : ('X' + k);
+      if (cin) parts.push(cin + '(' + c.carry + ')');
+      const cout = (k < 3) ? ('X' + (k + 1)) : null;
       h += '<div class="dm mono" dir="ltr" style="text-align:left;font-size:.8rem">' +
         (names[k] || ('عمود ' + (k + 1))) + ': ' + parts.join(' + ') + ' = ' + c.sum + ' ⇒ ' + c.lr + '=' + c.digit +
-        ', carry out = ' + c.nc + '</div>';
+        (cout ? ', ' + cout + ' = ' + c.nc : '') + '</div>';
     });
     h += '</div>';
     h += '<div class="dm" style="margin-top:8px;color:' + (sols.length > 1 ? '#ffd08a' : '#9fb0c4') + '">' +
