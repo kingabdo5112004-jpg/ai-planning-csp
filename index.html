@@ -2771,6 +2771,13 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     EV.push({ t: 'patched', st: state, left: left, stack: stack.slice() });
   }
   EV.push({ t: 'done', st: state, left: left, stack: stack.slice() });
+  (function () {
+    const run = [];
+    EV.forEach(function (e) {
+      if (e.t === 'apply') run.push(label(e.act));
+      e.applied = run.slice();
+    });
+  })();
 
   let i = 0;
   function line(lb, val, col) {
@@ -2800,7 +2807,7 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
         '. ترتيب التجربة: شروط ممكنة الأول، ولو الشرط At(L) والصندوق مش في L بنجرّب MoveBox الأول عشان الصندوق يوصل مع القرد، وبعدها اللي شروطه أقرب للتحقيق.<br>' +
         (e.unsat && e.unsat.length
           ? 'شروطه اللي لسه محتاجة حل: <span class="mono" dir="ltr">' + e.unsat.join(', ') + '</span> ⇒ الـ operator اتحط على الـ stack وشروطه فوقه، وبتتحل الأول.'
-          : 'شروطه <b>كلها متحققة</b> في الـ currentstate ⇒ الـ operator بيتطبق على طول من غير ما ينزل شروط جديدة.');
+          : 'شروطه <b>كلها موجودة</b> في الـ currentstate ⇒ الـ operator بيتطبق على طول من غير ما ينزل شروط جديدة.');
     } else if (e.t === 'wait') {
       title = 'الـ operator على الـ stack وشروطه مش متحققة · ' + label(e.act);
       note = 'شروط بقت غلط بعد ما كانت صح: <span class="mono" dir="ltr">' + e.missing.join(', ') + '</span> ⇒ بترجع على الـ stack تتحل تاني.';
@@ -2834,7 +2841,8 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     }
     const stk = e.stack || [];
     const topDown = stk.slice().reverse();
-    const planTxt = PLAN.length ? PLAN.join(' → ') : '—';
+    const applied = e.applied || [];
+    const planTxt = applied.length ? applied.join(' → ') : '— (لسه مفيش operator اتطبق)';
     host.innerHTML = '<div class="dec"><div class="dt">' + title + '</div>' +
       '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-bottom:4px">الـ stack (من الراس تحت):</div>' +
       '<div class="doms" dir="ltr" style="justify-content:flex-start">' + (topDown.length ? topDown.map(function (x, k) {
@@ -2845,7 +2853,8 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
       '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + show(e.st || e.before) + '</span></div>' +
       rows + extra +
       '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + note + '</div>' +
-      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة اللي اتطبقت لحد دلوقتي: <span class="mono" dir="ltr">' + planTxt + '</span></div></div>';
+      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الـ operators اللي اتطبقت لحد الخطوة دي: <span class="mono" dir="ltr">' + planTxt + '</span></div>' +
+      '<div class="dm" style="margin-top:4px;color:#7d8fa3;font-size:.72rem">الخطة النهائية بعد ما الخوارزمية تخلص: <span class="mono" dir="ltr">' + (PLAN.length ? PLAN.join(' → ') : '—') + '</span></div></div>';
   }
   let playTm = null;
   ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
