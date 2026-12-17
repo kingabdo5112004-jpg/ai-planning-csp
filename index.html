@@ -2070,7 +2070,7 @@ const QueensGame = (() => {
     }).join('');
     const placed = assign.filter(Boolean).length;
     $('#queensMeta').innerHTML = `<span>${N}×${N}</span><span>· ملكات: <b>${placed}/${N}</b></span><span>· عمود واحد لكل ملكة</span>`;
-    $('#queensCap').innerHTML = `<b>Backtracking = DFS</b> والـ <code>b = d</code>. الـ domains بتتقلّص زي الـ forward checking. حل ${N} ملكات معروف: <code>(${LEVELS[li].sol.join(', ')})</code>.`;
+    $('#queensCap').innerHTML = `<b>Backtracking = DFS</b> والـ <code>b = d</code>. الـ domains بتتقلّص زي الـ forward checking. زرار «شوف الحل» بيشغّل البحث الحقيقي (backtracking + forward checking) على اللوحة — بالرفض والرجوع.`;
     if (placed === N) {
       setSolved('queens', N);
       showFb('queensFb', `✓ ${N} ملكات من غير أي تعارض — ده حل صحيح.`, 'good');
@@ -2094,19 +2094,47 @@ const QueensGame = (() => {
     hideFb('queensFb');
     render();
   }
+  function btEvents(n) {
+    const ev = [];
+    function fwd(dom, col, row) {
+      const d = dom.map(a => a.slice()); d[col] = [row];
+      for (let c = col + 1; c < n; c++) {
+        d[c] = d[c].filter(r => r !== row && Math.abs(r - row) !== Math.abs(c - col));
+        if (!d[c].length) return null;
+      }
+      return d;
+    }
+    function rec(asg, dom) {
+      const c = asg.indexOf(0);
+      if (c < 0) return true;
+      for (const row of dom[c]) {
+        const nd = fwd(dom, c, row);
+        if (!nd) { ev.push({ t: 'reject', c: c, row: row }); continue; }
+        const a = asg.slice(); a[c] = row;
+        ev.push({ t: 'assign', c: c, row: row, asg: a });
+        if (rec(a, nd)) return true;
+        ev.push({ t: 'back', c: c, row: row, asg: asg.slice() });
+      }
+      return false;
+    }
+    rec(Array(n).fill(0), Array.from({ length: n }, () => Array.from({ length: n }, (_, i) => i + 1)));
+    return ev;
+  }
   async function solve() {
     if (busy) return;
     busy = true;
     fresh(); render();
-    const sol = LEVELS[li].sol;
-    for (let c = 0; c < N; c++) {
-      await wait(300);
-      assign[c] = sol[c];
-      render();
+    const ev = btEvents(N);
+    for (let k = 0; k < ev.length && k < 80; k++) {
+      const e = ev[k];
+      await wait(240);
+      if (e.t === 'assign') { assign = e.asg.slice(); hideFb('queensFb'); render(); }
+      else if (e.t === 'back') { assign = e.asg.slice(); showFb('queensFb', `↩ رجوع: c${e.c + 1} = ${e.row} مسدود، بنشيله ونجرب اللي بعده.`, 'bad'); render(); }
+      else { showFb('queensFb', `✕ c${e.c + 1} = ${e.row} مرفوض — الـ forward checking بيفضّي domain عمود بعده.`, 'bad'); }
     }
     busy = false;
     setSolved('queens', N);
-    showFb('queensFb', `الحل: (${sol.join(', ')}) — كل عمود فيه ملكة ومفيش تعارض.`, 'good');
+    showFb('queensFb', `الحل: (${assign.join(', ')}) — ده اللي الـ backtracking + forward checking وصله.`, 'good');
     render();
   }
   function setLevel(id) {
