@@ -944,10 +944,10 @@ const StripsGame = (() => {
   let lvl = 1;
 
   const scenarios = [
-    { q: 'القرد في <code>A</code> على الأرض ومفيش صندوق معاه، وعايز يروح <code>C</code>. أنهي schema؟', ok: 'Go(X,Y)', why: 'Go(X,Y) بتطلب At(X) و Level(low)، وبتضيف At(Y).' },
-    { q: 'القرد جانب الصندوق في <code>C</code> على الأرض، وعايز ينقل الصندوق لـ <code>B</code>.', ok: 'Push(X,Y)', why: 'Push بتطلب At(X), BoxAt(X), Level(low) وبتنقل الاتنين.' },
-    { q: 'القرد واقف فوق الصندوق في <code>B</code> وعايز ينزل الأرض.', ok: 'ClimbDown(X)', why: 'ClimbDown بتطلب At(X), BoxAt(X), Level(high).' },
-    { q: 'القرد فوق الصندوق تحت الموز في <code>B</code> وعايز ياخد الموز.', ok: 'Grasp(X)', why: 'Grasp بتطلب At(X), BananasAt(X), Level(high).' }
+    { q: 'القرد في <code>A</code> على الأرض ومفيش صندوق معاه، وعايز يروح <code>C</code>. أنهي schema؟', ok: 'Move(X,Y)', why: '<code>Move(X,Y)</code> (وهي <code>Go(X,Y)</code> في AIMA) بتطلب <code>At(X), Level(low)</code> وبتضيف <code>At(Y)</code>.' },
+    { q: 'القرد جانب الصندوق في <code>C</code> على الأرض، وعايز ينقل الصندوق لـ <code>B</code>.', ok: 'MoveBox(X,Y)', why: '<code>MoveBox(X,Y)</code> (وهي <code>Push(X,Y)</code> في AIMA) بتطلب <code>At(X), BoxAt(X), Level(low)</code> وبتنقل الصندوق والقرد مع بعض.' },
+    { q: 'القرد واقف فوق الصندوق في <code>B</code> وعايز ينزل الأرض.', ok: 'ClimbDown(X)', why: '<code>ClimbDown(X)</code> بتطلب <code>At(X), BoxAt(X), Level(high)</code>.' },
+    { q: 'القرد فوق الصندوق تحت الموز في <code>B</code> وعايز ياخد الموز.', ok: 'TakeBananas(X)', why: '<code>TakeBananas(X)</code> (وهي <code>Grasp(X)</code> في AIMA) بتطلب <code>At(X), BananasAt(X), Level(high)</code>.' }
   ];
   let si = 0;
 
@@ -970,7 +970,7 @@ const StripsGame = (() => {
       const sc = scenarios[si];
       host.innerHTML = `
         <p class="quizq">${sc.q}</p>
-        <div class="opts">${['Go(X,Y)', 'Push(X,Y)', 'ClimbUp(X)', 'ClimbDown(X)', 'Grasp(X)', 'Ungrasp(X)']
+        <div class="opts">${['Move(X,Y)', 'MoveBox(X,Y)', 'ClimbUp(X)', 'ClimbDown(X)', 'TakeBananas(X)', 'PutBack(X)']
           .map(o => `<button data-opt="${o}">${o}</button>`).join('')}</div>
         <div class="hstat"><span>سؤال ${si + 1} من ${scenarios.length}</span></div>`;
       $$('#stripsQuiz button').forEach(b => b.addEventListener('click', () => {
@@ -1045,7 +1045,7 @@ const StripsGame = (() => {
     }
   }
   $('#stripsSolve').addEventListener('click', () => {
-    if (lvl === 1) { si = scenarios.length - 1; setSolved('strips', 1); showFb('stripsFb', 'الحل: Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp بالترتيب ده على الأسئلة.', 'good'); render(); }
+    if (lvl === 1) { si = scenarios.length - 1; setSolved('strips', 1); showFb('stripsFb', 'الترتيب الصح على الأسئلة: Move · MoveBox · ClimbDown · TakeBananas (وهي في AIMA: Go · Push · ClimbDown · Grasp).', 'good'); render(); }
     if (lvl === 2) { setSolved('strips', 2); showFb('stripsFb', 'الحل: pre = At(X), BoxAt(X), Level(low) · add = At(Y), BoxAt(Y) · delete = At(X), BoxAt(X).', 'good'); render(); }
     if (lvl === 3) { picked = new Set([0, 1, 2, 3]); setSolved('strips', 3); showFb('stripsFb', 'الحل: <code>At(A), Level(low), BoxAt(C), BananasAt(B)</code>', 'good'); render(); }
   });
@@ -2487,31 +2487,38 @@ syncStep(currentPanel);
 /* ================= STRIPS algorithm step-through ================= */
 (function () {
   const ST = [
-    { t: 'البداية', stack: [], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+    { t: 'البداية', stack: [], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)', adds: null, pre: null, dels: null,
       note: 'currentstate = initstate. الـ goals = [Have(Bananas)]. الـ stack فاضي.' },
-    { t: 'الـ goal مش محقق', stack: ['Have(Bananas)'],
-      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      note: 'Have(Bananas) مش موجود في currentstate ⇒ نختار operator بيضيفه: TakeBananas(B). وبعدين نحل الـ preconditions بتاعته: At(B), BananasAt(B), Level(high).' },
+    { t: 'الـ goal مش محقق', stack: ['Have(Bananas)'], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
+      op: 'TakeBananas(B)', adds: 'Have(Bananas)', pre: 'At(B), BananasAt(B), Level(high)', dels: null,
+      note: 'الـ goal مش موجود في currentstate ⇒ نختار operator بيضيفه، وبعدين نحل شروطه.' },
     { t: 'حل شرط At(B)', stack: ['TakeBananas(B)', 'At(B)', 'BananasAt(B)', 'Level(high)'],
       state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      note: 'At(B) مش موجود ⇒ operator بيضيفه: MoveBox(C,B) (بيضيف At(B) و BoxAt(B)). preconditions: At(C), BoxAt(C), Level(low).' },
+      op: 'MoveBox(C,B)', adds: 'At(B), BoxAt(B)', pre: 'At(C), BoxAt(C), Level(low)', dels: null,
+      note: 'At(B) مش موجود ⇒ operator بيضيفه، ونجيب شروطه.' },
     { t: 'حل شرط At(C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)', 'BoxAt(C)', 'Level(low)'],
       state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      note: 'At(C) مش موجود ⇒ operator بيضيفه: Move(A,C). preconditions: At(A), Level(low) — الاتنين موجودين ⇒ ننفّذ.' },
+      op: 'Move(A,C)', adds: 'At(C)', pre: 'At(A), Level(low)', dels: null,
+      note: 'At(C) مش موجود ⇒ operator بيضيفه. شروطه موجودة كلها ⇒ ننفّذ.' },
     { t: 'تطبيق Move(A,C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)'],
       state: 'At(C), Level(low), BoxAt(C), BananasAt(B)',
-      note: 'currentstate := currentstate + adds − dels ⇒ +At(C) −At(A). الـ stack اتشال منه At(C).' },
+      op: 'Move(A,C)', adds: 'At(C)', pre: null, dels: 'At(A)',
+      note: 'currentstate := currentstate + adds − dels. والـ At(C) اتشال من الـ stack.' },
     { t: 'تطبيق MoveBox(C,B)', stack: ['TakeBananas(B)', 'At(B)'],
       state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
-      note: 'pre: At(C) ✓ BoxAt(C) ✓ Level(low) ✓ ⇒ +At(B) +BoxAt(B) −At(C) −BoxAt(C).' },
+      op: 'MoveBox(C,B)', adds: 'At(B), BoxAt(B)', pre: null, dels: 'At(C), BoxAt(C)',
+      note: 'شروط MoveBox كلها بقت موجودة ⇒ نطبّق.' },
     { t: 'حل شرط Level(high)', stack: ['TakeBananas(B)', 'Level(high)'],
       state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
-      note: 'Level(high) مش موجود ⇒ ClimbUp(B). pre: At(B) ✓ BoxAt(B) ✓ Level(low) ✓ ⇒ +Level(high) −Level(low).' },
+      op: 'ClimbUp(B)', adds: 'Level(high)', pre: 'At(B), BoxAt(B), Level(low)', dels: 'Level(low)',
+      note: 'Level(high) مش موجود ⇒ ClimbUp(B)، وشروطها موجودة ⇒ نطبّق.' },
     { t: 'تطبيق TakeBananas(B)', stack: [],
       state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
-      note: 'pre: At(B) ✓ BananasAt(B) ✓ Level(high) ✓ ⇒ +Have(Bananas). الـ goal اتحقق.' },
+      op: 'TakeBananas(B)', adds: 'Have(Bananas)', pre: null, dels: null,
+      note: 'شروط TakeBananas كلها موجودة ⇒ نطبّق، والـ goal اتحقق.' },
     { t: 'Patch any clobbered goals', stack: [],
       state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
+      op: null, adds: null, pre: null, dels: null,
       note: 'rgoals = الـ goals اللي بقت مش محققة بعد التطبيق = ∅ ⇒ مفيش حاجة تتصلّح، والخوارزمية خلصت.' }
   ];
   let i = 0;
@@ -2521,10 +2528,19 @@ syncStep(currentPanel);
     i = Math.max(0, Math.min(i, ST.length - 1));
     const e = ST[i];
     document.getElementById('stripsStepMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + ST.length;
+    var rows = '';
+    function line(label, val, col) {
+      return '<div style="display:block;margin-top:7px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr">' +
+        '<span class="mono" style="font-size:.76rem;color:' + col + '"><span style="color:#7d8fa3">' + label + ':</span> ' + val + '</span></div>';
+    }
+    if (e.op) rows += line('op', e.op, '#8fe9d8');
+    if (e.pre) rows += line('preconditions', e.pre, '#ffd08a');
+    if (e.adds) rows += line('adds', e.adds, '#a9f2e2');
+    if (e.dels) rows += line('dels', e.dels, '#ffc2c8');
     host.innerHTML = '<div class="dec"><div class="dt">' + e.t + '</div>' +
       '<div class="doms">' + (e.stack.length ? e.stack.map(function (x, k) { return '<span class="domx' + (k === 0 ? ' win' : '') + '">' + x + '</span>'; }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
-      '<div class="dm" style="margin-top:8px">currentstate = <code>' + e.state + '</code></div>' +
-      '<div class="dm" style="margin-top:6px;color:#9fb0c4">' + e.note + '</div></div>';
+      '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + e.state + '</span></div>' + rows +
+      '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + e.note + '</div></div>';
   }
   ['stripsPrev', 'stripsNext', 'stripsPlay'].forEach(function (id) {
     const b = document.getElementById(id);
