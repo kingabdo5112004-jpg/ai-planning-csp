@@ -391,7 +391,7 @@ bdi{unicode-bidi:isolate}
       <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">02</bdi></span>
       <h2>STRIPS — تمارين</h2>
       <div class="dec" style="border-color:#8d3444"><div class="dt">خطأ في سلايد المحاضرة</div><div class="dm">جدول الـ actions في <b>Presentation</b> فيه صف <b>ClimbUp</b> مكرر مرتين، والتاني فيه شرط <code>BananasAt(Location)</code>. ده <b>typo</b> مش operator حقيقي: اللي بياخد الموز هو <b>TakeBananas</b>، وClimbUp شروطها <code>At(L) · BoxAt(L) · Level(low)</code> وبس.</div></div>
-      <p class="sub">الأكشنز هنا هي تمارين AIMA للـ monkey and bananas: <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
+      <p class="sub">الأكشنز هنا هي تمارين AIMA للـ <bdi dir="ltr">monkey and bananas:</bdi> <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
 
       <div class="levelbar" id="stripsLv"></div>
       <div id="stripsQuiz"></div>
@@ -452,8 +452,8 @@ bdi{unicode-bidi:isolate}
 
       <div class="statebox">
         <div class="slabel">نفس الحالة، مكتوبة بطريقتين — prefix و infix</div>
-        <div class="logline"><b>S12</b> · prefix: <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
-        <div class="logline"><b>Presentation</b> · infix: <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>S12</b> · prefix:</bdi> <code>(on-A 3) (on 2 3) (on 1 2) (clear 1) empty(B) empty(C)</code></div>
+        <div class="logline"><bdi dir="ltr" style="unicode-bidi:isolate"><b>Presentation</b> · infix:</bdi> <code>On(A, 3), On(3, 2), On(2, 1), Clear(1), Empty(B), Empty(C)</code></div>
         <p class="cap" style="margin-top:8px">prefix = اسم العلاقة الأول وبعده الوسائط من غير فواصل: <code>(on 2 3)</code> يعني القرص 2 فوق القرص 3. infix = الاسم برّه والأقواس حوالين الوسائط: <code>On(3, 2)</code> — الوسيط الأول هو اللي تحت. نفس المعنى، والـ pre/post في السلايد مكتوبة بنفس أسلوب الـ prefix (قائمة الشروط قبل الحركة، والقائمة اللي بتتغيّر بعدها).</p>
       </div>
 
@@ -623,7 +623,7 @@ bdi{unicode-bidi:isolate}
         <summary>3 أخطاء في المادة (اتأكدت منها في الـ PDF)</summary>
         <ul>
           <li><b>1 · <code>ClimbUp</code> مكرر مرتين:</b> في سلايد الـ Monkey مكتوب تاني بشرط <code>BananasAt(Location), Level(Low)</code>. الصح <code>At(L), BoxAt(L), Level(low)</code>، والـ <code>BananasAt</code> مكانها في <code>TakeBananas</code>.</li>
-          <li><b>2 · relation الـ ≠ ناقصة tuple:</b> السلايد كتب 5 أزواج لـ <code>WA ≠ NT</code> وناسي <code>(green,red)</code>. الصح 6.</li>
+          <li><b>2 · relation الـ ≠ ناقصة <bdi dir="ltr">tuple:</bdi></b> السلايد كتب 5 أزواج لـ <code>WA ≠ NT</code> وناسي <code>(green,red)</code>. الصح 6.</li>
           <li><b>3 · آخر سطر في جدول Hanoi مقطوع:</b> الجدول بيقف عند <code>emp</code>، والباقي <code>empty(A) empty(B)</code>.</li>
         </ul>
       </details>
@@ -1660,8 +1660,8 @@ const HanoiGame = (() => {
   }
   function render() {
     layout();
-    $('#hanoiPreds').innerHTML = '<span class="pred on" style="opacity:.6">S12 · prefix</span>' + preds().map(p => `<span class="pred on">${p}</span>`).join('');
-    if ($('#hanoiInfix')) $('#hanoiInfix').innerHTML = '<span class="pred on" style="opacity:.6">Presentation · infix</span>' + infix().map(p => `<span class="pred on">${p}</span>`).join('');
+    $('#hanoiPreds').innerHTML = '<span class="pred on" style="opacity:.6"><bdi dir="ltr">S12 · prefix</bdi></span>' + preds().map(p => `<span class="pred on">${p}</span>`).join('');
+    if ($('#hanoiInfix')) $('#hanoiInfix').innerHTML = '<span class="pred on" style="opacity:.6"><bdi dir="ltr">Presentation · infix</bdi></span>' + infix().map(p => `<span class="pred on">${p}</span>`).join('');
     renderGuide();
     const solvedNow = pegs.C.length === N;
     $('#hanoiMeta').innerHTML = `<span>أقراص: <b>${N}</b></span><span>حركاتك: <b>${moves}</b></span><span>الأقل: <b>${optimal()}</b> <code>2^${N}−1</code></span>${log.length ? '<span>آخر حركة: <code>' + log[log.length - 1] + '</code></span>' : ''}`;
