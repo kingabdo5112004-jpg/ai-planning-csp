@@ -2134,8 +2134,8 @@ const QUIZ = {
        why: 'Preconditions = شرط التنفيذ، Add = اللي بيتضاف، Delete = اللي بيتشال. اللي بيتحقق هو الـ precondition.' },
   3: { q: 'ليه ClimbUp(B) محتاجة BoxAt(B)؟', o: [['لأن القرد لازم يطلع على الصندوق اللي تحت البنز', 1], ['لأن البنز على الأرض', 0], ['عشان MoveBox محتاجة كده', 0]],
        why: 'ClimbUp(B): pre = At(B) ∧ BoxAt(B). من غير الصندوق تحتيه مفيش حاجة يطلع عليها.' },
-  4: { q: 'القرص 3 (الأكبر) بيتحرك إمتى؟', o: [['في آخر خطوة، بعد ما القرصين التانيين يتحركوا', 1], ['أول خطوة عشان يفضى العمود', 0], ['مش بيتحرك خالص', 0]],
-       why: 'لازم العمود اللي هو رايحه يكون فاضي والقرص اللي فوقه مش موجود — فبيتحرك آخر حاجة.' },
+  4: { q: 'القرص 3 (الأكبر) بيتحرك إمتى في حل الـ 3 أقراص؟', o: [['في الخطوة 4 من 7، بعد ما القرصين 1 و2 يتحركوا من فوقه', 1], ['في آخر خطوة (7)', 0], ['أول خطوة عشان يفضى العمود', 0]],
+       why: 'الترتيب: 1) A→C، 2) A→B، 3) C→B، 4) A→C ← ده اللي بيحرّك القرص 3، وبعده 5) B→A، 6) B→C، 7) A→C. فبيتحرك في النص، والخطوتين اللي بعده بيرجّعوا القرصين 1 و2 فوقه على C.' },
   5: { q: 'الحل في CSP هو…', o: [['أي assignment بتحقق كل القيود', 1], ['أفضل assignment ممكنة', 0], ['أكبر assignment', 0]],
        why: 'CSP مسألة قيود مش optimization: أول assignment كامل بيحقق كل القيود = حل، وبنقف.' },
   6: { q: 'أنهي منطقة عندها أعلى degree في خريطة أستراليا؟', o: [['SA — عندها 5 جيران', 1], ['WA — عندها 2', 0], ['T — عندها 0', 0]],
@@ -2293,6 +2293,7 @@ function renderMrv() {
   if (e.t === 'assign') {
     const tied = e.cand.filter(c => c.size === e.cand[0].size).length > 1;
     h += '<div class="dec"><div class="dt">المرشحين — القرار</div><div class="doms">' + cand + '</div>' +
+      '<div class="dm" style="color:#7d8fa3;font-size:.74rem;margin-top:6px">الـ tie-break بالترتيب: أصغر |D| ← أعلى degree ← ترتيب المتغيرات WA, NT, SA, Q, NSW, V, T.</div>' +
       '<div class="dm" style="margin-top:8px">اختار <b>' + e.v + '</b> = <b>' + COLNAME[e.val] + '</b> (أصغر domain' + (tied ? '، واتعادل فأعلى degree' : '') + ').</div></div>';
     h += '<div class="dec"><div class="dt">الـ domains بعد الـ forward checking</div><div class="doms">' +
       MAPV.map(v => '<span class="domx' + (e.assign[v] ? ' win' : '') + '">' + v + ': ' + (e.assign[v] ? COLNAME[e.assign[v]] : e.dom[v].map(c => COLNAME[c][0]).join('')) + '</span>').join('') + '</div></div>';
@@ -2433,6 +2434,7 @@ renderBt();
 const AC3_EV = (function () {
   const V = ['WA', 'NT', 'SA'];
   const C = [['WA', 'NT'], ['NT', 'SA'], ['WA', 'SA']];
+  const NB = { WA: ['NT', 'SA'], NT: ['WA', 'SA'], SA: ['WA', 'NT'] };
   let dom = { WA: ['R', 'G', 'B'], NT: ['R', 'G'], SA: ['G'] };
   let queue = [];
   C.forEach(p => { queue.push([p[0], p[1]]); queue.push([p[1], p[0]]); });
@@ -2446,9 +2448,8 @@ const AC3_EV = (function () {
     const domsBefore = { WA: dom.WA.slice(), NT: dom.NT.slice(), SA: dom.SA.slice() };
     if (removed.length) {
       dom[x] = dom[x].filter(v => removed.indexOf(v) < 0);
-      C.forEach(p => {
-        const a = p[0], b = p[1];
-        if (b === x && a !== y && !queue.some(q => q[0] === a && q[1] === x)) queue.push([a, x]);
+      NB[x].forEach(z => {
+        if (z !== y && !queue.some(q => q[0] === z && q[1] === x)) queue.push([z, x]);
       });
     }
     ev.push({ arc: arc, removed: removed, domsBefore: domsBefore, doms: { WA: dom.WA.slice(), NT: dom.NT.slice(), SA: dom.SA.slice() }, queue: queue.map(q => q.slice()), empty: dom[x].length === 0 });
@@ -2526,63 +2527,145 @@ const startKey = (location.hash || '').replace('#', '');
 showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
 
 
-/* ================= STRIPS algorithm step-through ================= */
+/* ================= STRIPS algorithm step-through (computed by running the algorithm) ================= */
 (function () {
-  const ST = [
-    { t: 'البداية', stack: [], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)', adds: null, pre: null, dels: null,
-      note: 'currentstate = initstate. الـ goals = [Have(Bananas)]. الـ stack فاضي.' },
-    { t: 'الـ goal مش محقق', stack: ['Have(Bananas)'], state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      op: 'TakeBananas(B)', adds: 'Have(Bananas)', pre: 'At(B), BananasAt(B), Level(high)', dels: null,
-      note: 'الـ goal مش موجود في currentstate ⇒ نختار operator بيضيفه، وبعدين نحل شروطه.' },
-    { t: 'حل شرط At(B)', stack: ['TakeBananas(B)', 'At(B)', 'BananasAt(B)', 'Level(high)'],
-      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      op: 'MoveBox(C,B)', adds: 'At(B), BoxAt(B)', pre: 'At(C), BoxAt(C), Level(low)', dels: null,
-      note: 'At(B) مش موجود ⇒ operator بيضيفه، ونجيب شروطه.' },
-    { t: 'حل شرط At(C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)', 'BoxAt(C)', 'Level(low)'],
-      state: 'At(A), Level(low), BoxAt(C), BananasAt(B)',
-      op: 'Move(A,C)', adds: 'At(C)', pre: 'At(A), Level(low)', dels: null,
-      note: 'At(C) مش موجود ⇒ operator بيضيفه. شروطه موجودة كلها ⇒ ننفّذ.' },
-    { t: 'تطبيق Move(A,C)', stack: ['TakeBananas(B)', 'At(B)', 'At(C)'],
-      state: 'At(C), Level(low), BoxAt(C), BananasAt(B)',
-      op: 'Move(A,C)', adds: 'At(C)', pre: null, dels: 'At(A)',
-      note: 'currentstate := currentstate + adds − dels. والـ At(C) اتشال من الـ stack.' },
-    { t: 'تطبيق MoveBox(C,B)', stack: ['TakeBananas(B)', 'At(B)'],
-      state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
-      op: 'MoveBox(C,B)', adds: 'At(B), BoxAt(B)', pre: null, dels: 'At(C), BoxAt(C)',
-      note: 'شروط MoveBox كلها بقت موجودة ⇒ نطبّق.' },
-    { t: 'حل شرط Level(high)', stack: ['TakeBananas(B)', 'Level(high)'],
-      state: 'At(B), Level(low), BoxAt(B), BananasAt(B)',
-      op: 'ClimbUp(B)', adds: 'Level(high)', pre: 'At(B), BoxAt(B), Level(low)', dels: 'Level(low)',
-      note: 'Level(high) مش موجود ⇒ ClimbUp(B)، وشروطها موجودة ⇒ نطبّق.' },
-    { t: 'تطبيق TakeBananas(B)', stack: [],
-      state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
-      op: 'TakeBananas(B)', adds: 'Have(Bananas)', pre: null, dels: null,
-      note: 'شروط TakeBananas كلها موجودة ⇒ نطبّق، والـ goal اتحقق.' },
-    { t: 'Patch any clobbered goals', stack: [],
-      state: 'At(B), Level(high), BoxAt(B), Have(Bananas)',
-      op: null, adds: null, pre: null, dels: null,
-      note: 'rgoals = الـ goals اللي بقت مش محققة بعد التطبيق = ∅ ⇒ مفيش حاجة تتصلّح، والخوارزمية خلصت.' }
-  ];
-  let i = 0;
-  function render() {
-    const host = document.getElementById('stripsStepBody');
-    if (!host) return;
-    i = Math.max(0, Math.min(i, ST.length - 1));
-    const e = ST[i];
-    document.getElementById('stripsStepMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + ST.length;
-    var rows = '';
-    function line(label, val, col) {
-      return '<div style="display:block;margin-top:7px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr">' +
-        '<span class="mono" style="font-size:.76rem;color:' + col + '"><span style="color:#7d8fa3">' + label + ':</span> ' + val + '</span></div>';
+  const host = document.getElementById('stripsStepBody');
+  if (!host) return;
+  const L = ['A', 'B', 'C'];
+  const SCH = {
+    Move:        { n: 2, pre: a => ['At(' + a[0] + ')', 'Level(low)'], add: a => ['At(' + a[1] + ')'], del: a => ['At(' + a[0] + ')'] },
+    MoveBox:     { n: 2, pre: a => ['At(' + a[0] + ')', 'BoxAt(' + a[0] + ')', 'Level(low)'], add: a => ['At(' + a[1] + ')', 'BoxAt(' + a[1] + ')'], del: a => ['At(' + a[0] + ')', 'BoxAt(' + a[0] + ')'] },
+    ClimbUp:     { n: 1, pre: a => ['At(' + a[0] + ')', 'BoxAt(' + a[0] + ')', 'Level(low)'], add: a => ['Level(high)'], del: a => ['Level(low)'] },
+    ClimbDown:   { n: 1, pre: a => ['At(' + a[0] + ')', 'BoxAt(' + a[0] + ')', 'Level(high)'], add: a => ['Level(low)'], del: a => ['Level(high)'] },
+    TakeBananas: { n: 1, pre: a => ['At(' + a[0] + ')', 'BananasAt(' + a[0] + ')', 'Level(high)'], add: a => ['Have(Bananas)'], del: a => [] }
+  };
+  const ALL = [];
+  Object.keys(SCH).forEach(function (name) {
+    if (SCH[name].n === 1) L.forEach(function (x) { ALL.push({ name: name, args: [x] }); });
+    else L.forEach(function (x) { L.forEach(function (y) { if (x !== y) ALL.push({ name: name, args: [x, y] }); }); });
+  });
+  const label = a => a.name + '(' + a.args.join(',') + ')';
+  const pre = a => SCH[a.name].pre(a.args), add = a => SCH[a.name].add(a.args), del = a => SCH[a.name].del(a.args);
+  const keyOf = st => Array.from(st).sort().join('|');
+  const INIT = ['At(A)', 'Level(low)', 'BoxAt(C)', 'BananasAt(B)'];
+  const GOALS = ['Have(Bananas)'];
+  const ORDER = ['At', 'Level', 'BoxAt', 'BananasAt', 'Have'];
+  function show(st) {
+    const arr = Array.from(st);
+    return ORDER.map(function (p) {
+      return arr.filter(function (f) { return f.indexOf(p + '(') === 0; }).sort().join(', ');
+    }).filter(Boolean).join(', ');
+  }
+  function apply(st, a) {
+    const s = new Set(st);
+    del(a).forEach(function (f) { s.delete(f); });
+    add(a).forEach(function (f) { s.add(f); });
+    return s;
+  }
+  /* ---- 1) أقصر خطة: BFS فعلي على الأوبريتورز الأرضية ---- */
+  const PLAN = (function () {
+    const start = new Set(INIT), seen = {}; seen[keyOf(start)] = 1;
+    let frontier = [{ st: start, plan: [] }];
+    for (let d = 0; d < 8 && frontier.length; d++) {
+      const nxt = [];
+      for (let i = 0; i < frontier.length; i++) {
+        const node = frontier[i];
+        if (GOALS.every(function (g) { return node.st.has(g); })) return node.plan;
+        for (let j = 0; j < ALL.length; j++) {
+          const a = ALL[j];
+          if (!pre(a).every(function (p) { return node.st.has(p); })) continue;
+          const ns = apply(node.st, a), k = keyOf(ns);
+          if (seen[k]) continue;
+          seen[k] = 1;
+          nxt.push({ st: ns, plan: node.plan.concat([a]) });
+        }
+      }
+      frontier = nxt;
     }
-    if (e.op) rows += line('op', e.op, '#8fe9d8');
-    if (e.pre) rows += line('preconditions', e.pre, '#ffd08a');
-    if (e.adds) rows += line('adds', e.adds, '#a9f2e2');
-    if (e.dels) rows += line('dels', e.dels, '#ffc2c8');
-    host.innerHTML = '<div class="dec"><div class="dt">' + e.t + '</div>' +
-      '<div class="doms">' + (e.stack.length ? e.stack.map(function (x, k) { return '<span class="domx' + (k === 0 ? ' win' : '') + '">' + x + '</span>'; }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
-      '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + e.state + '</span></div>' + rows +
-      '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + e.note + '</div></div>';
+    return [];
+  })();
+  /* ---- 2) تراس STRIPS: الـ stack بيحل شروط الخطة اللي الـ BFS طلّعها ---- */
+  const EV = [];
+  let next = 0;
+  function solve(fact, st, stack, depth) {
+    EV.push({ t: 'goal', fact: fact, st: st, stack: stack });
+    if (st.has(fact)) { EV.push({ t: 'sat', fact: fact, st: st, stack: stack }); return st; }
+    let idx = -1;
+    for (let i = next; i < PLAN.length; i++) { if (add(PLAN[i]).indexOf(fact) >= 0) { idx = i; break; } }
+    if (idx < 0 || depth > 12) { EV.push({ t: 'fail', fact: fact, st: st, stack: stack }); return null; }
+    const a = PLAN[idx];
+    EV.push({ t: 'op', fact: fact, act: a, st: st, stack: stack });
+    const stk2 = stack.concat([label(a)]);
+    let cur = st, guard = 0;
+    while (!pre(a).every(function (p) { return cur.has(p); }) && guard++ < 4) {
+      const ps = pre(a);
+      for (let i = 0; i < ps.length; i++) {
+        if (cur.has(ps[i])) continue;
+        cur = solve(ps[i], cur, stk2, depth + 1);
+        if (!cur) return null;
+      }
+    }
+    const after = apply(cur, a);
+    next = Math.max(next, idx + 1);
+    EV.push({ t: 'apply', act: a, before: cur, after: after, stack: stack });
+    return after;
+  }
+  const fin = solve(GOALS[0], new Set(INIT), GOALS.slice(), 0);
+  const clob = GOALS.filter(function (g) { return !fin || !fin.has(g); });
+  EV.push({ t: 'done', st: fin || new Set(INIT), clob: clob, stack: [] });
+
+  const PLAN_TXT = PLAN.map(label).join(' → ');
+  let i = 0;
+  function chip(x, top) {
+    return '<span class="domx' + (top ? ' win' : '') + '">' + (top ? '▸ ' : '') + x + '</span>';
+  }
+  function line(label2, val, col) {
+    if (!val || !val.length) return '';
+    return '<div style="display:block;margin-top:7px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr">' +
+      '<span class="mono" style="font-size:.76rem;color:' + col + '"><span style="color:#7d8fa3">' + label2 + ':</span> ' + (Array.isArray(val) ? val.join(', ') : val) + '</span></div>';
+  }
+  function render() {
+    i = Math.max(0, Math.min(i, EV.length - 1));
+    const e = EV[i];
+    document.getElementById('stripsStepMeta').textContent = 'الخطوة ' + (i + 1) + ' من ' + EV.length;
+    let title = '', note = '', extra = '';
+    if (e.t === 'goal') {
+      title = 'بنفحص شرط · ' + e.fact;
+      note = 'الـ stack فيه الشروط والـ operators. لو الشرط موجود في الـ currentstate بنشيله؛ لو مش موجود بنجيب operator بيضيفه ونحل شروطه.';
+    } else if (e.t === 'sat') {
+      title = 'الشرط متحقق · ' + e.fact;
+      note = 'موجود في الـ currentstate ⇒ بيتشال من الـ stack، مفيش شغل عليه.';
+    } else if (e.t === 'op') {
+      title = 'اختيار operator · ' + label(e.act);
+      note = 'أول operator في الخطة بيضيف ' + e.fact + ' ⇒ بيتحط هو وشروطه في الـ stack، والشروط بتتحل الأول.';
+    } else if (e.t === 'apply') {
+      title = 'تطبيق · ' + label(e.act);
+      note = '<span dir="ltr" style="unicode-bidi:isolate">currentstate := (currentstate − delete list) ∪ add list</span> — وكل الشروط كانت متحققة قبل التطبيق.';
+      extra = '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">before:</span> ' + show(e.before) + '</span></div>' +
+        '<div style="display:block;margin-top:4px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">after :</span> ' + show(e.after) + '</span></div>';
+    } else if (e.t === 'done') {
+      title = 'الـ goal اتحقق ✓';
+      note = e.clob.length
+        ? 'الـ goals اللي بقت مش محققة بعد التطبيق (rgoals) = ' + e.clob.join(', ') + ' ⇒ لازم تتصلّح.'
+        : 'rgoals = ∅ ⇒ مفيش goal اتكسر، والخوارزمية خلصت. الخطة كلها كانت applicable في لحظتها.';
+    } else {
+      title = 'مفيش operator يحقق · ' + e.fact;
+      note = 'الـ stack بيقفل على طريق مسدود.';
+    }
+    let rows = '';
+    if (e.act) {
+      rows += line('preconditions', pre(e.act), '#ffd08a');
+      rows += line('adds', add(e.act), '#a9f2e2');
+      rows += line('deletes', del(e.act), '#ffc2c8');
+    }
+    const stack = (e.stack || []).slice().reverse();
+    host.innerHTML = '<div class="dec"><div class="dt">' + title + '</div>' +
+      '<div class="doms">' + (stack.length ? stack.map(function (x, k) { return chip(x, k === 0); }).join('') : '<span class="domx">الـ stack فاضي</span>') + '</div>' +
+      (stack.length ? '<div class="dm" style="color:#7d8fa3;font-size:.72rem;margin-top:4px">السهم ▸ بيعلّم راس الـ stack</div>' : '') +
+      '<div style="display:block;margin-top:8px;text-align:left;direction:ltr;unicode-bidi:isolate" dir="ltr"><span class="mono" style="font-size:.76rem"><span style="color:#7d8fa3">currentstate:</span> ' + show(e.st || e.before) + '</span></div>' +
+      rows + extra +
+      '<div class="dm" style="margin-top:8px;color:#9fb0c4">' + note + '</div>' +
+      '<div class="dm" style="margin-top:6px;color:#7d8fa3;font-size:.74rem">الخطة (أقصر خطة من BFS على الأوبريتورز — 4 خطوات): <span class="mono" dir="ltr">' + PLAN_TXT + '</span></div></div>';
   }
   let playTm = null;
   ['stripsPrev', 'stripsNext', 'stripsPlay', 'stripsAlgoReset'].forEach(function (id) {
@@ -2597,7 +2680,7 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
         i = 0; render();
         playTm = setInterval(function () {
           i++; render();
-          if (i >= ST.length - 1) { clearInterval(playTm); playTm = null; }
+          if (i >= EV.length - 1) { clearInterval(playTm); playTm = null; }
         }, 1100 / pSpeed('#stripsSpeed', 1));
       }
     });
@@ -2616,12 +2699,14 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
     const from = mv[0], to = mv[1];
     const disk = pegs[from][pegs[from].length - 1];
     const topTo = pegs[to].length ? pegs[to][pegs[to].length - 1] : null;
+    const below = pegs[from].length > 1 ? pegs[from][pegs[from].length - 2] : null;
     rowsHtml.push('<div class="trow" data-i="' + k + '">' +
       '<div class="tno">' + (k + 1) + ' / 7</div>' +
       '<div class="tact">Move(ring' + disk + ', ' + from + ', ' + to + ')</div>' +
       '<div class="tpre">Pre: On(ring' + disk + ', ' + from + '), Clear(ring' + disk + '), ' +
-        (topTo === null ? 'Clear(' + to + ')' : 'Clear(ring' + topTo + ')') + '</div>' +
-      '<div class="tpost">Post: On(ring' + disk + ', ' + to + '), Clear(' + from + ')</div></div>');
+        (topTo === null ? 'Empty(' + to + ')' : 'Clear(ring' + topTo + ')') + '</div>' +
+      '<div class="tpost">Post: On(ring' + disk + ', ' + to + '), Clear(ring' + disk + '), ' +
+        (below === null ? 'Empty(' + from + ')' : 'Clear(ring' + below + ')') + '</div></div>');
     pegs[from].pop(); pegs[to].push(disk);
   });
   host.innerHTML = rowsHtml.join('');
@@ -2649,22 +2734,88 @@ showPanel(TAB_OF[startKey] ? startKey : 'monkey', false);
 })();
 
 
-/* ================= Assignment #10 practice ================= */
+/* ================= Assignment #10 practice (computed by running the column CSP) ================= */
 (function () {
   const btn = document.getElementById('practiceSolve');
   if (!btn) return;
+  function solvePuzzle(addends, result) {
+    const n = result.length, assign = {}, used = new Array(10).fill(false), sols = [];
+    const leads = new Set(addends.map(function (s) { return s[0]; }).concat([result[0]]));
+    const cols = [];
+    function col(k, carry) {
+      if (k === n) { if (carry === 0) sols.push({ a: Object.assign({}, assign), cols: cols.slice() }); return; }
+      const la = addends.map(function (s) { return s.length > k ? s[s.length - 1 - k] : null; }).filter(Boolean);
+      const lr = result[n - 1 - k], vals = new Array(la.length);
+      (function pick(j) {
+        if (j === la.length) {
+          const sum = vals.reduce(function (x, y) { return x + y; }, 0) + carry;
+          const d = sum % 10, nc = Math.floor(sum / 10), prev = assign[lr];
+          if (prev !== undefined && prev !== d) return;
+          if (prev === undefined && (used[d] || (leads.has(lr) && d === 0))) return;
+          const fresh = prev === undefined;
+          if (fresh) { assign[lr] = d; used[d] = true; }
+          cols.push({ la: la.slice(), vals: vals.slice(), carry: carry, sum: sum, digit: d, nc: nc, lr: lr });
+          col(k + 1, nc);
+          cols.pop();
+          if (fresh) { delete assign[lr]; used[d] = false; }
+          return;
+        }
+        const L = la[j];
+        if (assign[L] !== undefined) { vals[j] = assign[L]; pick(j + 1); return; }
+        for (let d = 0; d <= 9; d++) {
+          if (used[d] || (leads.has(L) && d === 0)) continue;
+          assign[L] = d; used[d] = true; vals[j] = d;
+          pick(j + 1);
+          delete assign[L]; used[d] = false;
+        }
+      })(0);
+    }
+    col(0, 0);
+    return sols;
+  }
+  function num(word, a) { return parseInt(word.split('').map(function (L) { return a[L]; }).join(''), 10); }
+  function block(addends, result, title) {
+    const sols = solvePuzzle(addends, result);
+    let h = '<div class="dec"><div class="dt">' + title + ' — بالحساب مش بالإيد</div>' +
+      '<div class="dm mono" dir="ltr" style="text-align:left;font-size:.9rem">' +
+      addends.map(function (s, k) { return (k ? '+ ' : '  ') + s.split('').join(' ') + '<br>'; }).join('') +
+      '-------<br>&nbsp;&nbsp;' + result.split('').join(' ') + '</div>';
+    if (!sols.length) {
+      h += '<div class="dm">مفيش حل خالص بالشروط دي (كل الحروف مختلفة، وأول رقم مش صفر).</div></div>';
+      return h;
+    }
+    const s0 = sols[0];
+    const ltr = Array.from(new Set((addends.join('') + result).split('')));
+    h += '<div class="dm" style="margin-top:8px">الحل الأول: <span dir="ltr" style="unicode-bidi:isolate">' + ltr.map(function (L) { return '<code>' + L + '=' + s0.a[L] + '</code>'; }).join(' · ') + '</span>' +
+      '<br>التحقق: <span class="mono" dir="ltr">' + num(addends[0], s0.a) + ' + ' + num(addends[1], s0.a) + ' = ' + (num(addends[0], s0.a) + num(addends[1], s0.a)) + '</span></div>';
+    h += '<div class="dec" style="margin-top:10px"><div class="dt">إزاي طلع — عمود عمود بالـ carries</div>';
+    s0.cols.forEach(function (c, k) {
+      const names = ['الآحاد', 'العشرات', 'المئات', 'الآلاف'];
+      const parts = c.la.map(function (L) { return L + '(' + s0.a[L] + ')'; });
+      if (c.carry) parts.push('carry(' + c.carry + ')');
+      h += '<div class="dm mono" dir="ltr" style="text-align:left;font-size:.8rem">' +
+        (names[k] || ('عمود ' + (k + 1))) + ': ' + parts.join(' + ') + ' = ' + c.sum + ' ⇒ ' + c.lr + '=' + c.digit +
+        ', carry out = ' + c.nc + '</div>';
+    });
+    h += '</div>';
+    h += '<div class="dm" style="margin-top:8px;color:' + (sols.length > 1 ? '#ffd08a' : '#9fb0c4') + '">' +
+      (sols.length > 1
+        ? 'المسألة دي ليها <b>' + sols.length + '</b> حلول صح، واللي فوق واحد منهم. السلايد/الأسايمنت بيطلب حل واحد بيكفي — بس متقولش "الحل الوحيد".'
+        : 'المسألة دي ليها <b>حل واحد</b> بس.') + '</div>';
+    if (sols.length > 1) {
+      h += '<div class="doms" style="margin-top:6px">' + sols.map(function (s, k) {
+        const x = num(addends[0], s.a), y = num(addends[1], s.a);
+        return '<span class="domx' + (k === 0 ? ' win' : '') + '"><bdi dir="ltr">' + x + ' + ' + y + ' = ' + (x + y) + '</bdi></span>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
   btn.addEventListener('click', function () {
     const host = document.getElementById('practiceBody');
-    host.innerHTML =
-      '<div class="dec"><div class="dt">الحل — TWO + TWO = FOUR</div>' +
-      '<div class="dm mono" dir="ltr" style="text-align:left;font-size:.9rem">  T W O<br>+ T W O<br>-------<br>F O U R</div>' +
-      '<div class="dm" style="margin-top:8px">العمود الأول: <code>O+O = R</code> &rArr; 4+4=8 &rArr; <b>R=8</b> و <b>X1=0</b><br>' +
-      'التاني: <code>W+W+X1 = U</code> &rArr; 3+3+0=6 &rArr; <b>U=6</b> و <b>X2=0</b><br>' +
-      'التالت: <code>T+T+X2 = O</code> &rArr; 7+7+0=14 &rArr; <b>O=4</b> و <b>X3=1</b><br>' +
-      'الرابع: <b>F = X3 = 1</b></div>' +
-      '<div class="doms" style="margin-top:8px"><span class="domx win">F=1</span><span class="domx win">T=7</span><span class="domx win">U=6</span><span class="domx win">W=3</span><span class="domx win">R=8</span><span class="domx win">O=4</span><span class="domx">X1=0</span><span class="domx">X2=0</span><span class="domx">X3=1</span></div>' +
-      '<div class="dm" style="margin-top:8px;color:#9fb0c4">734 + 734 = 1468 &#10003; وكل الحروف مختلفة (Alldiff).</div></div>' +
-      '<div class="dec"><div class="dt">ولو السؤال SEND + MORE = MONEY</div><div class="dm" dir="ltr" style="text-align:left"><code>9567 + 1085 = 10652</code> &rArr; S=9, E=5, N=6, D=7, M=1, O=0, R=8, Y=2</div></div>';
+    let h = block(['TWO', 'TWO'], 'FOUR', 'TWO + TWO = FOUR');
+    h += block(['SEND', 'MORE'], 'MONEY', 'SEND + MORE = MONEY');
+    host.innerHTML = h;
   });
 })();
 
