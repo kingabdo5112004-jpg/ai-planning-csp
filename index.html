@@ -879,8 +879,9 @@ const MonkeyGame = (() => {
     const tex = new THREE.CanvasTexture(c);
     if (THREE.SRGBColorSpace && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
     else if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
-    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
     spr.scale.set(1.5, 0.75, 1);
+    spr.renderOrder = 20;
     return spr;
   }
   function buildMonkey() {
@@ -955,7 +956,7 @@ const MonkeyGame = (() => {
       const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.08, 40),
         new THREE.MeshStandardMaterial({ color: 0x123039, roughness: 0.8, emissive: 0x0b3a3a, emissiveIntensity: 0.55 }));
       pad.position.set(POS[k], 0.04, 0); pad.receiveShadow = true; scene.add(pad);
-      const lb = label(k); lb.position.set(POS[k], 0.55, 1.45); scene.add(lb);
+      const lb = label(k); lb.position.set(POS[k], 0.42, 1.62); scene.add(lb);
     });
 
     box = new THREE.Mesh(new THREE.BoxGeometry(BOX, BOX, BOX),
