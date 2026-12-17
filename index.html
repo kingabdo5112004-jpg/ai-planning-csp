@@ -327,6 +327,19 @@ details li b{color:var(--txt)}
 .lcvRow.best{border-color:var(--cyan);background:rgba(46,230,197,.08)}
 .lcvRow.best .lv{color:var(--cyan)}
 .ac3arc{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--amber)}
+
+/* ---- bidi + layout fixes ---- */
+bdi{unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.rail .card{direction:ltr;flex-direction:row;align-items:center}
+.rail .card .nidx{position:static;order:1}
+.rail .card .ntxt{order:2;direction:ltr;unicode-bidi:isolate;text-align:left}
+.rail .card.ar .ntxt{direction:rtl;text-align:right}
+.stepnum{display:inline-flex;flex-direction:row;direction:ltr;gap:6px;align-items:baseline}
+#btBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#btBoard .qcell{cursor:default}
+.mrvview{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.mrvview button{min-height:42px;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -343,14 +356,14 @@ details li b{color:var(--txt)}
     <div class="stepbar">
       <button class="sbnav" id="sbPrev">‹</button>
       <div class="sbm">
-        <div class="sbtop"><span class="st" id="sbTitle">الـ Planning Problem</span><span class="sn" id="sbNum">01 / 13</span></div>
+        <div class="sbtop"><span class="st" id="sbTitle" dir="auto">Planning Problem</span><span class="sn num" id="sbNum" dir="ltr">01 / 13</span></div>
         <div class="prog"><i id="sbProg"></i></div>
       </div>
       <button class="sbnav primary" id="sbNext">›</button>
     </div>
     <section class="panel" id="p-planning" data-key="planning">
-      <span class="stepnum">الخطوة 01</span>
-      <h2>الـ Planning Problem</h2>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">01</bdi></span>
+      <h2>Planning Problem</h2>
       <p class="sub">الـ planning problem مش "إيه الحالة النهائية" وبس، لكن <b>إزاي</b> توصلها خطوة بخطوة بأكشنز صحيحة (valid actions). دوس على أي مرحلة وشوف الـ state وقتها.</p>
 
       <div class="triple">
@@ -375,7 +388,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="1"></div>
     </section>
     <section class="panel" id="p-strips" data-key="strips">
-      <span class="stepnum">الخطوة 02</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">02</bdi></span>
       <h2>STRIPS — تمارين</h2>
       <p class="sub">الأكشنز هنا هي تمارين AIMA للـ monkey and bananas: <code>Go · Push · ClimbUp · ClimbDown · Grasp · Ungrasp</code>. (في سلايد السكشن نفسهم بأسماء <code>Move · MoveBox · ClimbUp · ClimbDown · TakeBananas</code> — نفس المعنى.)</p>
 
@@ -408,7 +421,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="2"></div>
     </section>
     <section class="panel" id="p-monkey" data-key="monkey">
-      <span class="stepnum">الخطوة 03</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">03</bdi></span>
       <h2>Monkey &amp; Bananas <span style="font-size:.7rem;color:var(--dim2);font-weight:400">3D</span></h2>
       <p class="sub">انت اللي بتحل. اختار الأكشن الصح بالترتيب — أي أكشن مش applicable بيترفض ويقولك السبب.</p>
 
@@ -432,7 +445,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="3"></div>
     </section>
     <section class="panel" id="p-hanoi" data-key="hanoi">
-      <span class="stepnum">الخطوة 04</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">04</bdi></span>
       <h2>Towers of Hanoi</h2>
       <p class="sub">دوس على عمود تاخد القرص اللي فوقه، ودوس على عمود تاني تحطه. قرص كبير فوق أصغر = مرفوض.</p>
 
@@ -450,7 +463,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="4"></div>
     </section>
     <section class="panel" id="p-csp" data-key="csp">
-      <span class="stepnum">الخطوة 05</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">05</bdi></span>
       <h2>CSP = (X, D, C)</h2>
       <p class="sub">أي مسألة constraint satisfaction هي تلاتة حاجات بس. الحل مش "أحسن" حل — أي evaluation بتحقق كل القيود يبقى حل.</p>
       <div class="triple">
@@ -461,14 +474,14 @@ details li b{color:var(--txt)}
       <div class="statebox">
         <div class="slabel">الـ constraint كزوج (t, R): WA ≠ NT</div>
         <div class="predstrip" id="cspTuples"></div>
-        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. السلايد كتبت 5 — آخر زوج ناقص في الكتابة، لكن المعنى نفسه: اللونين مختلفين.</p>
+        <p class="cap" style="margin-top:8px">الـ relation R فيها كل الأزواج المسموحة: 3 ألوان ⇒ 3×3 = 9 أزواج، بنشيل اللي اللونين فيهم متساويين (3) ⇒ <b>6 أزواج</b>. السلايد كتبت 5، والصح 6 (الستة كلهم تحت).</p>
       </div>
       <p class="cap"><b>ليه CSP أحسن من search عادي؟</b> الـ state بيتبني من assignments والقيود بتحكم قبل ما تكمّل — فالـ branching بيقل جداً.</p>
       <div class="quiz" data-step="5"></div>
     </section>
     <section class="panel" id="p-graph" data-key="graph">
-      <span class="stepnum">الخطوة 06</span>
-      <h2>الـ Constraint Graph</h2>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">06</bdi></span>
+      <h2>Constraint Graph</h2>
       <p class="sub">كل منطقة = عقدة، وكل قيد = خط. دوس على أي منطقة تشوف جيرانها ودرجتها (degree).</p>
       <div class="cgwrap">
         <svg viewBox="0 0 360 300" id="cgSvg"></svg>
@@ -478,7 +491,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="6"></div>
     </section>
     <section class="panel" id="p-map" data-key="map">
-      <span class="stepnum">الخطوة 07</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">07</bdi></span>
       <h2>Map Coloring</h2>
       <p class="sub">اختار لون من تحت، وبعدها دوس على المنطقة. أي لون بيكسر قيد بيتقفل ويقولك السبب.</p>
 
@@ -497,9 +510,13 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="7"></div>
     </section>
     <section class="panel" id="p-mrv" data-key="mrv">
-      <span class="stepnum">الخطوة 08</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">08</bdi></span>
       <h2>MRV + Degree — القرار في كل خطوة</h2>
       <p class="sub">بنشغّل الـ backtracking بنفسه على خريطة أستراليا، وكل خطوة بتشوف الـ domains الباقية، مين اختار، وليه. مفيش تخمين — ده trace حقيقي.</p>
+      <div class="mrvview" id="mrvViews">
+        <button class="lvl on" data-v="mrv">تراس MRV الحقيقي</button>
+        <button class="lvl" data-v="slide">ترتيب السلايد (WA الأول)</button>
+      </div>
       <div class="gameline" id="mrvMeta"></div>
       <div id="mrvBody"></div>
       <div class="btnrow">
@@ -511,7 +528,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="8"></div>
     </section>
     <section class="panel" id="p-lcv" data-key="lcv">
-      <span class="stepnum">الخطوة 09</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">09</bdi></span>
       <h2>LCV — اختيار القيمة</h2>
       <p class="sub">MRV بيقولك تختار أنهي متغير. LCV بيقولك تختار أنهي قيمة: القيمة اللي بتشيل أقل عدد قيم من جيرانك. اختار منطقة من فوق، والجدول بيتحسب على طول.</p>
       <div class="levelbar" id="lcvRegions"></div>
@@ -520,7 +537,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="9"></div>
     </section>
     <section class="panel" id="p-bt" data-key="bt">
-      <span class="stepnum">الخطوة 10</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">10</bdi></span>
       <h2>Backtracking + Forward Checking</h2>
       <p class="sub">4-Queens بالـ search نفسه: كل خطوة بتشوف الـ domains بعد الـ forward checking، ولما توصل لطريق مسدود بيرجع (backtrack). امشي خطوة خطوة.</p>
       <div class="gameline" id="btMeta"></div>
@@ -539,7 +556,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="10"></div>
     </section>
     <section class="panel" id="p-ac3" data-key="ac3">
-      <span class="stepnum">الخطوة 11</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">11</bdi></span>
       <h2>AC-3 — خطوة بخطوة</h2>
       <p class="sub">مثال شغّال على 3 مناطق: <code>WA ∈ {R,G,B}</code>، <code>NT ∈ {R,G}</code>، <code>SA ∈ {G}</code>، والقيود WA≠NT، NT≠SA، WA≠SA. الـ AC-3 بيراجع كل arc وبيشيل القيم اللي ملهاش support.</p>
       <div class="statebox">
@@ -558,7 +575,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="11"></div>
     </section>
     <section class="panel" id="p-queens" data-key="queens">
-      <span class="stepnum">الخطوة 12</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">12</bdi></span>
       <h2>n-Queens — انت اللي بتحط</h2>
       <p class="sub">ملكة واحدة في كل عمود، ومفيش اتنين في نفس الصف أو على نفس القطر. دوس على مربع فاضي تحط فيه ملكة — الغلط بيترفض.</p>
 
@@ -578,7 +595,7 @@ details li b{color:var(--txt)}
       <div class="quiz" data-step="12"></div>
     </section>
     <section class="panel" id="p-traps" data-key="traps">
-      <span class="stepnum">الخطوة 13</span>
+      <span class="stepnum"><bdi>الخطوة</bdi><bdi class="num">13</bdi></span>
       <h2>الفخاخ + 3 أخطاء في المادة</h2>
       <p class="sub">اقراها قبل الامتحان. كلها من نفس الملفات اللي الموقع مبني عليها.</p>
 
@@ -633,19 +650,19 @@ details li b{color:var(--txt)}
     </section>
   </main>
   <nav class="rail" id="rail">
-    <button class="card" data-target="planning"><span class="nidx">01</span><span class="ntxt">الـ Planning Problem</span></button>
+    <button class="card ar" data-target="planning"><span class="nidx">01</span><span class="ntxt">Planning Problem</span></button>
     <button class="card" data-target="strips"><span class="nidx">02</span><span class="ntxt">STRIPS</span></button>
     <button class="card" data-target="monkey"><span class="nidx">03</span><span class="ntxt">Monkey &amp; Bananas</span></button>
     <button class="card" data-target="hanoi"><span class="nidx">04</span><span class="ntxt">Towers of Hanoi</span></button>
     <button class="card" data-target="csp"><span class="nidx">05</span><span class="ntxt">CSP: (X, D, C)</span></button>
-    <button class="card" data-target="graph"><span class="nidx">06</span><span class="ntxt">الـ Constraint Graph</span></button>
+    <button class="card ar" data-target="graph"><span class="nidx">06</span><span class="ntxt">Constraint Graph</span></button>
     <button class="card" data-target="map"><span class="nidx">07</span><span class="ntxt">Map Coloring</span></button>
     <button class="card" data-target="mrv"><span class="nidx">08</span><span class="ntxt">MRV + Degree</span></button>
     <button class="card" data-target="lcv"><span class="nidx">09</span><span class="ntxt">LCV</span></button>
     <button class="card" data-target="bt"><span class="nidx">10</span><span class="ntxt">Backtracking + Forward Checking</span></button>
     <button class="card" data-target="ac3"><span class="nidx">11</span><span class="ntxt">AC-3</span></button>
     <button class="card" data-target="queens"><span class="nidx">12</span><span class="ntxt">n-Queens</span></button>
-    <button class="card" data-target="traps"><span class="nidx">13</span><span class="ntxt">الفخاخ</span></button>
+    <button class="card ar" data-target="traps"><span class="nidx">13</span><span class="ntxt">الفخاخ</span></button>
   </nav>
 </div>
 <div class="toast" id="toast"></div>
@@ -978,7 +995,7 @@ const MonkeyGame = (() => {
   const POS = { A: -2.55, B: 0, C: 2.55 };
   const MZ = 0.40, BOX = 1.35, BOX_TOP = BOX / 2;
   let renderer = null, scene = null, camera = null, monkey = null, box = null, bananas = null, ready = false;
-  let az = 0.12, el = 0.30, dist = 7.2, t = 0;
+  let az = 0.12, el = 0.22, dist = 6.0, t = 0, lookX = -2.55;
   let busy = false;
 
   const LEVELS = [
@@ -1043,19 +1060,19 @@ const MonkeyGame = (() => {
   function furTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#6d4327'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#5b3620'; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 2600; i++) {
       const x = Math.random() * 256, y = Math.random() * 256;
       const len = 6 + Math.random() * 14, ang = -1.35 + (Math.random() - 0.5) * 0.7;
-      const sh = 34 + Math.random() * 78;
-      g.strokeStyle = 'rgba(' + Math.round(sh + 46) + ',' + Math.round(sh * 0.72 + 22) + ',' + Math.round(sh * 0.46 + 12) + ',' + (0.35 + Math.random() * 0.5) + ')';
+      const sh = 28 + Math.random() * 58;
+      g.strokeStyle = 'rgba(' + Math.round(sh + 30) + ',' + Math.round(sh * 0.66 + 16) + ',' + Math.round(sh * 0.42 + 9) + ',' + (0.4 + Math.random() * 0.45) + ')';
       g.lineWidth = 0.7 + Math.random() * 1.5;
       g.beginPath(); g.moveTo(x, y);
       g.quadraticCurveTo(x + Math.cos(ang) * len * 0.5 + 2, y + Math.sin(ang) * len * 0.5, x + Math.cos(ang) * len, y + Math.sin(ang) * len);
       g.stroke();
     }
     const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
     if (THREE.SRGBColorSpace && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
     else if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
     return tex;
@@ -1179,9 +1196,9 @@ const MonkeyGame = (() => {
     tail.castShadow = true; tailG.add(tail);
     /* ---- fur shells (silhouette + tips) ---- */
     [torso, chest, skull].forEach(base => {
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= 2; i++) {
         const m = new THREE.Mesh(base.geometry, new THREE.MeshStandardMaterial({
-          color: 0x9c6a42, alphaMap: FUR_ALPHA, transparent: true, alphaTest: 0.42 + i * 0.06,
+          color: 0x8a5c38, alphaMap: FUR_ALPHA, transparent: true, alphaTest: 0.5 + i * 0.1,
           depthWrite: true, roughness: 1, side: THREE.DoubleSide
         }));
         m.scale.copy(base.scale).multiplyScalar(1 + i * 0.035);
@@ -1190,7 +1207,7 @@ const MonkeyGame = (() => {
         (base.parent || g).add(m);
       }
     });
-    const blob = shadowBlob(); blob.scale.set(1.5, 0.7, 1); blob.position.y = 0.02; g.add(blob);
+    const blob = shadowBlob(); blob.scale.set(1.9, 0.95, 1); blob.position.y = 0.015; g.add(blob);
     g.userData = { arms: arms, legs: legs, head: head, tail: tailG, moving: false, phase: 0 };
     return g;
   }
@@ -1232,13 +1249,13 @@ const MonkeyGame = (() => {
     else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
     scene.add(new THREE.HemisphereLight(0x9fd8ff, 0x0a1118, 0.85));
-    const dir = new THREE.DirectionalLight(0xfff2dd, 1.25);
+    const dir = new THREE.DirectionalLight(0xfff2dd, 1.85);
     dir.position.set(4, 9, 6); dir.castShadow = true;
     dir.shadow.mapSize.set(1024, 1024);
     if (THREE.PCFSoftShadowMap) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     dir.shadow.bias = -0.0008; dir.shadow.normalBias = 0.02;
-    dir.shadow.camera.left = -10; dir.shadow.camera.right = 10;
-    dir.shadow.camera.top = 10; dir.shadow.camera.bottom = -10;
+    dir.shadow.camera.left = -5; dir.shadow.camera.right = 5;
+    dir.shadow.camera.top = 5; dir.shadow.camera.bottom = -5;
     scene.add(dir);
     const rim = new THREE.PointLight(0x2ee6c5, 16, 24);
     rim.position.set(-6, 4, -4); scene.add(rim);
@@ -1272,6 +1289,7 @@ const MonkeyGame = (() => {
     scene.add(bananas);
 
     monkey = buildMonkey();
+    monkey.scale.setScalar(1.12);
     monkey.traverse(o => { if (o.isMesh) o.castShadow = true; });
     scene.add(monkey);
     sync();
@@ -1305,8 +1323,10 @@ const MonkeyGame = (() => {
     if (!ready) return;
     t += 0.016;
     const azz = az + (userMoved ? 0 : Math.sin(t * 0.18) * 0.05);
-    camera.position.set(Math.sin(azz) * Math.cos(el) * dist, 1.15 + Math.sin(el) * dist, Math.cos(azz) * Math.cos(el) * dist);
-    camera.lookAt(0, 1.02, 0);
+    const tx = monkey ? monkey.position.x : 0;
+    lookX += (tx - lookX) * 0.07;
+    camera.position.set(lookX + Math.sin(azz) * Math.cos(el) * dist, 0.95 + Math.sin(el) * dist, Math.cos(azz) * Math.cos(el) * dist);
+    camera.lookAt(lookX, 0.90, 0);
     fpsTick();
     if (monkey) {
       const u = monkey.userData;
@@ -1344,19 +1364,20 @@ const MonkeyGame = (() => {
     pinch = d; e.preventDefault();
   }, { passive: false });
   canvas.addEventListener('touchend', () => { pinch = 0; });
+  const SHOW_FPS = /[?&#]fps/.test(location.href);
   let fpsEl = null, fpsN = 0, fpsT0 = performance.now(), fpsVal = 0;
   function fpsTick() {
     fpsN++;
     const now = performance.now();
     if (now - fpsT0 >= 1000) {
       fpsVal = Math.round(fpsN * 1000 / (now - fpsT0)); fpsN = 0; fpsT0 = now;
-      if (!fpsEl) {
+      if (!fpsEl && SHOW_FPS) {
         fpsEl = document.createElement('div');
         fpsEl.id = 'monkeyFps';
         fpsEl.style.cssText = 'position:absolute;right:10px;bottom:8px;font:600 11px ui-monospace,monospace;color:#2ee6c5;background:rgba(6,12,18,.72);border:1px solid #1f4d47;border-radius:7px;padding:2px 7px;pointer-events:none;z-index:5';
         (canvas.parentNode || document.body).appendChild(fpsEl);
       }
-      fpsEl.textContent = fpsVal + ' fps';
+      if (fpsEl) fpsEl.textContent = fpsVal + ' fps';
     }
   }
 
@@ -1858,7 +1879,7 @@ const STEPS = $$('.card').map(c => ({ key: c.dataset.target, num: c.querySelecto
 const stepIndex = k => STEPS.findIndex(s => s.key === k);
 function syncStep(key) {
   const i = stepIndex(key); if (i < 0) return;
-  $('#sbNum').textContent = STEPS[i].num + ' / ' + STEPS.length;
+  $('#sbNum').textContent = STEPS[i].num + ' / ' + String(STEPS.length);
   $('#sbTitle').textContent = STEPS[i].title;
   $('#sbProg').style.width = Math.round((i + 1) / STEPS.length * 100) + '%';
   $('#sbPrev').disabled = i === 0;
@@ -1995,9 +2016,30 @@ const MRV_EV = (function () {
   rec({}, dom0);
   return ev;
 })();
-let mrvI = 0;
+let mrvI = 0, mrvView = 'mrv';
+const SLIDE_SEQ = [['WA', 'R'], ['NT', 'G'], ['SA', 'B'], ['Q', 'R'], ['NSW', 'G'], ['V', 'R'], ['T', 'G']];
+function renderSlideView(host) {
+  let a = {}, h = '';
+  SLIDE_SEQ.forEach(function (pair, k) {
+    const v = pair[0], val = pair[1];
+    const doms = MAPV.filter(x => !a[x]).map(x => {
+      const d = domOf(x, a);
+      return '<span class="domx' + (x === v ? ' win' : '') + '">' + x + ' · |D|=' + d.length + ' · deg=' + ADJ[x].filter(n => !a[n]).length + '</span>';
+    }).join('');
+    const size = domOf(v, a).length;
+    h += '<div class="dec"><div class="dt">الخطوة ' + (k + 1) + ' من 7 · ترتيب السلايد</div><div class="doms">' + doms + '</div>' +
+      '<div class="dm" style="margin-top:8px">السلايد اختار <b>' + v + '</b> = <b>' + COLNAME[val] + '</b> (كان فيه ' + size + ' قيمة متاحة).</div></div>';
+    a[v] = val;
+  });
+  h += '<div class="dec"><div class="dt">الخلاصة</div><div class="dm">الاتنين تلوين صحيح بيحقق كل القيود: ' +
+    SLIDE_SEQ.map(p => '<b>' + p[0] + '</b>=' + COLNAME[p[1]]).join(' · ') +
+    '.<br><span style="color:#9fb0c4">الفرق في الترتيب بس: السلايد بيمشي بترتيب ثابت WA→NT→SA→Q→NSW→V→T عشان يشرح بالإيد، والـ MRV بيبدأ بالأكثر تقييداً (SA عندها أعلى degree = 5). في الامتحان امشي بترتيب السلايد لو مطلوب منك، والاتنين مقبولين.</span></div></div>';
+  host.innerHTML = h;
+}
 function renderMrv() {
   const host = $('#mrvBody'); if (!host || !MRV_EV.length) return;
+  $$('#mrvViews button').forEach(b => b.classList.toggle('on', b.dataset.v === mrvView));
+  if (mrvView === 'slide') { $('#mrvMeta').textContent = '7 خطوات · ترتيب السلايد'; renderSlideView(host); return; }
   mrvI = Math.max(0, Math.min(mrvI, MRV_EV.length - 1));
   const e = MRV_EV[mrvI];
   $('#mrvMeta').textContent = 'الخطوة ' + (mrvI + 1) + ' من ' + MRV_EV.length;
@@ -2022,6 +2064,7 @@ function renderMrv() {
   }
   host.innerHTML = h;
 }
+$$('#mrvViews button').forEach(b => b.addEventListener('click', () => { mrvView = b.dataset.v; renderMrv(); }));
 ['mrvPrev', 'mrvNext', 'mrvAll'].forEach(id => {
   const b = $('#' + id); if (!b) return;
   b.addEventListener('click', () => {
