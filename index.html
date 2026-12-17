@@ -340,6 +340,13 @@ bdi{unicode-bidi:isolate}
 #btBoard .qcell{cursor:default}
 .mrvview{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
 .mrvview button{min-height:42px;font-size:.78rem}
+details.guided{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+details.guided summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--cyan);list-style:none}
+details.guided summary::-webkit-details-marker{display:none}
+details.guided[open] summary{margin-bottom:8px}
+#sbState{font-family:"JetBrains Mono",monospace;color:var(--cyan);direction:ltr;text-align:left}
+#sbMove,#sbMoveBox,#sbOther{direction:ltr;justify-content:flex-start}
+#sbMove button,#sbMoveBox button,#sbOther button{direction:ltr}
 </style>
 </head>
 <body>
@@ -426,7 +433,6 @@ bdi{unicode-bidi:isolate}
       <h2>Monkey &amp; Bananas <span style="font-size:.7rem;color:var(--dim2);font-weight:400">3D</span></h2>
       <p class="sub">انت اللي بتحل. اختار الأكشن الصح بالترتيب — أي أكشن مش applicable بيترفض ويقولك السبب.</p>
 
-      <div class="levelbar" id="monkeyLv"></div>
       <div class="gameline" id="monkeyMeta"></div>
 
       <div class="scene-wrap">
@@ -435,13 +441,33 @@ bdi{unicode-bidi:isolate}
         <div class="toast" id="monkeyToast"></div>
       </div>
 
-      <div class="predstrip" id="monkeyPreds"></div>
-      <div class="btnrow" id="monkeyActs" style="display:grid;gap:8px"></div>
-      <div class="fb" id="monkeyFb"></div>
-      <div class="btnrow">
-        <button class="ghost" id="monkeySolve">شوف الحل</button>
-        <button class="ghost" id="monkeyReset">إعادة المستوى</button>
+      <div class="btnrow" style="display:grid;margin-top:4px"><button class="primary" id="monkeyDemo">Demo: try without box</button></div>
+
+      <div class="slabel" style="margin-top:10px">MOVE TO LOCATION</div>
+      <div class="levelbar" id="sbMove"></div>
+      <div class="slabel">MOVE BOX TO LOCATION</div>
+      <div class="levelbar" id="sbMoveBox"></div>
+      <div class="slabel">OTHER OPERATIONS</div>
+      <div class="levelbar" id="sbOther"></div>
+
+      <div class="statebox" style="margin-top:10px">
+        <div class="slabel">CURRENT STATE</div>
+        <div class="mono" id="sbState" style="font-size:.84rem;line-height:1.7;margin-top:4px"></div>
       </div>
+      <p class="cap">التطبيق بتاع الدكتور بيكتب <code>BananaAt(B)</code> — السلايد بتكتب <code>BananasAt(B)</code>، وإحنا ماشيين على السلايد.</p>
+
+      <div class="fb" id="monkeyFb"></div>
+      <div class="predstrip" id="monkeyPreds" style="display:none"></div>
+
+      <details class="guided" style="margin-top:10px">
+        <summary>الخطة الموجّهة — 4 خطوات زي السلايد</summary>
+        <div class="levelbar" id="monkeyLv" style="margin-top:8px"></div>
+        <div class="btnrow" id="monkeyActs" style="display:grid;gap:8px"></div>
+        <div class="btnrow">
+          <button class="ghost" id="monkeySolve">شوف الخطة كاملة</button>
+          <button class="ghost" id="monkeyReset">إعادة</button>
+        </div>
+      </details>
       <p class="cap" id="monkeyCap"><b>4 أكشنز:</b> <code>Move(A,C) → MoveBox(C,B) → ClimbUp(B) → TakeBananas(B)</code>.</p>
       <div class="quiz" data-step="3"></div>
     </section>
@@ -1458,9 +1484,57 @@ const MonkeyGame = (() => {
       play(act[0], act.slice(1), b);
     }));
   }
+  function stateLine() {
+    const s = parse(state);
+    const out = [];
+    if (s.at) out.push('At(' + s.at + ')');
+    if (s.level) out.push('Level(' + s.level + ')');
+    if (s.box) out.push('BoxAt(' + s.box + ')');
+    if (state.has('BananasAt(B)')) out.push('BananasAt(B)');
+    if (s.have) out.push('Have(Bananas)');
+    return out.join(', ');
+  }
+  function renderSandbox() {
+    const s = parse(state);
+    const locs = ['A', 'B', 'C'];
+    const hostM = $('#sbMove'), hostB = $('#sbMoveBox'), hostO = $('#sbOther');
+    if (!hostM) return;
+    hostM.innerHTML = locs.map(L => '<button class="lvl ' + (s.at === L ? 'on' : '') + '" data-mv="' + L + '">' + L + '</button>').join('');
+    hostB.innerHTML = locs.map(L => '<button class="lvl ' + (s.box === L ? 'on' : '') + '" data-mb="' + L + '">' + L + '</button>').join('');
+    hostO.innerHTML = [['Climb up', 'ClimbUp'], ['Climb down', 'ClimbDown'], ['Take banana', 'TakeBananas']]
+      .map(p => '<button class="lvl" data-op="' + p[1] + '">' + p[0] + '</button>').join('');
+    $$('button[data-mv]', hostM).forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.mv === s.at) { showFb('monkeyFb', '✕ القرد أصلاً في ' + s.at + ' — مفيش حركة.', 'bad'); return; }
+      play('Move', [s.at, b.dataset.mv], b);
+    }));
+    $$('button[data-mb]', hostB).forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.mb === s.box) { showFb('monkeyFb', '✕ الصندوق أصلاً في ' + s.box + ' — مفيش حركة.', 'bad'); return; }
+      play('MoveBox', [s.box, b.dataset.mb], b);
+    }));
+    $$('button[data-op]', hostO).forEach(b => b.addEventListener('click', () => {
+      play(b.dataset.op, [s.at], b);
+    }));
+    $('#sbState').textContent = stateLine();
+  }
+  async function demoNoBox() {
+    if (busy) return;
+    setLevel(1);
+    await wait(200);
+    const btn = $('#monkeyDemo');
+    await play('Move', ['A', 'B'], btn);
+    await wait(650);
+    const up = $$('#sbOther button').find(b => b.dataset.op === 'ClimbUp');
+    await play('ClimbUp', ['B'], up);
+    await wait(700);
+    const tk = $$('#sbOther button').find(b => b.dataset.op === 'TakeBananas');
+    await play('TakeBananas', ['B'], tk);
+    await wait(300);
+    showFb('monkeyFb', '✕ من غير صندوق مفيش <code>Level(high)</code> ⇒ لا <code>ClimbUp</code> ولا <code>TakeBananas</code>. عشان كده الخطة بتبدأ بـ <code>MoveBox(C,B)</code>.', 'bad');
+  }
   function renderAll() {
     $('#monkeyPreds').innerHTML = chips(state);
     renderActs();
+    renderSandbox();
     meta();
   }
   async function play(sch, args, btn) {
@@ -1470,9 +1544,9 @@ const MonkeyGame = (() => {
       flashRed(btn);
       const tt = $('#monkeyToast');
       tt.className = 'toast show bad';
-      tt.textContent = `✕ ${sectionName(sch, args)} مرفوض: ${miss.join(' + ')} false`;
+      tt.innerHTML = `<div dir="ltr" class="mono" style="font-size:.8rem">${sectionName(sch, args)}</div><div style="margin-top:4px;font-size:.82rem">✕ مرفوض</div><div dir="ltr" class="mono" style="font-size:.76rem;margin-top:3px;opacity:.95">${miss.join(' + ')}</div>`;
       setTimeout(() => { tt.className = 'toast'; }, 3000);
-      showFb('monkeyFb', `✕ <b class="mono">${sectionName(sch, args)}</b> مرفوض — الـ preconditions دي false: ${miss.map(p => '<span class="mono">' + p + '</span>').join(' + ')}. كلهم لازم يكونوا صح في نفس الوقت.`, 'bad');
+      showFb('monkeyFb', `✕ مرفوض — <bdi dir="ltr" class="mono">${sectionName(sch, args)}</bdi><br>الـ preconditions دي <bdi dir="ltr">false</bdi>: <bdi dir="ltr" class="mono">${miss.join(' + ')}</bdi><br>كلهم لازم يكونوا صح في نفس الوقت.`, 'bad');
       return;
     }
     busy = true;
@@ -1525,6 +1599,7 @@ const MonkeyGame = (() => {
   function reset() { setLevel(LEVELS[lvlIdx].id); }
   levelBar('monkeyLv', 'monkey', LEVELS, LEVELS[0].id, setLevel);
   $('#monkeySolve').addEventListener('click', solve);
+  $('#monkeyDemo').addEventListener('click', demoNoBox);
   $('#monkeyReset').addEventListener('click', reset);
   document.addEventListener('panel:show', e => {
     if (e.detail !== 'monkey') return;
